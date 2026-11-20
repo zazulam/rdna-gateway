@@ -589,7 +589,7 @@ The `deploy/sff` stack adds, on one Linux box:
   | Tool | Backed by |
   |---|---|
   | `web_search`, `fetch_url` | SearXNG; fetches refuse LAN, tailnet and loopback addresses |
-  | `search_docs`, `index_document`, `list_collections` | an embedder → Qdrant → a reranker |
+  | `search_docs`, `index_document`, `delete_document`, `list_collections` | an embedder → Qdrant → a reranker |
   | `remember`, `recall` | the same, in a shared `memory` collection |
   | `metrics_query`, `metrics_range`, `metrics_names`, `lab_dashboard` | read-only Prometheus, plus the dashboard's own queries |
 
@@ -605,6 +605,19 @@ The `deploy/sff` stack adds, on one Linux box:
   under the agent's tool call, with child spans for embedding, reranking and Qdrant. Spans,
   metrics and logs hold tool names, ids, counts, timings and error classes, never tool
   arguments, results, queries, fetched pages or memories.
+
+- **Docs from git, kept current:** `deploy/sff/docs-index/docs_index.py` pulls Markdown
+  docs from git repos (a MkDocs site or a repo's README and `docs/`), splits each page at
+  its headings and indexes every section through `index_document`, with the section's
+  canonical URL and heading as metadata, so answers cite the page. Only changed pages are
+  re-indexed (content hash); removed pages are deleted. `ligus.json` indexes the
+  [Ligus and Langstroth](https://docs.langstroth.ai/) docs into a `ligus-docs` collection.
+  Run it daily from cron:
+
+  ```sh
+  15 4 * * * cd $HOME/rdna-sff && python3 docs-index/docs_index.py --env-file .env docs-index/ligus.json >> $HOME/corpus/ligus-docs/index.log 2>&1
+  python3 docs-index/docs_index.py --env-file .env docs-index/ligus.json --search "how do I admit a box"
+  ```
 
 The embedder and reranker are small llama.cpp servers. Run them next to the GPU worker:
 

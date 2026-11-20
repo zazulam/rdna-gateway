@@ -1,0 +1,38 @@
+{
+  "collection": "ligus-docs",
+  "sources": [
+    {
+      "name": "docs.langstroth.ai",
+      "label": "Langstroth docs",
+      "kind": "mkdocs",
+      "repo": "https://github.com/langstroth-ai/ligus.git",
+      "web_url": "https://github.com/langstroth-ai/ligus",
+      "branch": "main",
+      "sparse": ["docs-site/docs"],
+      "docs_dir": "docs-site/docs",
+      "site_url": "https://docs.langstroth.ai/",
+      "include": ["docs-site/docs/*.md"],
+      "exclude": ["docs-site/docs/ligus/images/*"]
+    },
+    {
+      "name": "langstroth-relay",
+      "label": "langstroth-relay",
+      "kind": "github",
+      "repo": "https://github.com/langstroth-ai/langstroth-relay.git",
+      "web_url": "https://github.com/langstroth-ai/langstroth-relay",
+      "branch": "main",
+      "sparse": ["docs"],
+      "include": ["README.md", "CHANGELOG.md", "docs/*.md"]
+    },
+    {
+      "name": "ligus-term",
+      "label": "lt (ligus-term)",
+      "kind": "github",
+      "repo": "https://github.com/langstroth-ai/ligus-term.git",
+      "web_url": "https://github.com/langstroth-ai/ligus-term",
+      "branch": "main",
+      "sparse": ["docs"],
+      "include": ["README.md", "docs/*.md"]
+    }
+  ]
+}
