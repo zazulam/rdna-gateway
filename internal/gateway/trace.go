@@ -92,6 +92,11 @@ func (g *Gateway) startCall(rw http.ResponseWriter, req *http.Request, parsed ma
 	if model != "" {
 		attrs = append(attrs, otlp.String("gen_ai.request.model", model))
 	}
+	// The caller's X-Gateway-Session (also the auto router's conversation key)
+	// lets a trace backend group one agent run's calls.
+	if sid := sessionID(req.Header.Get("X-Gateway-Session")); sid != "" {
+		attrs = append(attrs, otlp.String("gen_ai.conversation.id", sid))
+	}
 	// Request parameters only: numbers, never the messages themselves.
 	for _, p := range []struct {
 		key, attr string
@@ -365,4 +370,18 @@ func (c *call) end() {
 	}
 	c.span.SetAttributes(attrs...)
 	c.span.End()
+}
+
+// sessionID is a caller-supplied session id fit for a span attribute:
+// printable ASCII without spaces, at most 128 bytes; anything else is dropped.
+func sessionID(s string) string {
+	if len(s) == 0 || len(s) > 128 {
+		return ""
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < 0x21 || s[i] > 0x7e {
+			return ""
+		}
+	}
+	return s
 }

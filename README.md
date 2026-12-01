@@ -254,7 +254,8 @@ never blocks it. Only when no listed model has a healthy worker does the gateway
 A conversation keeps the model that first answered it for `affinity_ttl` after its last turn,
 so a later turn that would classify differently (it grew long, or lost its code block) still
 lands where its prefix is cached. Pass `X-Gateway-Session: <id>` to key conversations
-explicitly. Affinity lives in the gateway's memory and resets when it restarts.
+explicitly; the same id is put on the request's trace span as `gen_ai.conversation.id`,
+so a trace backend can group one agent run's calls. Affinity lives in the gateway's memory and resets when it restarts.
 
 What changes in the response:
 

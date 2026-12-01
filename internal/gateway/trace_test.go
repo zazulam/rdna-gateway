@@ -399,3 +399,23 @@ func TestTelemetryCarriesNoContent(t *testing.T) {
 		}
 	}
 }
+
+// X-Gateway-Session becomes the span's conversation id; a malformed one is dropped.
+func TestSessionHeaderOnSpan(t *testing.T) {
+	rcv := otlptest.New(t)
+	a := newLlamaStub(t, "a")
+	_, srv, exp := tracedGateway(t, rcv, nil, map[string]string{"a": a.srv.URL})
+	post(t, srv.URL, "/v1/chat/completions", chatBody(false), map[string]string{"X-Gateway-Session": "wt-1/fix-help"})
+	post(t, srv.URL, "/v1/chat/completions", chatBody(false), map[string]string{"X-Gateway-Session": "has space"})
+	exp.ForceFlush(context.Background())
+	spans := rcv.Spans()
+	if len(spans) != 2 {
+		t.Fatalf("want 2 spans, got %d", len(spans))
+	}
+	if got := spans[0].Attrs["gen_ai.conversation.id"]; got != "wt-1/fix-help" {
+		t.Errorf("conversation id %q", got)
+	}
+	if _, ok := spans[1].Attrs["gen_ai.conversation.id"]; ok {
+		t.Error("a malformed session id must be dropped")
+	}
+}
