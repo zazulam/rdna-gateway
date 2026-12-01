@@ -80,18 +80,24 @@ UPDOWN = [{"type": "value", "options": {"0": {"text": "down", "color": "red"}, "
 GOOD_HIGH = [{"color": "red", "value": None}, {"color": "orange", "value": 40}, {"color": "green", "value": 70}]
 
 row("Pool")
-panel("stat", "Workers", [("rdnagw_worker_up", "{{worker}}")], 0, 7, 4, mappings=UPDOWN,
+panel("stat", "Workers", [("rdnagw_worker_up", "{{worker}}")], 0, 6, 4, mappings=UPDOWN,
       desc="Gateway health checks, every 5 s.")
-panel("stat", "Output tok/s (all workers)", [(f"sum(rate(llamacpp:tokens_predicted_total[{R}]))", "")], 7, 5, 4,
-      unit="none", thresholds=[{"color": "blue", "value": None}])
+# Speed while generating, not a live rate: it doesn't fall to 0 when the pool is idle.
+panel("stat", "Decode tok/s",
+      [("sum by (worker) (increase(llamacpp:tokens_predicted_total[$__range])) / "
+        "(sum by (worker) (increase(llamacpp:tokens_predicted_seconds_total[$__range])) > 0)", "{{worker}}")],
+      6, 6, 4, unit="none", decimals=0, thresholds=[{"color": "blue", "value": None}],
+      desc="Tokens per second while each worker was generating, over the dashboard's time range. Workers that generated nothing in it are left out.")
+panel("stat", "Output tokens (24h)", [("sum(increase(llamacpp:tokens_predicted_total[24h]))", "")], 12, 3, 4,
+      unit="short", decimals=1, thresholds=[{"color": "blue", "value": None}])
 panel("stat", "Prompt cache hit (1h)",
       [("100 * sum(increase(llamacpp:prompt_tokens_cached_total[1h])) / "
         "(sum(increase(llamacpp:prompt_tokens_cached_total[1h])) + sum(increase(llamacpp:prompt_tokens_total[1h])))", "")],
-      12, 4, 4, unit="percent", thresholds=GOOD_HIGH,
+      15, 3, 4, unit="percent", thresholds=GOOD_HIGH,
       desc="Share of prompt tokens reused from the KV / host-RAM cache instead of re-processed.")
-panel("stat", "Gateway requests (24h)", [("sum(increase(rdnagw_worker_requests_total[24h]))", "")], 16, 4, 4,
+panel("stat", "Gateway requests (24h)", [("sum(increase(rdnagw_worker_requests_total[24h]))", "")], 18, 3, 4,
       decimals=0, thresholds=[{"color": "blue", "value": None}])
-panel("stat", "Gateway failures (24h)", [("sum(increase(rdnagw_worker_failures_total[24h]))", "")], 20, 4, 4,
+panel("stat", "Gateway failures (24h)", [("sum(increase(rdnagw_worker_failures_total[24h]))", "")], 21, 3, 4,
       decimals=0, thresholds=[{"color": "green", "value": None}, {"color": "red", "value": 1}])
 y += 4
 
