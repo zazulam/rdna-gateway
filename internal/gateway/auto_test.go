@@ -26,6 +26,7 @@ type modelWorker struct {
 
 	mu       sync.Mutex
 	asked    []string
+	grammars []string // the "grammar" of each classifier request
 	classify func() (answer string, delay time.Duration)
 }
 
@@ -50,6 +51,7 @@ func (w *modelWorker) serve(rw http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Model    string `json:"model"`
 			Stream   bool   `json:"stream"`
+			Grammar  string `json:"grammar"`
 			Messages []struct {
 				Content string `json:"content"`
 			} `json:"messages"`
@@ -60,6 +62,9 @@ func (w *modelWorker) serve(rw http.ResponseWriter, r *http.Request) {
 		cl := w.classify
 		w.mu.Unlock()
 		if cl != nil && len(req.Messages) > 0 && strings.Contains(req.Messages[0].Content, "You route chat requests") {
+			w.mu.Lock()
+			w.grammars = append(w.grammars, req.Grammar)
+			w.mu.Unlock()
 			answer, delay := cl()
 			select {
 			case <-time.After(delay):
@@ -232,6 +237,22 @@ func TestAutoClassifierPicksClass(t *testing.T) {
 	}
 	if got := l.lfm.lastAsked(); got != "lfm2:8b" {
 		t.Errorf("worker was asked for %q, want lfm2:8b", got)
+	}
+}
+
+func TestAutoClassifierGrammar(t *testing.T) {
+	l := newAutoLab(t, nil)
+	l.lfm.classify = func() (string, time.Duration) { return "general", 0 }
+	l.post(t, map[string]any{"messages": msgs("user", "what's a good soil for tomatoes?")})
+	want := `root ::= "code" | "general" | "quick"`
+	if len(l.lfm.grammars) != 1 || l.lfm.grammars[0] != want {
+		t.Errorf("classifier grammar = %q, want [%q]", l.lfm.grammars, want)
+	}
+	l2 := newAutoLab(t, func(a *AutoConfig) { a.ClassifierFreeform = true })
+	l2.lfm.classify = func() (string, time.Duration) { return "general", 0 }
+	l2.post(t, map[string]any{"messages": msgs("user", "what's a good soil for tomatoes?")})
+	if len(l2.lfm.grammars) != 1 || l2.lfm.grammars[0] != "" {
+		t.Errorf("freeform: classifier grammar = %q, want none", l2.lfm.grammars)
 	}
 }
 
