@@ -135,6 +135,7 @@ function renderInventory(devs) {
         const row = el("div", "model"), name = el("span", "mn", m.name.replace(/\.gguf$/i, ""));
         if (m.projector) name.append(el("span", "tag", "vision projector"));
         if (m.shards > 1) name.append(el("span", "tag", m.shards + " files"));
+        if (m.copies > 1) name.append(el("span", "tag", m.copies + " copies"));
         for (const w of m.loaded_by || []) name.append(el("span", "tag on", "loaded on " + w));
         row.append(name, el("span", "sz", gb(m.bytes)));
         list.append(row);

@@ -23,6 +23,8 @@ type Model struct {
 	Bytes    int64     `json:"bytes"` // all shards together
 	Shards   int       `json:"shards,omitempty"`
 	Modified time.Time `json:"modified"`
+	// Copies counts a file found in more than one folder; Bytes is one copy.
+	Copies int `json:"copies,omitempty"`
 	// Projector marks a multimodal projector (mmproj) rather than a model.
 	Projector bool `json:"projector,omitempty"`
 	// Files are the GGUF file names, to match against what a worker loaded.
@@ -55,6 +57,17 @@ func Scan(dirs []string) Report {
 			e = &Model{Name: key, Projector: strings.Contains(lower, "mmproj")}
 			byName[key] = e
 		}
+		for _, f := range e.Files {
+			if f == name { // the same file in another folder
+				if e.Copies == 0 {
+					e.Copies = 1
+				}
+				if !shard.MatchString(name) || name == e.Files[0] {
+					e.Copies++
+				}
+				return
+			}
+		}
 		e.Bytes += fi.Size()
 		e.Files = append(e.Files, name)
 		if shard.MatchString(name) {
@@ -64,7 +77,15 @@ func Scan(dirs []string) Report {
 			e.Modified = fi.ModTime().UTC().Truncate(time.Second)
 		}
 	}
+	seenDir := map[string]bool{}
 	for _, d := range dirs {
+		if real, err := filepath.EvalSymlinks(d); err == nil {
+			d = real
+		}
+		if seenDir[d] {
+			continue // e.g. ~/models linking to /ssd/models, both listed
+		}
+		seenDir[d] = true
 		ents, err := os.ReadDir(d)
 		if err != nil {
 			continue

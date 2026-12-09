@@ -49,3 +49,24 @@ func TestScanGroupsShardsAndSkipsOtherFiles(t *testing.T) {
 		t.Fatalf("POST: %d", rec.Code)
 	}
 }
+
+func TestScanSkipsLinkedFoldersAndCountsCopies(t *testing.T) {
+	base := t.TempDir()
+	real, other := filepath.Join(base, "ssd"), filepath.Join(base, "other")
+	os.MkdirAll(real, 0o755)
+	os.MkdirAll(other, 0o755)
+	os.WriteFile(filepath.Join(real, "a.gguf"), make([]byte, 4), 0o644)
+	os.WriteFile(filepath.Join(other, "a.gguf"), make([]byte, 4), 0o644)
+	link := filepath.Join(base, "models")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skip(err)
+	}
+	r := Scan([]string{real, link})
+	if len(r.Models) != 1 || r.Models[0].Copies != 0 || r.Bytes != 4 || len(r.Models[0].Files) != 1 {
+		t.Fatalf("linked folder scanned twice: %+v", r)
+	}
+	r = Scan([]string{real, other})
+	if len(r.Models) != 1 || r.Models[0].Copies != 2 || r.Bytes != 4 {
+		t.Fatalf("copies: %+v", r)
+	}
+}
