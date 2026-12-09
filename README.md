@@ -362,6 +362,52 @@ Trace context flows through: a caller's `traceparent` becomes the span's parent,
 carries the span's `traceparent` next to `X-Gateway-Worker`. With tracing off, the caller's
 headers pass to the worker unchanged.
 
+## Pausing a worker to free its GPU (`admin`)
+
+A worker shares its machine with whatever else you do on it. To get the GPU
+back for a game or a render, pause the worker from the gateway's admin page at
+`http://<gateway>:8080/admin` (it works from a phone on the tailnet too):
+
+1. The gateway stops routing to the worker at once; its requests go to the
+   other workers that serve the same model.
+2. It waits for the worker's in-flight requests to finish, up to
+   `drain_timeout` (default 3 minutes). **Pause now** skips the wait; any
+   request still running is cut off.
+3. It runs the worker's `pause` command on the gateway's host, e.g. one that
+   stops the worker's supervisor and `llama-server`, which unloads the model.
+
+**Resume** runs the `resume` command; the worker takes traffic again once it
+passes a health check. A pause is not kept across a gateway restart: the
+worker is routed to again as soon as it answers.
+
+```json
+"admin": { "token_file": "C:\\Users\\lab\\rdnagw\\admin-token" },
+"workers": [
+  { "name": "desktop-6900xt", "url": "http://127.0.0.1:8081",
+    "pause":  ["powershell", "-NoProfile", "-File", "C:\\Users\\lab\\llama\\pause-worker.ps1"],
+    "resume": ["powershell", "-NoProfile", "-Command", "Start-ScheduledTask -TaskName rdna-worker-supervised"] }
+]
+```
+
+- The admin API needs the token in `token_file` (at least 24 characters, on
+  one line), even when `api_key` is unset: it can stop a worker, so it never
+  runs open. The page asks for the token once and keeps it in that browser.
+  Create one with e.g. `openssl rand -hex 24 > admin-token` and keep the file
+  readable only by the gateway's user.
+- `pause` and `resume` are argv lists run on the gateway's host, without a
+  shell; nothing in a request reaches them. Workers without them can still be
+  paused: the gateway just stops routing to them, which is useful before
+  maintenance on another machine.
+- With `host_metrics` set, the page shows the host's GPU memory, so you can
+  see it drop.
+- Every pause and resume is logged and sent as an `rdnagw.worker.admin`
+  OpenTelemetry log record; `rdnagw_worker_paused` (0 serving, 1 draining,
+  2 paused) is on `/metrics`.
+
+API, all with `Authorization: Bearer <token>`: `GET /admin/api/workers`,
+`POST /admin/api/workers/<name>/pause` (`?now=1` to skip the drain) and
+`POST /admin/api/workers/<name>/resume`.
+
 ## Agent services
 
 The `deploy/sff` stack adds, on one Linux box:

@@ -30,6 +30,10 @@ type Worker struct {
 	WorkerConfig
 	inflight atomic.Int64
 	healthy  atomic.Bool
+	// admin is the worker's admin state (adminServing, adminDraining,
+	// adminPaused); only a serving worker is routed to.
+	admin atomic.Int32
+	ctl   adminCtl
 
 	mu     sync.Mutex
 	models []string // configured, or discovered from /v1/models
@@ -73,6 +77,9 @@ func newWorker(c WorkerConfig) *Worker {
 func (w *Worker) load() float64 {
 	return float64(w.inflight.Load()) / (float64(w.Slots) * w.Weight)
 }
+
+// routable: healthy and not paused (or being paused) by an admin.
+func (w *Worker) routable() bool { return w.healthy.Load() && w.admin.Load() == adminServing }
 
 func (w *Worker) hasFreeSlot() bool { return w.inflight.Load() < int64(w.Slots) }
 
@@ -174,7 +181,7 @@ type Decision struct {
 func (r *Router) candidates(model string, exclude map[*Worker]bool) (out []*Worker, fallback bool) {
 	for _, tier := range []bool{false, true} {
 		for _, w := range r.workers {
-			if w.Fallback == tier && w.healthy.Load() && !exclude[w] && w.serves(model) {
+			if w.Fallback == tier && w.routable() && !exclude[w] && w.serves(model) {
 				out = append(out, w)
 			}
 		}
@@ -189,7 +196,7 @@ func (r *Router) candidates(model string, exclude map[*Worker]bool) (out []*Work
 // worker at all, serves model.
 func (r *Router) available(model string) (primary, anyUp bool) {
 	for _, w := range r.workers {
-		if w.healthy.Load() && w.serves(model) {
+		if w.routable() && w.serves(model) {
 			if !w.Fallback {
 				return true, true
 			}

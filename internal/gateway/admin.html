@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gateway workers</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --soft:#6b6b66; --line:#e3e2dd; --ok:#2f7d4f; --warn:#a26a00; --off:#8a8a85; --bad:#b3261e; --btn:#1d1d1b; --btnink:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --card:#1e1e1c; --ink:#ecebe6; --soft:#9c9b95; --line:#2e2e2b; --ok:#5fbf86; --warn:#e0a83a; --off:#77766f; --bad:#f08a80; --btn:#ecebe6; --btnink:#141413; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:28px 18px 48px; }
+  h1 { font-size:18px; font-weight:600; margin:0 0 4px; }
+  .sub { color:var(--soft); font-size:13px; margin-bottom:22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+  .row { display:flex; align-items:center; gap:10px; }
+  .name { font-weight:600; }
+  .soft { color:var(--soft); font-size:13px; }
+  .sp { flex:1; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--off); flex:none; }
+  .dot.serving { background:var(--ok); } .dot.draining { background:var(--warn); } .dot.down { background:var(--bad); }
+  .meta { margin-top:4px; }
+  .err { color:var(--bad); font-size:13px; margin-top:8px; }
+  button { white-space:nowrap; flex:none; font:inherit; font-size:13px; border-radius:8px; padding:6px 12px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--ink); }
+  button.primary { background:var(--btn); color:var(--btnink); border-color:var(--btn); }
+  button:disabled { opacity:.5; cursor:default; }
+  .bar { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:8px; }
+  .bar > i { display:block; height:100%; background:var(--ink); }
+  form { display:flex; gap:8px; margin-top:10px; }
+  input { flex:1; font:inherit; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  .foot { margin-top:18px; }
+  .foot button { border:none; padding:0; color:var(--soft); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gateway workers</h1>
+  <div class="sub" id="sub">Pause a worker to free its GPU. Requests go to the other workers meanwhile.</div>
+  <div id="login" class="card" hidden>
+    <div>Admin token</div>
+    <div class="soft">It is in the file named by <code>admin.token_file</code> in the gateway's config. This browser keeps it.</div>
+    <form id="login-form"><input id="token" type="password" autocomplete="off" aria-label="Admin token"><button class="primary">Save</button></form>
+  </div>
+  <div id="gpus"></div>
+  <div id="workers"></div>
+  <div class="foot" id="foot" hidden><button id="forget">Forget the token in this browser</button></div>
+</main>
+<script>
+"use strict";
+const KEY = "rdnagw-admin-token";
+const $ = (id) => document.getElementById(id);
+let busy = false;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function gb(b) { return (b / 2 ** 30).toFixed(1) + " GB"; }
+function ago(iso) {
+  if (!iso) return "";
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  return Math.round(s / 3600) + " h ago";
+}
+
+async function api(path, method) {
+  const r = await fetch("/admin/api/" + path, { method: method || "GET", headers: { Authorization: "Bearer " + (localStorage.getItem(KEY) || "") } });
+  if (r.status === 401) { showLogin(true); throw new Error("unauthorized"); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((body.error && body.error.message) || r.statusText);
+  return body;
+}
+
+function showLogin(on) {
+  $("login").hidden = !on;
+  $("foot").hidden = on;
+  if (on) { $("workers").replaceChildren(); $("gpus").replaceChildren(); }
+}
+
+function renderGPUs(gpus) {
+  const box = $("gpus");
+  box.replaceChildren();
+  for (const g of gpus || []) {
+    if (g.mem_used_bytes == null || !g.mem_limit_bytes) continue;
+    const c = el("div", "card");
+    const r = el("div", "row");
+    r.append(el("span", "name", "GPU memory on this host"), el("span", "sp"), el("span", "soft", gb(g.mem_used_bytes) + " of " + gb(g.mem_limit_bytes)));
+    const bar = el("div", "bar"), fill = el("i");
+    fill.style.width = Math.min(100, (100 * g.mem_used_bytes) / g.mem_limit_bytes).toFixed(1) + "%";
+    bar.append(fill);
+    c.append(r, bar);
+    box.append(c);
+  }
+}
+
+function stateLine(w) {
+  if (w.state === "draining") return "Pausing: waiting for " + w.inflight + " request" + (w.inflight === 1 ? "" : "s") + " to finish";
+  if (w.state === "paused") return (w.can_unload ? "Paused, GPU freed" : "Paused, not routed to") + (w.since ? " · " + ago(w.since) : "");
+  if (!w.healthy) return "Down (not answering health checks)";
+  return "Serving · " + w.inflight + "/" + w.slots + " busy" + (w.fallback ? " · fallback" : "");
+}
+
+function act(w, action, query) {
+  return async () => {
+    if (busy) return;
+    busy = true;
+    try { await api("workers/" + encodeURIComponent(w.name) + "/" + action + (query || ""), "POST"); }
+    catch (e) { if (e.message !== "unauthorized") alert(e.message); }
+    busy = false;
+    refresh();
+  };
+}
+
+function renderWorkers(ws) {
+  const box = $("workers");
+  box.replaceChildren();
+  for (const w of ws) {
+    const c = el("div", "card");
+    const r = el("div", "row");
+    const dot = el("span", "dot " + (w.state === "serving" ? (w.healthy ? "serving" : "down") : w.state));
+    const name = el("div");
+    name.append(el("div", "name", w.name), el("div", "soft meta", (w.models.join(", ") || "no models yet") + " · " + stateLine(w)));
+    r.append(dot, name, el("span", "sp"));
+    if (w.state === "serving") {
+      const b = el("button", "", w.can_unload ? "Pause and free GPU" : "Stop routing");
+      b.onclick = act(w, "pause");
+      r.append(b);
+    } else {
+      if (w.state === "draining" && w.can_unload) {
+        const now = el("button", "", "Pause now");
+        now.title = "Unload without waiting; running requests fail";
+        now.onclick = act(w, "pause", "?now=1");
+        r.append(now);
+      }
+      const b = el("button", "primary", "Resume");
+      b.onclick = act(w, "resume");
+      r.append(b);
+    }
+    c.append(r);
+    if (w.error) c.append(el("div", "err", w.error));
+    box.append(c);
+  }
+}
+
+async function refresh() {
+  if (!localStorage.getItem(KEY)) { showLogin(true); return; }
+  try {
+    const s = await api("workers");
+    showLogin(false);
+    renderGPUs(s.gpus);
+    renderWorkers(s.workers);
+  } catch (e) {
+    if (e.message !== "unauthorized") $("sub").textContent = "Can't reach the gateway: " + e.message;
+  }
+}
+
+$("login-form").onsubmit = (ev) => {
+  ev.preventDefault();
+  const t = $("token").value.trim();
+  if (t) { localStorage.setItem(KEY, t); $("token").value = ""; refresh(); }
+};
+$("forget").onclick = () => { localStorage.removeItem(KEY); showLogin(true); };
+refresh();
+setInterval(() => { if (!busy && !document.hidden) refresh(); }, 2000);
+</script>
+</body>
+</html>

@@ -43,6 +43,10 @@ type Gateway struct {
 	auto   *autoRouter // nil unless the config has "auto"
 
 	routed map[string]*atomic.Int64 // by Decision.Reason
+
+	// Admin pause/resume: how commands run and how often a drain checks.
+	run       func(ctx context.Context, argv []string) (string, error)
+	drainPoll time.Duration
 }
 
 // SetExporter sends a span per proxied request to e (nil turns it off).
@@ -74,6 +78,9 @@ func New(cfg *Config) (*Gateway, error) {
 		logf:   log.Printf,
 		lat:    newLatency(),
 		routed: map[string]*atomic.Int64{},
+
+		run:       runCommand,
+		drainPoll: 250 * time.Millisecond,
 	}
 	if cfg.Auto != nil {
 		g.auto = newAutoRouter(cfg.Auto)
@@ -217,6 +224,9 @@ func (g *Gateway) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 		return
 	case strings.HasPrefix(req.URL.Path, "/metrics/workers/"):
 		g.serveWorkerMetrics(rw, req, strings.TrimPrefix(req.URL.Path, "/metrics/workers/"))
+		return
+	case req.URL.Path == "/admin" || strings.HasPrefix(req.URL.Path, "/admin/"):
+		g.serveAdmin(rw, req)
 		return
 	case !strings.HasPrefix(req.URL.Path, "/v1/"):
 		http.NotFound(rw, req)
@@ -546,7 +556,7 @@ func (g *Gateway) serveModels(rw http.ResponseWriter) {
 	}
 	byID := map[string]*model{}
 	for _, w := range g.router.workers {
-		if !w.healthy.Load() {
+		if !w.routable() {
 			continue
 		}
 		for _, m := range w.Models() {
@@ -567,7 +577,7 @@ func (g *Gateway) serveModels(rw http.ResponseWriter) {
 	if g.auto != nil && byID[g.auto.cfg.Model] == nil {
 		am := &model{ID: g.auto.cfg.Model, Object: "model", OwnedBy: "rdna-gateway", Workers: []string{}}
 		for _, w := range g.router.workers {
-			if !w.healthy.Load() {
+			if !w.routable() {
 				continue
 			}
 			for _, c := range g.auto.cfg.Classes {
@@ -609,6 +619,7 @@ func (g *Gateway) serveMetrics(rw http.ResponseWriter) {
 			up = 1
 		}
 		gauge("worker_up", w.Name, up)
+		gauge("worker_paused", w.Name, w.admin.Load()) // 0 serving, 1 draining, 2 paused
 		gauge("worker_inflight", w.Name, w.inflight.Load())
 		gauge("worker_slots", w.Name, w.Slots)
 		gauge("worker_requests_total", w.Name, w.requests.Load())

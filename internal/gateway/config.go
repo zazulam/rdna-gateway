@@ -50,7 +50,11 @@ type Config struct {
 	// Auto, when present, serves a virtual model (default "auto") that picks
 	// a real model per request: cheap rules first, then a small classifier
 	// model. "auto": {} turns it on with the defaults (see AutoConfig).
-	Auto    *AutoConfig    `json:"auto,omitempty"`
+	Auto *AutoConfig `json:"auto,omitempty"`
+	// Admin, when present, serves /admin: a page and API to pause a worker
+	// (stop routing to it, let in-flight requests finish, then run its pause
+	// command, e.g. to unload the model from the GPU) and to resume it.
+	Admin   *AdminConfig   `json:"admin,omitempty"`
 	Workers []WorkerConfig `json:"workers"`
 }
 
@@ -69,6 +73,49 @@ type WorkerConfig struct {
 	// Fallback workers only receive traffic when no primary worker is up,
 	// e.g. a laptop that should cover outages but never slow the pool down.
 	Fallback bool `json:"fallback,omitempty"`
+	// Pause and Resume are commands the gateway runs on its own host when an
+	// admin pauses or resumes this worker (Config.Admin), as argv: no shell,
+	// nothing from the request. Pause runs once in-flight requests have
+	// drained, e.g. stopping the worker's supervisor so the GPU is freed.
+	// Without them, pausing only stops routing to the worker.
+	Pause  []string `json:"pause,omitempty"`
+	Resume []string `json:"resume,omitempty"`
+}
+
+// AdminConfig turns on the admin page and API.
+type AdminConfig struct {
+	// TokenFile holds the bearer token every admin API call needs, on one
+	// line. Required, even when api_key is unset: the admin API can free a
+	// GPU, so it never runs open. Keep the file readable only by the
+	// gateway's user.
+	TokenFile string `json:"token_file"`
+	// DrainTimeout bounds how long a pause waits for in-flight requests to
+	// finish before running the pause command anyway, e.g. "3m" (default).
+	DrainTimeout Duration `json:"drain_timeout,omitempty"`
+
+	token string
+}
+
+const minAdminToken = 24
+
+func (a *AdminConfig) normalize() error {
+	if a.TokenFile == "" {
+		return fmt.Errorf("config: admin needs token_file")
+	}
+	if a.token == "" {
+		b, err := os.ReadFile(a.TokenFile)
+		if err != nil {
+			return fmt.Errorf("config: admin token_file: %w", err)
+		}
+		a.token = strings.TrimSpace(string(b))
+	}
+	if len(a.token) < minAdminToken {
+		return fmt.Errorf("config: admin token in token_file is shorter than %d characters", minAdminToken)
+	}
+	if a.DrainTimeout <= 0 {
+		a.DrainTimeout = Duration(3 * time.Minute)
+	}
+	return nil
 }
 
 // Duration is a time.Duration that unmarshals from "5s"-style strings.
@@ -133,6 +180,11 @@ func (c *Config) normalize() error {
 			return err
 		}
 	}
+	if c.Admin != nil {
+		if err := c.Admin.normalize(); err != nil {
+			return err
+		}
+	}
 	seen := map[string]bool{}
 	for i := range c.Workers {
 		w := &c.Workers[i]
@@ -152,6 +204,12 @@ func (c *Config) normalize() error {
 		}
 		if w.Weight <= 0 {
 			w.Weight = 1
+		}
+		if (len(w.Pause) > 0 || len(w.Resume) > 0) && c.Admin == nil {
+			return fmt.Errorf("config: worker %q has pause/resume commands but admin is off", w.Name)
+		}
+		if len(w.Pause) > 0 != (len(w.Resume) > 0) {
+			return fmt.Errorf("config: worker %q needs both pause and resume, or neither", w.Name)
 		}
 	}
 	return nil
