@@ -504,6 +504,7 @@ func (g *Gateway) classify(ctx context.Context, f features) (class, reason strin
 func (g *Gateway) complete(ctx context.Context, w *Worker, body []byte) (string, error) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, w.URL+"/v1/chat/completions", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
+	w.auth(req)
 	resp, err := g.client.Do(req)
 	if err != nil {
 		return "", err

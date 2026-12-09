@@ -37,6 +37,10 @@ type Worker struct {
 
 	mu     sync.Mutex
 	models []string // configured, or discovered from /v1/models
+	// For a router worker: its presets and their states, and whether models
+	// has been read yet (until then, an empty list means "unknown").
+	presets     []routerPreset
+	modelsKnown bool
 
 	// Counters for /metrics.
 	requests     atomic.Int64
@@ -128,7 +132,7 @@ func (w *Worker) setModels(m []string) {
 func (w *Worker) serves(model string) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if len(w.models) == 0 {
+	if len(w.models) == 0 && !(w.Router && w.modelsKnown) {
 		return true // unknown yet: let it try rather than refuse
 	}
 	for _, m := range w.models {

@@ -84,6 +84,17 @@ type WorkerConfig struct {
 	// Without them, pausing only stops routing to the worker.
 	Pause  []string `json:"pause,omitempty"`
 	Resume []string `json:"resume,omitempty"`
+	// Router marks a llama-server in router mode (--models-preset): one
+	// process that loads and unloads its preset models on request. The
+	// gateway routes only to the models it has loaded, and the admin page can
+	// switch between its presets, unload it to free the GPU and load it again.
+	Router bool `json:"router,omitempty"`
+	// APIKeyFile holds the worker's --api-key, sent on every call to it.
+	// Recommended for a router worker: without it anyone who can reach the
+	// worker can load and unload its models.
+	APIKeyFile string `json:"api_key_file,omitempty"`
+
+	apiKey string
 }
 
 // AdminConfig turns on the admin page and API.
@@ -226,6 +237,18 @@ func (c *Config) normalize() error {
 		}
 		if w.Weight <= 0 {
 			w.Weight = 1
+		}
+		if w.APIKeyFile != "" && w.apiKey == "" {
+			b, err := os.ReadFile(w.APIKeyFile)
+			if err != nil {
+				return fmt.Errorf("config: worker %q api_key_file: %w", w.Name, err)
+			}
+			if w.apiKey = strings.TrimSpace(string(b)); w.apiKey == "" {
+				return fmt.Errorf("config: worker %q api_key_file is empty", w.Name)
+			}
+		}
+		if w.Router && (len(w.Models) > 0 || len(w.Pause) > 0) {
+			return fmt.Errorf("config: router worker %q takes its models from its presets and is paused by unloading; drop models/pause/resume", w.Name)
 		}
 		if (len(w.Pause) > 0 || len(w.Resume) > 0) && c.Admin == nil {
 			return fmt.Errorf("config: worker %q has pause/resume commands but admin is off", w.Name)

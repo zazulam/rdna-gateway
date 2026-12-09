@@ -28,6 +28,8 @@
   .bar { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:8px; }
   .bar > i { display:block; height:100%; background:var(--ink); }
   form { display:flex; gap:8px; margin-top:10px; }
+  select { font:inherit; font-size:13px; border-radius:8px; padding:5px 8px; border:1px solid var(--line); background:var(--card); color:var(--ink); max-width:190px; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
   input { flex:1; font:inherit; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
   h2 { font-size:15px; font-weight:600; margin:26px 0 10px; }
   details.card { padding:0; }
@@ -154,10 +156,29 @@ async function refreshInventory(force) {
 }
 
 function stateLine(w) {
+  if (w.state === "draining" && w.target) return w.inflight ? "Switching to " + w.target + ": waiting for " + w.inflight + " request" + (w.inflight === 1 ? "" : "s") : "Loading " + w.target + "…";
   if (w.state === "draining") return "Pausing: waiting for " + w.inflight + " request" + (w.inflight === 1 ? "" : "s") + " to finish";
   if (w.state === "paused") return (w.can_unload ? "Paused, GPU freed" : "Paused, not routed to") + (w.since ? " · " + ago(w.since) : "");
   if (!w.healthy) return "Down (not answering health checks)";
   return "Serving · " + w.inflight + "/" + w.slots + " busy" + (w.fallback ? " · fallback" : "");
+}
+
+function modelPicker(w) {
+  const sel = el("select");
+  sel.setAttribute("aria-label", "Model for " + w.name);
+  const loaded = (w.presets || []).find((p) => p.state === "loaded");
+  for (const p of w.presets || []) {
+    const o = el("option", "", p.id + (p.state === "failed" ? " (last load failed)" : ""));
+    o.value = p.id;
+    if (loaded && p.id === loaded.id) o.selected = true;
+    sel.append(o);
+  }
+  if (!loaded) { const o = el("option", "", "Choose a model…"); o.value = ""; o.selected = true; o.disabled = true; sel.prepend(o); }
+  sel.onchange = () => {
+    if (!sel.value) return;
+    act(w, "load", "?model=" + encodeURIComponent(sel.value))();
+  };
+  return sel;
 }
 
 function act(w, action, query) {
@@ -182,20 +203,32 @@ function renderWorkers(ws) {
     const name = el("div");
     name.append(el("div", "name", w.name), el("div", "soft meta", (w.models.join(", ") || "no models yet") + " · " + stateLine(w)));
     r.append(dot, name, el("span", "sp"));
+    const acts = el("div", "acts");
+    r.append(acts);
+    const add = (b) => acts.append(b);
+    if (w.router && w.presets && w.presets.length > 1 && w.state !== "draining") add(modelPicker(w));
     if (w.state === "serving") {
-      const b = el("button", "", w.can_unload ? "Pause and free GPU" : "Stop routing");
+      const b = el("button", "", w.can_unload ? (w.router ? "Unload" : "Pause and free GPU") : "Stop routing");
       b.onclick = act(w, "pause");
-      r.append(b);
-    } else {
-      if (w.state === "draining" && w.can_unload) {
-        const now = el("button", "", "Pause now");
-        now.title = "Unload without waiting; running requests fail";
-        now.onclick = act(w, "pause", "?now=1");
-        r.append(now);
+      add(b);
+    } else if (w.state === "draining") {
+      // Only while waiting for requests can a pause or switch be hurried or
+      // called off; once unloading or loading, it runs to the end.
+      if (w.inflight > 0) {
+        if (w.can_unload) {
+          const now = el("button", "", w.target ? "Switch now" : "Pause now");
+          now.title = "Don't wait; running requests fail";
+          now.onclick = act(w, w.target ? "load" : "pause", w.target ? "?now=1&model=" + encodeURIComponent(w.target) : "?now=1");
+          add(now);
+        }
+        const b = el("button", "primary", "Cancel");
+        b.onclick = act(w, "resume");
+        add(b);
       }
-      const b = el("button", "primary", "Resume");
+    } else {
+      const b = el("button", "primary", w.router ? "Load again" : "Resume");
       b.onclick = act(w, "resume");
-      r.append(b);
+      add(b);
     }
     c.append(r);
     if (w.error) c.append(el("div", "err", w.error));

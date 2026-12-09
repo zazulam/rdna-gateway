@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -82,13 +83,22 @@ func (g *Gateway) loadedFiles(ctx context.Context, names []string) map[string][]
 			var p struct {
 				ModelPath string `json:"model_path"`
 			}
-			if g.getJSON(ctx, w.URL+"/props", &p) != nil || p.ModelPath == "" {
-				return
+			paths := []string{"/props"}
+			if w.Router { // a router answers /props per loaded model
+				paths = nil
+				for _, m := range w.Models() {
+					paths = append(paths, "/props?model="+url.QueryEscape(m))
+				}
 			}
-			base := p.ModelPath[strings.LastIndexAny(p.ModelPath, `/\`)+1:]
-			mu.Lock()
-			out[base] = append(out[base], w.Name)
-			mu.Unlock()
+			for _, path := range paths {
+				if g.getWorker(ctx, w, path, &p) != nil || p.ModelPath == "" {
+					continue
+				}
+				base := p.ModelPath[strings.LastIndexAny(p.ModelPath, `/\`)+1:]
+				mu.Lock()
+				out[base] = append(out[base], w.Name)
+				mu.Unlock()
+			}
 		}()
 	}
 	wg.Wait()

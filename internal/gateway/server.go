@@ -15,6 +15,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -117,13 +118,17 @@ func (g *Gateway) check(ctx context.Context, w *Worker) {
 	defer cancel()
 	herr := g.get(ctx, w.URL+"/health", nil)
 	ok := herr == nil
-	if ok && len(w.WorkerConfig.Models) == 0 {
+	if ok && w.Router {
+		if err := g.readPresets(ctx, w); err != nil {
+			ok, herr = false, err
+		}
+	} else if ok && len(w.WorkerConfig.Models) == 0 {
 		var lm struct {
 			Data []struct {
 				ID string `json:"id"`
 			} `json:"data"`
 		}
-		if g.get(ctx, w.URL+"/v1/models", &lm) == nil {
+		if g.getWorker(ctx, w, "/v1/models", &lm) == nil {
 			var ids []string
 			for _, d := range lm.Data {
 				ids = append(ids, d.ID)
@@ -433,6 +438,7 @@ func (g *Gateway) forward(rw http.ResponseWriter, req *http.Request, body []byte
 	if a := req.Header.Get("Accept"); a != "" {
 		up.Header.Set("Accept", a)
 	}
+	w.auth(up)
 	c.propagate(up.Header, req.Header)
 	resp, err := g.client.Do(up)
 	if err != nil {
@@ -667,7 +673,18 @@ func (g *Gateway) serveWorkerMetrics(rw http.ResponseWriter, req *http.Request, 
 	}
 	ctx, cancel := context.WithTimeout(req.Context(), 4*time.Second)
 	defer cancel()
-	up, _ := http.NewRequestWithContext(ctx, http.MethodGet, w.URL+"/metrics", nil)
+	path := "/metrics"
+	if w.Router {
+		// A router answers /metrics only for one of its loaded models.
+		loaded := w.Models()
+		if len(loaded) == 0 {
+			rw.Header().Set("Content-Type", "text/plain; version=0.0.4")
+			return // nothing loaded, nothing to report
+		}
+		path += "?model=" + url.QueryEscape(loaded[0])
+	}
+	up, _ := http.NewRequestWithContext(ctx, http.MethodGet, w.URL+path, nil)
+	w.auth(up)
 	resp, err := g.client.Do(up)
 	if err != nil {
 		writeErr(rw, http.StatusBadGateway, err.Error())

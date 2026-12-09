@@ -37,8 +37,12 @@ type adminCtl struct {
 	since    time.Time
 	cancel   context.CancelFunc // stops a drain in progress
 	hurry    chan struct{}      // closed to end a drain early ("pause now")
-	unloaded bool               // the pause command ran, so resume runs the resume command
+	unloaded bool               // the pause command ran (or a router unloaded), so resume undoes it
 	lastErr  string
+	// Router workers: target is the preset a switch is loading ("" for a
+	// plain pause); prev is what was loaded before, for resume and rollback.
+	target string
+	prev   []string
 }
 
 // cmdTimeout bounds a pause or resume command.
@@ -94,6 +98,8 @@ func (g *Gateway) serveAdmin(rw http.ResponseWriter, req *http.Request) {
 			err = g.pause(w, req.URL.Query().Get("now") == "1", clientAddr(req))
 		case "resume":
 			err = g.resume(w, clientAddr(req))
+		case "load":
+			err = g.switchModel(w, req.URL.Query().Get("model"), req.URL.Query().Get("now") == "1", clientAddr(req))
 		default:
 			writeErr(rw, http.StatusNotFound, "unknown action "+action)
 			return
@@ -138,6 +144,41 @@ var (
 // in-flight requests (up to DrainTimeout, or not at all with now) and runs
 // its pause command. now on a worker already draining ends the wait.
 func (g *Gateway) pause(w *Worker, now bool, by string) error {
+	return g.startDrain(w, now, by, "")
+}
+
+// switchModel loads preset id on a router worker: drain like a pause, unload
+// what is loaded, load id, and route again. If id fails to load, the model
+// that was loaded before is loaded back. A paused worker just loads id.
+func (g *Gateway) switchModel(w *Worker, id string, now bool, by string) error {
+	if !w.Router {
+		return errors.New("not a router worker")
+	}
+	known := false
+	for _, p := range w.routerPresets() {
+		known = known || p.ID == id
+	}
+	if !known {
+		return fmt.Errorf("no preset %q on %s", id, w.Name)
+	}
+	c := &w.ctl
+	c.mu.Lock()
+	if w.admin.Load() == adminPaused {
+		ctx, cancel := context.WithCancel(context.Background())
+		hurry := make(chan struct{})
+		close(hurry)
+		c.since, c.cancel, c.hurry, c.lastErr, c.target = time.Now(), cancel, nil, "", id
+		w.admin.Store(adminDraining)
+		c.mu.Unlock()
+		g.adminEvent(w, "loading "+id, by, "")
+		go g.drainThenPause(ctx, w, hurry)
+		return nil
+	}
+	c.mu.Unlock()
+	return g.startDrain(w, now, by, id)
+}
+
+func (g *Gateway) startDrain(w *Worker, now bool, by, target string) error {
 	c := &w.ctl
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -157,8 +198,12 @@ func (g *Gateway) pause(w *Worker, now bool, by string) error {
 	} else {
 		c.hurry = hurry
 	}
-	c.since, c.cancel, c.lastErr, c.unloaded = time.Now(), cancel, "", false
-	g.adminEvent(w, "draining", by, "")
+	c.since, c.cancel, c.lastErr, c.unloaded, c.target = time.Now(), cancel, "", false, target
+	what := "draining"
+	if target != "" {
+		what = "draining to load " + target
+	}
+	g.adminEvent(w, what, by, "")
 	go g.drainThenPause(ctx, w, hurry)
 	return nil
 }
@@ -182,7 +227,17 @@ wait:
 	c := &w.ctl
 	c.op.Lock() // a resume arriving now waits, then undoes this pause
 	defer c.op.Unlock()
+	c.mu.Lock()
 	if ctx.Err() != nil || w.admin.Load() != adminDraining {
+		c.mu.Unlock()
+		return
+	}
+	// Past the point of calling it off: from here a resume waits on op and
+	// then undoes whatever this did.
+	c.cancel, c.hurry = nil, nil
+	c.mu.Unlock()
+	if w.Router {
+		g.routerPauseOrSwitch(ctx, w, note)
 		return
 	}
 	var errMsg string
@@ -210,11 +265,10 @@ wait:
 func (g *Gateway) resume(w *Worker, by string) error {
 	c := &w.ctl
 	c.mu.Lock()
-	if w.admin.Load() == adminDraining {
-		// Call the drain off; its goroutine sees the cancelled context.
-		if c.cancel != nil {
-			c.cancel()
-		}
+	if w.admin.Load() == adminDraining && c.cancel != nil {
+		// Still waiting for requests: call the drain off; its goroutine sees
+		// the cancelled context.
+		c.cancel()
 		g.markServing(w)
 		c.mu.Unlock()
 		g.adminEvent(w, "serving", by, "drain called off")
@@ -233,7 +287,21 @@ func (g *Gateway) resume(w *Worker, by string) error {
 	case adminDraining: // called off by another resume and paused again meanwhile
 		return errNotServing
 	}
-	if unloaded && len(w.Resume) > 0 {
+	if unloaded && w.Router {
+		c.mu.Lock()
+		prev := append([]string(nil), c.prev...)
+		c.mu.Unlock()
+		for _, id := range prev {
+			if err := g.routerLoad(context.Background(), w, id); err != nil {
+				msg := "resume: " + err.Error()
+				c.mu.Lock()
+				c.lastErr = msg
+				c.mu.Unlock()
+				g.adminEvent(w, "resume_failed", by, msg)
+				return errors.New(msg)
+			}
+		}
+	} else if unloaded && len(w.Resume) > 0 {
 		ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
 		out, err := g.run(ctx, w.Resume)
 		cancel()
@@ -260,8 +328,60 @@ func (g *Gateway) resume(w *Worker, by string) error {
 func (g *Gateway) markServing(w *Worker) {
 	c := &w.ctl
 	c.cancel, c.hurry = nil, nil
-	c.since, c.lastErr, c.unloaded = time.Now(), "", false
+	c.since, c.lastErr, c.unloaded, c.target = time.Now(), "", false, ""
 	w.admin.Store(adminServing)
+}
+
+// routerPauseOrSwitch runs once a router worker has drained (with c.op
+// held): it unloads what is loaded, then either stays paused or loads the
+// switch's target, loading the previous model back if that fails.
+func (g *Gateway) routerPauseOrSwitch(ctx context.Context, w *Worker, note string) {
+	c := &w.ctl
+	c.mu.Lock()
+	target := c.target
+	c.mu.Unlock()
+	was, err := g.routerUnloadAll(ctx, w)
+	if len(was) == 0 { // already unloaded (switching from a pause): keep what resume would load
+		c.mu.Lock()
+		was = c.prev
+		c.mu.Unlock()
+	}
+	finish := func(state int32, msg, event string) {
+		c.mu.Lock()
+		c.cancel, c.hurry, c.target = nil, nil, ""
+		c.since, c.lastErr = time.Now(), msg
+		if state == adminPaused {
+			c.unloaded, c.prev = true, was
+		} else {
+			c.unloaded, c.prev = false, nil
+		}
+		w.admin.Store(state)
+		c.mu.Unlock()
+		g.adminEvent(w, event, "", strings.TrimSpace(note+" "+msg))
+	}
+	if err != nil {
+		finish(adminPaused, err.Error(), "paused")
+		return
+	}
+	if target == "" {
+		finish(adminPaused, "", "paused")
+		return
+	}
+	if err := g.routerLoad(ctx, w, target); err != nil {
+		msg := err.Error()
+		for _, id := range was {
+			if id == target {
+				continue
+			}
+			if g.routerLoad(ctx, w, id) == nil {
+				finish(adminServing, msg+"; back on "+id, "serving "+id)
+				return
+			}
+		}
+		finish(adminPaused, msg, "paused")
+		return
+	}
+	finish(adminServing, "", "serving "+target)
 }
 
 func commandError(what string, err error, out string) string {
@@ -292,16 +412,19 @@ func (g *Gateway) adminEvent(w *Worker, to, by, detail string) {
 }
 
 type adminWorker struct {
-	Name      string   `json:"name"`
-	Models    []string `json:"models"`
-	State     string   `json:"state"` // serving, draining, paused
-	Healthy   bool     `json:"healthy"`
-	Inflight  int64    `json:"inflight"`
-	Slots     int      `json:"slots"`
-	Fallback  bool     `json:"fallback"`
-	CanUnload bool     `json:"can_unload"` // has pause/resume commands
-	Since     string   `json:"since,omitempty"`
-	Error     string   `json:"error,omitempty"`
+	Name      string         `json:"name"`
+	Models    []string       `json:"models"`
+	State     string         `json:"state"` // serving, draining, paused
+	Healthy   bool           `json:"healthy"`
+	Inflight  int64          `json:"inflight"`
+	Slots     int            `json:"slots"`
+	Fallback  bool           `json:"fallback"`
+	CanUnload bool           `json:"can_unload"` // pausing frees the GPU (pause/resume commands, or a router)
+	Router    bool           `json:"router,omitempty"`
+	Presets   []routerPreset `json:"presets,omitempty"`
+	Target    string         `json:"target,omitempty"` // the preset a switch is loading
+	Since     string         `json:"since,omitempty"`
+	Error     string         `json:"error,omitempty"`
 }
 
 func (g *Gateway) workerStatus(w *Worker) adminWorker {
@@ -311,7 +434,11 @@ func (g *Gateway) workerStatus(w *Worker) adminWorker {
 	a := adminWorker{
 		Name: w.Name, Models: w.Models(), State: adminStateNames[w.admin.Load()],
 		Healthy: w.healthy.Load(), Inflight: w.inflight.Load(), Slots: w.Slots,
-		Fallback: w.Fallback, CanUnload: len(w.Pause) > 0, Error: c.lastErr,
+		Fallback: w.Fallback, CanUnload: len(w.Pause) > 0 || w.Router, Error: c.lastErr,
+		Router: w.Router, Target: c.target,
+	}
+	if w.Router {
+		a.Presets = w.routerPresets()
 	}
 	if a.Models == nil {
 		a.Models = []string{}
