@@ -408,6 +408,29 @@ API, all with `Authorization: Bearer <token>`: `GET /admin/api/workers`,
 `POST /admin/api/workers/<name>/pause` (`?now=1` to skip the drain) and
 `POST /admin/api/workers/<name>/resume`.
 
+### Models on each device
+
+With `inventory` set, the admin page also lists the model files on each
+device, with the ones its workers have loaded marked (from llama-server's
+`/props`). A split model counts once. The gateway reads its own host's
+folders directly; another host serves its list from `hwmetrics`:
+
+```sh
+hwmetrics ... -inventory-listen 100.64.0.20:9111 -models ~/models   # one IP, never 0.0.0.0
+```
+
+```json
+"inventory": [
+  { "device": "desktop", "dirs": ["C:\\Users\\lab\\models"], "workers": ["desktop-6900xt"] },
+  { "device": "sff", "url": "http://100.64.0.20:9111/models", "workers": ["server-6700xt", "server-cpu"] }
+]
+```
+
+`/models` is read-only and reports file names, sizes and dates, never
+paths. It has no token, so bind it to the tailnet address only; `hwmetrics`
+refuses an address on all interfaces. `GET /admin/api/inventory` returns the
+same with the admin token.
+
 ## Agent services
 
 The `deploy/sff` stack adds, on one Linux box:

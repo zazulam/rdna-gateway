@@ -54,8 +54,12 @@ type Config struct {
 	// Admin, when present, serves /admin: a page and API to pause a worker
 	// (stop routing to it, let in-flight requests finish, then run its pause
 	// command, e.g. to unload the model from the GPU) and to resume it.
-	Admin   *AdminConfig   `json:"admin,omitempty"`
-	Workers []WorkerConfig `json:"workers"`
+	Admin *AdminConfig `json:"admin,omitempty"`
+	// Inventory lists the model files on each device for the admin page:
+	// this host's folders directly, other hosts through hwmetrics'
+	// -inventory-listen. Needs admin.
+	Inventory []InventorySource `json:"inventory,omitempty"`
+	Workers   []WorkerConfig    `json:"workers"`
 }
 
 // WorkerConfig describes one llama-server (or any OpenAI-compatible) backend.
@@ -94,6 +98,16 @@ type AdminConfig struct {
 	DrainTimeout Duration `json:"drain_timeout,omitempty"`
 
 	token string
+}
+
+// InventorySource is one device's model files: Dirs on the gateway's own
+// host, or URL for another host's hwmetrics ("http://100.64.0.20:9111/models").
+type InventorySource struct {
+	Device string   `json:"device"`
+	Dirs   []string `json:"dirs,omitempty"`
+	URL    string   `json:"url,omitempty"`
+	// Workers on this device, so the page can mark which model each has loaded.
+	Workers []string `json:"workers,omitempty"`
 }
 
 const minAdminToken = 24
@@ -185,6 +199,14 @@ func (c *Config) normalize() error {
 			return err
 		}
 	}
+	if len(c.Inventory) > 0 && c.Admin == nil {
+		return fmt.Errorf("config: inventory needs admin")
+	}
+	for _, src := range c.Inventory {
+		if src.Device == "" || (len(src.Dirs) > 0) == (src.URL != "") {
+			return fmt.Errorf("config: inventory entry %q needs a device and either dirs or url", src.Device)
+		}
+	}
 	seen := map[string]bool{}
 	for i := range c.Workers {
 		w := &c.Workers[i]
@@ -210,6 +232,13 @@ func (c *Config) normalize() error {
 		}
 		if len(w.Pause) > 0 != (len(w.Resume) > 0) {
 			return fmt.Errorf("config: worker %q needs both pause and resume, or neither", w.Name)
+		}
+	}
+	for _, src := range c.Inventory {
+		for _, n := range src.Workers {
+			if !seen[n] {
+				return fmt.Errorf("config: inventory %q names unknown worker %q", src.Device, n)
+			}
 		}
 	}
 	return nil

@@ -29,6 +29,18 @@
   .bar > i { display:block; height:100%; background:var(--ink); }
   form { display:flex; gap:8px; margin-top:10px; }
   input { flex:1; font:inherit; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  h2 { font-size:15px; font-weight:600; margin:26px 0 10px; }
+  details.card { padding:0; }
+  details.card > summary { list-style:none; cursor:pointer; padding:14px 16px; }
+  details.card > summary::-webkit-details-marker { display:none; }
+  details.card > summary .chev { color:var(--soft); transition:transform .15s; }
+  details[open].card > summary .chev { transform:rotate(90deg); }
+  .models { border-top:1px solid var(--line); padding:6px 16px 10px; }
+  .model { display:flex; gap:10px; padding:5px 0; font-size:13px; align-items:baseline; }
+  .model .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .model .sz { color:var(--soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tag { font-size:11px; color:var(--soft); border:1px solid var(--line); border-radius:5px; padding:0 5px; margin-left:6px; }
+  .tag.on { color:var(--ok); border-color:currentColor; }
   .foot { margin-top:18px; }
   .foot button { border:none; padding:0; color:var(--soft); }
 </style>
@@ -44,6 +56,7 @@
   </div>
   <div id="gpus"></div>
   <div id="workers"></div>
+  <div id="inventory"></div>
   <div class="foot" id="foot" hidden><button id="forget">Forget the token in this browser</button></div>
 </main>
 <script>
@@ -97,6 +110,48 @@ function renderGPUs(gpus) {
   }
 }
 
+const openDevices = new Set();
+function renderInventory(devs) {
+  const box = $("inventory");
+  box.replaceChildren();
+  if (!devs || !devs.length) return;
+  box.append(el("h2", "", "Models on each device"));
+  for (const d of devs) {
+    const c = el("details", "card");
+    c.open = openDevices.has(d.device);
+    c.ontoggle = () => { c.open ? openDevices.add(d.device) : openDevices.delete(d.device); };
+    const sm = el("summary"), r = el("div", "row");
+    const info = el("div");
+    const loaded = d.models.filter((m) => m.loaded_by && m.loaded_by.length).map((m) => m.name.replace(/\.gguf$/i, ""));
+    const n = d.models.filter((m) => !m.projector).length;
+    info.append(el("div", "name", d.device),
+      el("div", "soft meta", d.error ? d.error : n + " model" + (n === 1 ? "" : "s") + " · " + gb(d.bytes) + (loaded.length ? " · loaded: " + loaded.join(", ") : " · none loaded")));
+    r.append(info, el("span", "sp"), el("span", "chev", "›"));
+    sm.append(r);
+    c.append(sm);
+    if (d.models.length) {
+      const list = el("div", "models");
+      for (const m of d.models) {
+        const row = el("div", "model"), name = el("span", "mn", m.name.replace(/\.gguf$/i, ""));
+        if (m.projector) name.append(el("span", "tag", "vision projector"));
+        if (m.shards > 1) name.append(el("span", "tag", m.shards + " files"));
+        for (const w of m.loaded_by || []) name.append(el("span", "tag on", "loaded on " + w));
+        row.append(name, el("span", "sz", gb(m.bytes)));
+        list.append(row);
+      }
+      c.append(list);
+    }
+    box.append(c);
+  }
+}
+
+let lastInventory = 0;
+async function refreshInventory(force) {
+  if (!force && Date.now() - lastInventory < 30000) return;
+  lastInventory = Date.now();
+  try { renderInventory((await api("inventory")).devices); } catch (e) { /* the workers list shows connection problems */ }
+}
+
 function stateLine(w) {
   if (w.state === "draining") return "Pausing: waiting for " + w.inflight + " request" + (w.inflight === 1 ? "" : "s") + " to finish";
   if (w.state === "paused") return (w.can_unload ? "Paused, GPU freed" : "Paused, not routed to") + (w.since ? " · " + ago(w.since) : "");
@@ -112,6 +167,7 @@ function act(w, action, query) {
     catch (e) { if (e.message !== "unauthorized") alert(e.message); }
     busy = false;
     refresh();
+    setTimeout(() => refreshInventory(true), 15000); // a paused or resumed model shows as unloaded/loaded
   };
 }
 
@@ -153,6 +209,7 @@ async function refresh() {
     showLogin(false);
     renderGPUs(s.gpus);
     renderWorkers(s.workers);
+    refreshInventory(false);
   } catch (e) {
     if (e.message !== "unauthorized") $("sub").textContent = "Can't reach the gateway: " + e.message;
   }

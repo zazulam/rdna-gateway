@@ -79,6 +79,8 @@ func (g *Gateway) serveAdmin(rw http.ResponseWriter, req *http.Request) {
 	switch rest := strings.TrimPrefix(req.URL.Path, "/admin/api/"); {
 	case rest == "workers" && req.Method == http.MethodGet:
 		g.serveAdminStatus(rw, req)
+	case rest == "inventory" && req.Method == http.MethodGet:
+		g.serveInventory(rw, req)
 	case strings.HasPrefix(rest, "workers/") && req.Method == http.MethodPost:
 		name, action, _ := strings.Cut(strings.TrimPrefix(rest, "workers/"), "/")
 		w := g.workerNamed(name)

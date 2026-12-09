@@ -43,6 +43,8 @@ func (f *fakeWorker) serve(rw http.ResponseWriter, r *http.Request) {
 		io.WriteString(rw, `{"status":"ok"}`)
 	case "/v1/models":
 		io.WriteString(rw, `{"data":[{"id":"m"}]}`)
+	case "/props":
+		fmt.Fprintf(rw, `{"model_path":"/models/%s.gguf"}`, f.name)
 	case "/metrics":
 		fmt.Fprintf(rw, "llamacpp:requests_processing{worker=%q} 0\n", f.name)
 	case "/v1/embeddings", "/v1/rerank":

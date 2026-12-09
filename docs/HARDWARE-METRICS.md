@@ -148,3 +148,10 @@ restart at 03:12 lines up with the failed request at 03:12.
 `worker_restarts_total` counts from when its supervisor started (systemd's `NRestarts`
 counts from when the unit was started), so read it with `increase()`. The "Worker restarting
 repeatedly" alert fires at more than two restarts in an hour.
+
+## Model inventory
+
+`hwmetrics -inventory-listen <tailnet-ip>:9111 -models <dir>` also serves the
+host's model files at `/models` for the gateway's admin page (README: "Models
+on each device"). It is read-only, lists file names without paths, and only
+binds one specific IP.

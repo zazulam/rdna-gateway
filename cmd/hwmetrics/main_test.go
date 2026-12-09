@@ -30,3 +30,17 @@ func TestWriteReplacesTextfile(t *testing.T) {
 		t.Fatalf("leftover %v", left)
 	}
 }
+
+func TestInventoryServerNeedsOneIP(t *testing.T) {
+	for _, bad := range []string{":9111", "0.0.0.0:9111", "[::]:9111", "localhost:9111", "100.64.0.20"} {
+		if _, err := inventoryServer(bad, []string{"/models"}); err == nil {
+			t.Errorf("%q should be refused", bad)
+		}
+	}
+	if _, err := inventoryServer("100.64.0.20:9111", nil); err == nil {
+		t.Error("no folders should be refused")
+	}
+	if _, err := inventoryServer("100.64.0.20:9111", []string{"/models"}); err != nil {
+		t.Error(err)
+	}
+}
