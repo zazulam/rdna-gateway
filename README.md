@@ -431,6 +431,42 @@ paths. It has no token, so bind it to the tailnet address only; `hwmetrics`
 refuses an address on all interfaces. `GET /admin/api/inventory` returns the
 same with the admin token.
 
+### Switching a worker's model (router mode)
+
+A worker can run llama-server in **router mode**: one process with a list of
+preset models (`--models-preset`, see
+[`workers/linux/presets.example.ini`](workers/linux/presets.example.ini))
+that loads and unloads them on request. Mark it `"router": true` and the
+admin page shows a model picker on its card:
+
+1. Choosing a model drains the worker like a pause (its requests go to other
+   workers serving the same model), unloads what is loaded and loads the
+   choice, usually in seconds.
+2. If the new model fails to load (most often: it doesn't fit), the previous
+   one is loaded back and the page says why.
+3. **Unload** frees the GPU on any host, with no pause commands; **Load
+   again** brings the same model back.
+
+The gateway routes only to the models a router has loaded, and never sends a
+request that would make it load one: run it with `--no-models-autoload` and
+`--models-max 1`, so nothing swaps behind the page's back. Mark one preset
+`load-on-startup = true`, or the worker starts with nothing loaded.
+
+```json
+{ "name": "server-6700xt", "url": "http://100.64.0.20:8081", "router": true,
+  "api_key_file": "C:\\Users\\lab\\rdnagw\\keys\\server-6700xt.key" }
+```
+
+- Give a router worker `--api-key-file` and the gateway the same key in
+  `api_key_file`: otherwise anyone who can reach the worker can load and
+  unload its models. The gateway sends the key on every call to it.
+- A router answers `/metrics` and `/props` only per model. Scrape it through
+  the gateway's `/metrics/workers/<name>` relay, which asks for the loaded
+  model (`deploy/sff`: leave `LOCAL_WORKER_ADDR` empty and list the worker in
+  `RELAYED_WORKERS`), and give `hwmetrics -worker` the key:
+  `name=unit,url,keyfile`.
+- Metrics carry the preset id (`gpt-oss-20b`) as the model, not its alias.
+
 ## Agent services
 
 The `deploy/sff` stack adds, on one Linux box:

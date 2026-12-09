@@ -168,7 +168,7 @@ function modelPicker(w) {
   sel.setAttribute("aria-label", "Model for " + w.name);
   const loaded = (w.presets || []).find((p) => p.state === "loaded");
   for (const p of w.presets || []) {
-    const o = el("option", "", p.id + (p.state === "failed" ? " (last load failed)" : ""));
+    const o = el("option", "", (p.name || p.id) + (p.state === "failed" ? " (last load failed)" : ""));
     o.value = p.id;
     if (loaded && p.id === loaded.id) o.selected = true;
     sel.append(o);
@@ -201,7 +201,12 @@ function renderWorkers(ws) {
     const r = el("div", "row");
     const dot = el("span", "dot " + (w.state === "serving" ? (w.healthy ? "serving" : "down") : w.state));
     const name = el("div");
-    name.append(el("div", "name", w.name), el("div", "soft meta", (w.models.join(", ") || "no models yet") + " · " + stateLine(w)));
+    let models = w.models.join(", ") || "no models yet";
+    if (w.router) {
+      const on = (w.presets || []).filter((p) => p.state === "loaded").map((p) => p.name || p.id);
+      models = on.join(", ") || "nothing loaded";
+    }
+    name.append(el("div", "name", w.name), el("div", "soft meta", models + " · " + stateLine(w)));
     r.append(dot, name, el("span", "sp"));
     const acts = el("div", "acts");
     r.append(acts);

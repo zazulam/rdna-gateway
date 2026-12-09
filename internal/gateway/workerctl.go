@@ -16,6 +16,8 @@ import (
 type routerPreset struct {
 	ID    string `json:"id"`
 	State string `json:"state"`
+	// Name is what clients ask for: its first alias, else its id.
+	Name string `json:"name"`
 }
 
 // auth adds the worker's API key, if it has one.
@@ -64,7 +66,11 @@ func (g *Gateway) readPresets(ctx context.Context, w *Worker) error {
 		if st == "unloaded" && d.Status.Failed {
 			st = "failed"
 		}
-		presets = append(presets, routerPreset{ID: d.ID, State: st})
+		name := d.ID
+		if len(d.Aliases) > 0 {
+			name = d.Aliases[0]
+		}
+		presets = append(presets, routerPreset{ID: d.ID, State: st, Name: name})
 		if st == "loaded" {
 			loaded = append(loaded, d.ID)
 			loaded = append(loaded, d.Aliases...)
