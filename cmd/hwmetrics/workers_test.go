@@ -162,7 +162,7 @@ func TestPropsFromRouter(t *testing.T) {
 		case r.URL.Path == "/props" && r.URL.Query().Get("model") == "gpt":
 			io.WriteString(rw, `{"model_alias":"gpt","model_path":"/m/gpt.gguf","default_generation_settings":{"n_ctx":32768}}`)
 		case r.URL.Path == "/props":
-			io.WriteString(rw, `{"role":"router"}`)
+			io.WriteString(rw, `{"role":"router","model_alias":"llama-server","model_path":"none"}`)
 		}
 	}))
 	defer srv.Close()

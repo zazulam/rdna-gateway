@@ -228,13 +228,15 @@ func (w *workerWatcher) healthy(ctx context.Context, url string) bool {
 // is looked up first (/models).
 func (w *workerWatcher) props(ctx context.Context, s workerSpec) (string, int) {
 	var p struct {
+		Role       string `json:"role"` // "router" for a router's own /props
 		ModelAlias string `json:"model_alias"`
 		ModelPath  string `json:"model_path"`
 		Settings   struct {
 			NCtx int `json:"n_ctx"`
 		} `json:"default_generation_settings"`
 	}
-	if !w.getJSON(ctx, s, "/props", &p) || p.ModelPath == "" {
+	if !w.getJSON(ctx, s, "/props", &p) || p.ModelPath == "" || p.Role == "router" {
+		p.Role, p.ModelAlias, p.ModelPath = "", "", ""
 		var lm struct {
 			Data []struct {
 				ID     string `json:"id"`
