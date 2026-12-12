@@ -106,6 +106,28 @@
   .file .sz { color:var(--soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .disk { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:8px; align-items:start; }
 
+  /* Get a model */
+  .get form { margin-top:0; }
+  .hits { margin-top:10px; }
+  .hit { display:flex; gap:10px; align-items:baseline; padding:6px 0; }
+  .hit + .hit { border-top:1px solid var(--line); }
+  .hit .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .hit button.link { font-size:13px; color:var(--ink); text-align:left; white-space:normal; }
+  .back { margin-bottom:6px; }
+  .dl { padding:7px 0; font-size:13px; }
+  .dl + .dl { border-top:1px solid var(--line); }
+  .dl .row { flex-wrap:wrap; }
+  .dl .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .dl .bar { margin-top:5px; }
+  .dl.failed .st { color:var(--bad); }
+  .dev + .dev { margin-top:8px; }
+  .pf { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px 12px; align-items:center; margin-top:12px; }
+  .pf label { font-size:13px; color:var(--soft); }
+  .pf input { flex:none; width:100%; padding:5px 8px; }
+  .pf .hint { grid-column:2; font-size:12px; color:var(--faint); margin-top:-4px; }
+  .pf .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #preset-dlg { max-width:480px; width:calc(100% - 24px); }
+
   dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:18px; max-width:420px; }
   dialog::backdrop { background:rgba(0,0,0,.35); }
   dialog .row { justify-content:flex-end; margin-top:14px; }
@@ -144,6 +166,15 @@
       </div>
     </div>
 
+    <section id="get-sec" hidden>
+      <h2>Get a model <span class="note soft">· GGUF files from Hugging Face</span></h2>
+      <div class="card get">
+        <form id="hf-form"><input id="hf-q" placeholder="Search, e.g. qwen3 coder or unsloth/gemma" aria-label="Search Hugging Face" autocomplete="off"><button class="primary">Search</button></form>
+        <div id="hf-out" class="hits"></div>
+      </div>
+      <div id="devices" style="margin-top:8px"></div>
+    </section>
+
     <section id="disk-sec" hidden><h2>Model files on each device</h2><div id="disk" class="disk"></div></section>
 
     <footer><button class="link" id="forget">Forget the token in this browser</button></footer>
@@ -153,6 +184,23 @@
 <dialog id="confirm">
   <div id="confirm-text"></div>
   <div class="row"><button id="confirm-no">Cancel</button><button id="confirm-yes" class="primary"></button></div>
+</dialog>
+<dialog id="preset-dlg">
+  <div class="name">Set up a preset</div>
+  <div class="soft small" id="pf-what"></div>
+  <form id="pf" class="pf" method="dialog">
+    <label for="pf-id">Preset id</label><input id="pf-id" required pattern="[a-z0-9][a-z0-9._\-]{0,63}">
+    <span class="hint">lowercase letters, digits, . _ -</span>
+    <label for="pf-alias">Model name</label><input id="pf-alias" required>
+    <span class="hint">what clients ask for, e.g. qwen3-coder:30b</span>
+    <label for="pf-ctx">Context size</label><input id="pf-ctx" type="number" min="512" step="512" value="32768" required>
+    <label for="pf-moe">Expert layers in RAM</label><input id="pf-moe" type="number" min="0" placeholder="none">
+    <span class="hint">for MoE models that don't fit in GPU memory (n-cpu-moe)</span>
+    <label for="pf-batch">Batch / micro-batch</label><div class="pair"><input id="pf-batch" type="number" min="0" placeholder="default"><input id="pf-ubatch" type="number" min="0" placeholder="default"></div>
+    <label for="pf-cache">Prompt cache in RAM</label><input id="pf-cache" type="number" min="0" placeholder="default (MiB)">
+  </form>
+  <div class="soft small" style="margin-top:10px">Everything else comes from the router's defaults. The router reads new presets when it restarts.</div>
+  <div class="row"><button id="pf-no">Cancel</button><button id="pf-yes" class="primary">Save preset</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -190,12 +238,14 @@ function toast(msg) {
   clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 6000);
 }
 
-async function api(path, method) {
-  const r = await fetch("/admin/api/" + path, { method: method || "GET", headers: { Authorization: "Bearer " + (localStorage.getItem(KEY) || "") } });
+async function api(path, method, body) {
+  const headers = { Authorization: "Bearer " + (localStorage.getItem(KEY) || "") };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const r = await fetch("/admin/api/" + path, { method: method || "GET", headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (r.status === 401) { showLogin(true); throw new Error("unauthorized"); }
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((body.error && body.error.message) || r.statusText);
-  return body;
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((out.error && out.error.message) || r.statusText);
+  return out;
 }
 function showLogin(on) { $("login").hidden = !on; $("app").hidden = on; $("status").hidden = on; }
 
@@ -583,6 +633,215 @@ function renderInventory(devs) {
   }
 }
 
+/* ---------- getting models ---------- */
+let devices = []; // GET /admin/api/devices
+const devOf = (name) => devices.find((d) => d.device === name);
+const enc = encodeURIComponent;
+const active = (j) => j.state === "queued" || j.state === "downloading";
+
+async function hfSearch(q) {
+  const out = $("hf-out");
+  out.replaceChildren(el("div", "empty", "Searching…"));
+  try {
+    const { repos } = await api("hf/search?q=" + enc(q));
+    out.replaceChildren();
+    if (!repos.length) { out.append(el("div", "empty", "No GGUF repositories match.")); return; }
+    for (const r of repos) {
+      const row = el("div", "hit"), b = el("button", "link mn", r.id);
+      b.onclick = () => hfFiles(r.id);
+      row.append(b, el("span", "soft small", r.downloads.toLocaleString() + " downloads"));
+      out.append(row);
+    }
+  } catch (e) { out.replaceChildren(el("div", "err", e.message)); }
+}
+
+async function hfFiles(repo) {
+  const out = $("hf-out");
+  out.replaceChildren(el("div", "empty", "Listing " + repo + "…"));
+  let l;
+  try { l = await api("hf/files?repo=" + enc(repo)); }
+  catch (e) { out.replaceChildren(el("div", "err", e.message)); return; }
+  out.replaceChildren();
+  const back = el("button", "link back", "‹ Back to results");
+  back.onclick = () => hfSearch($("hf-q").value);
+  const head = el("div", "row");
+  const a = el("a", "name", repo);
+  a.href = "https://huggingface.co/" + repo; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.style.color = "inherit";
+  head.append(a, el("span", "soft small", "at " + l.revision.slice(0, 10)));
+  out.append(back, head);
+  const usable = devices.filter((d) => d.info);
+  if (!usable.length) { out.append(el("div", "err", "No device can download right now.")); return; }
+  const pick = el("select");
+  for (const d of usable) {
+    const o = el("option", "", d.device + " · " + gb(d.info.free_bytes) + " free");
+    o.value = d.device;
+    pick.append(o);
+  }
+  const where = el("div", "row small soft");
+  where.style.margin = "8px 0 4px";
+  where.append("Download to", pick);
+  out.append(where);
+  if (!l.variants.length) out.append(el("div", "empty", "This repository has no GGUF files."));
+  for (const v of l.variants) {
+    const row = el("div", "hit"), n = el("span", "mn", v.name.replace(/\.gguf$/i, ""));
+    if (v.files.length > 1) n.append(" ", el("span", "tag", v.files.length + " files"));
+    if (v.projector) n.append(" ", el("span", "tag", "vision projector"));
+    const b = el("button", "", "Download");
+    if (!v.complete) { b.disabled = true; b.title = "Some of this model's files are missing from the repository"; }
+    b.onclick = () => startDownload(pick.value, repo, l.revision, v, b);
+    row.append(n, el("span", "soft small", gb(v.bytes)), b);
+    out.append(row);
+  }
+}
+
+async function startDownload(device, repo, rev, v, btn) {
+  const d = devOf(device);
+  if (d && d.info && v.bytes > d.info.free_bytes) { toast(device + " has only " + gb(d.info.free_bytes) + " free"); return; }
+  btn.disabled = true;
+  try {
+    await api("devices/" + enc(device) + "/downloads", "POST", { repo, revision: rev, files: v.files.map((f) => f.path) });
+    toast("Downloading " + v.name + " to " + device);
+    btn.textContent = "Started";
+    refreshDevices(true);
+  } catch (e) { btn.disabled = false; if (e.message !== "unauthorized") toast(e.message); }
+}
+
+// presetFor: the preset (from the device's presets file) using file `name`.
+function presetFor(d, name) { return d.presets.find((p) => p.file === name); }
+// The router workers on device d.
+function routersOn(d) { return (data ? data.workers : []).filter((w) => w.router && d.workers.includes(w.name)); }
+// An added preset no router on the device has read yet.
+function pendingPresets(d) {
+  const rs = routersOn(d);
+  return d.presets.filter((p) => p.added && rs.length && !rs.some((w) => (w.presets || []).some((x) => x.id === p.id)));
+}
+
+function slug(name) {
+  return name.replace(/\.gguf$/i, "").replace(/-\d{5}-of-\d{5}$/, "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+/, "").slice(0, 64) || "model";
+}
+
+function openPresetForm(d, j) {
+  const f = j.files[0];
+  $("pf-what").textContent = f.name + " on " + d.device + " · " + gb(j.bytes) + " · " + j.repo;
+  $("pf-id").value = slug(f.name);
+  $("pf-alias").value = slug(f.name).replace(/-(ud-)?(i?q\d.*|f16|bf16|mxfp4.*)$/, "");
+  for (const id of ["pf-moe", "pf-batch", "pf-ubatch", "pf-cache"]) $(id).value = "";
+  $("pf-ctx").value = 32768;
+  const dlg = $("preset-dlg");
+  $("pf-no").onclick = () => dlg.close();
+  $("pf-yes").onclick = async () => {
+    if (!$("pf").reportValidity()) return;
+    const num = (id) => parseInt($(id).value, 10) || 0;
+    const p = { id: $("pf-id").value.trim(), alias: $("pf-alias").value.trim(), file: f.name, ctx_size: num("pf-ctx"),
+      n_cpu_moe: num("pf-moe"), batch_size: num("pf-batch"), ubatch_size: num("pf-ubatch"), cache_ram: num("pf-cache"),
+      source: j.repo + "@" + j.revision.slice(0, 12) };
+    try {
+      await api("devices/" + enc(d.device) + "/presets", "POST", p);
+      dlg.close();
+      toast("Preset " + p.id + " saved. Restart the router to make it loadable.");
+      refreshDevices(true);
+    } catch (e) { if (e.message !== "unauthorized") toast(e.message); }
+  };
+  dlg.showModal();
+}
+
+async function removePreset(d, p) {
+  if (!(await confirmAction("Remove the preset " + p.id + " from " + d.device + "? The model file stays.", "Remove"))) return;
+  try { await api("devices/" + enc(d.device) + "/presets/" + enc(p.id) + "/remove", "POST"); refreshDevices(true); }
+  catch (e) { if (e.message !== "unauthorized") toast(e.message); }
+}
+
+function downloadRow(d, j) {
+  const row = el("div", "dl " + j.state), top = el("div", "row");
+  const f = j.files[0];
+  const name = el("span", "mn", f.name.replace(/(-00001-of-\d{5})?\.gguf$/i, ""));
+  if (j.files.length > 1) name.append(" ", el("span", "tag", j.files.length + " files"));
+  top.append(name);
+  let st;
+  if (j.state === "downloading") {
+    const pct = j.bytes ? Math.floor((100 * j.done) / j.bytes) : 0;
+    const eta = j.bps > 0 ? Math.round((j.bytes - j.done) / j.bps / 60) : null;
+    st = pct + "% of " + gb(j.bytes) + (j.bps > 0 ? " · " + fmt(j.bps / 2 ** 20) + " MB/s" : "") + (eta != null ? " · " + (eta < 1 ? "<1" : eta) + " min left" : "");
+  } else if (j.state === "queued") st = "waiting · " + gb(j.bytes);
+  else if (j.state === "failed") st = "failed: " + j.error;
+  else if (j.state === "cancelled") st = "cancelled";
+  else st = gb(j.bytes) + " · " + ago(j.finished);
+  top.append(el("span", "st soft small", st));
+  if (active(j)) {
+    const b = el("button", "", "Cancel");
+    b.onclick = async () => {
+      try { await api("devices/" + enc(d.device) + "/downloads/" + enc(j.id) + "/cancel", "POST"); refreshDevices(true); }
+      catch (e) { if (e.message !== "unauthorized") toast(e.message); }
+    };
+    top.append(b);
+  } else if (j.state === "done") {
+    const p = presetFor(d, f.name);
+    if (p) top.append(el("span", "tag on", "preset " + p.id));
+    else if (d.info && d.info.can_presets && !j.files[0].name.toLowerCase().includes("mmproj")) {
+      const b = el("button", "primary", "Set up preset");
+      b.onclick = () => openPresetForm(d, j);
+      top.append(b);
+    }
+  }
+  row.append(top);
+  if (j.state === "downloading") {
+    const bar = el("div", "bar"), fill = el("i");
+    fill.style.width = (j.bytes ? (100 * j.done) / j.bytes : 0).toFixed(1) + "%";
+    bar.append(fill);
+    row.append(bar);
+  }
+  return row;
+}
+
+function renderDevices() {
+  $("get-sec").hidden = !devices.length;
+  const box = $("devices");
+  box.replaceChildren();
+  for (const d of devices) {
+    const c = el("div", "card dev"), head = el("div", "row");
+    head.append(el("span", "name", d.device), el("span", "soft small", d.error ? "" : gb(d.info.free_bytes) + " free"), el("span", "sp"));
+    c.append(head);
+    if (d.error) { c.append(el("div", "err", d.error)); box.append(c); continue; }
+    for (const p of pendingPresets(d)) {
+      const a = el("div", "alert warn"), rs = routersOn(d);
+      a.style.marginTop = "8px";
+      a.append(el("span", "ic"), el("span", "sp", "Preset " + p.id + " isn't loadable yet: the router reads it when it restarts."));
+      for (const w of rs) {
+        const b = el("button", "primary", rs.length > 1 ? "Restart " + w.name : "Restart router");
+        b.disabled = w.state === "draining";
+        b.title = "Unloads " + (shownModels(w).join(", ") || "nothing") + ", restarts, then loads it again";
+        b.onclick = () => act(w, "restart", "", "Restart anyway");
+        a.append(b);
+      }
+      const rm = el("button", "", "Remove");
+      rm.onclick = () => removePreset(d, p);
+      a.append(rm);
+      c.append(a);
+    }
+    const jobs = d.downloads.slice(0, 8);
+    if (!jobs.length) c.append(el("div", "empty", "No downloads yet."));
+    for (const j of jobs) c.append(downloadRow(d, j));
+    box.append(c);
+  }
+}
+
+let lastDevices = 0, prevActive = 0;
+async function refreshDevices(force) {
+  const busyNow = devices.some((d) => d.downloads.some(active));
+  if (!force && Date.now() - lastDevices < (busyNow ? 3000 : 30000)) return;
+  lastDevices = Date.now();
+  try {
+    devices = (await api("devices")).devices;
+    const n = devices.reduce((a, d) => a + d.downloads.filter(active).length, 0);
+    if (n < prevActive) refreshInventory(true); // a download finished: list its files
+    prevActive = n;
+    if (!$("preset-dlg").open) renderDevices();
+  } catch (e) { /* the header shows connection problems */ }
+}
+$("pf").onsubmit = (ev) => { ev.preventDefault(); $("pf-yes").click(); };
+$("hf-form").onsubmit = (ev) => { ev.preventDefault(); const q = $("hf-q").value.trim(); if (q) hfSearch(q); };
+
 function render() {
   if (!data) return;
   renderHeader(alertsFor(data));
@@ -623,6 +882,7 @@ async function refresh() {
     lastOK = t;
     render();
     refreshInventory(false);
+    refreshDevices(false);
   } catch (e) {
     if (e.message !== "unauthorized" && Date.now() - lastOK > 10000) toast("Can't reach the gateway: " + e.message);
   }
@@ -644,7 +904,7 @@ $("login-form").onsubmit = (ev) => {
 };
 $("forget").onclick = () => { localStorage.removeItem(KEY); showLogin(true); };
 refresh();
-setInterval(() => { if (!busy && !document.hidden && !$("confirm").open) refresh(); }, POLL_MS);
+setInterval(() => { if (!busy && !document.hidden && !$("confirm").open && !$("preset-dlg").open) refresh(); }, POLL_MS);
 setInterval(tickLive, 1000);
 </script>
 </body>

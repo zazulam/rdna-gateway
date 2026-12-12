@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/zazulam/rdna-gateway/internal/hw"
+	"github.com/zazulam/rdna-gateway/internal/modelmgr"
 	"github.com/zazulam/rdna-gateway/internal/otlp"
 	"github.com/zazulam/rdna-gateway/internal/prefix"
 )
@@ -46,6 +47,11 @@ type Gateway struct {
 	routed map[string]*atomic.Int64 // by Decision.Reason
 
 	events eventLog // recent admin actions and health changes, for /admin
+
+	// Model control (downloads, presets) per inventory device, and the
+	// Hugging Face client the admin page searches with.
+	controls map[string]*deviceControl
+	hf       *modelmgr.HF
 
 	// Admin pause/resume: how commands run and how often a drain checks.
 	run       func(ctx context.Context, argv []string) (string, error)
@@ -87,6 +93,9 @@ func New(cfg *Config) (*Gateway, error) {
 	}
 	if cfg.Auto != nil {
 		g.auto = newAutoRouter(cfg.Auto)
+	}
+	if err := g.setupModelControl(); err != nil {
+		return nil, err
 	}
 	for _, k := range []string{"prefix", "least-loaded", "round-robin", "overflow", "retry", "cost", "fallback"} {
 		g.routed[k] = new(atomic.Int64)

@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/zazulam/rdna-gateway/internal/hw"
@@ -43,6 +44,8 @@ type adminCtl struct {
 	// plain pause); prev is what was loaded before, for resume and rollback.
 	target string
 	prev   []string
+	// restarting is set while a router restart (restartRouter) runs.
+	restarting atomic.Bool
 }
 
 // cmdTimeout bounds a pause or resume command.
@@ -85,6 +88,12 @@ func (g *Gateway) serveAdmin(rw http.ResponseWriter, req *http.Request) {
 		g.serveAdminStatus(rw, req)
 	case rest == "events" && req.Method == http.MethodGet:
 		g.serveEvents(rw, req)
+	case rest == "devices" && req.Method == http.MethodGet:
+		g.serveDevices(rw, req)
+	case strings.HasPrefix(rest, "devices/") && req.Method == http.MethodPost:
+		g.serveDeviceAction(rw, req, strings.TrimPrefix(rest, "devices/"))
+	case strings.HasPrefix(rest, "hf/") && req.Method == http.MethodGet:
+		g.serveHF(rw, req, strings.TrimPrefix(rest, "hf/"))
 	case rest == "inventory" && req.Method == http.MethodGet:
 		g.serveInventory(rw, req)
 	case strings.HasPrefix(rest, "workers/") && req.Method == http.MethodPost:
@@ -102,6 +111,8 @@ func (g *Gateway) serveAdmin(rw http.ResponseWriter, req *http.Request) {
 			err = g.resume(w, clientAddr(req))
 		case "load":
 			err = g.switchModel(w, req.URL.Query().Get("model"), req.URL.Query().Get("now") == "1", clientAddr(req))
+		case "restart":
+			err = g.restartRouter(w, clientAddr(req))
 		default:
 			writeErr(rw, http.StatusNotFound, "unknown action "+action)
 			return

@@ -492,6 +492,77 @@ request that would make it load one: run it with `--no-models-autoload` and
   `name=unit,url,keyfile`.
 - Metrics carry the preset id (`gpt-oss-20b`) as the model, not its alias.
 
+### Getting models from Hugging Face
+
+The admin page can search Hugging Face for GGUF models, download one onto
+any device that has model control, and add a router preset for it once the
+download is done:
+
+1. **Get a model**: search, pick a repository, then a variant (one file, or
+   every file of a split model) and the device. The page shows each device's
+   free space.
+2. The device downloads it while the page shows progress; you can cancel.
+   It appears under *Model files* when done.
+3. **Set up preset**: a preset id, the model name clients ask for, the
+   context size, and optionally expert layers in RAM (`n-cpu-moe`), batch
+   sizes and the prompt cache. Everything else comes from the presets
+   file's `[*]` section.
+4. **Restart router**: the router reads its presets file only when it
+   starts. The page pauses the worker (its model unloads), restarts the
+   router, and loads the same model again; the new preset is then in its
+   model picker.
+
+What reaches the disk is decided on the device, not by the page:
+
+- Downloads are anonymous: public repositories only, no Hugging Face token.
+- The device asks Hugging Face itself for the file list, sizes and sha256
+  at one commit, and keeps a file only if its bytes match. It writes
+  `name.part` and renames it once the hash matches; on any failure, every
+  file of that download is removed.
+- Only `.gguf` files, only into the download folder, under their own name,
+  never over an existing file. It refuses a download that would leave less
+  than 2 GB free, and one that receives nothing for 2 minutes stops.
+- Presets are appended to the file after a backup (`presets.ini.bak-<time>`),
+  with a `; rdnagw:` comment line above them. The page can remove only
+  presets it added; the model path written is always the download folder's.
+
+The gateway's own host is set up in its config; another host runs the
+control API from `hwmetrics`, next to `/models`, with a token:
+
+```sh
+hwmetrics ... -inventory-listen 100.64.0.20:9111 -models ~/models \
+  -control-token-file ~/.config/hwmetrics/control-token \
+  -presets-file ~/llama/router/presets.ini \
+  -router-restart "systemctl --user restart llama-worker"
+```
+
+```json
+"inventory": [
+  { "device": "desktop", "dirs": ["C:\\Users\\lab\\models"], "workers": ["desktop-6900xt"],
+    "download_dir": "C:\\Users\\lab\\models",
+    "presets_file": "C:\\Users\\lab\\llama\\router\\presets.ini",
+    "router_restart": ["schtasks", "/run", "/tn", "llama-router-restart"] },
+  { "device": "sff", "url": "http://100.64.0.20:9111/models", "workers": ["server-6700xt", "server-cpu"],
+    "control_token_file": "C:\\Users\\lab\\rdnagw\\keys\\sff-control.token" }
+]
+```
+
+- Without `-control-token-file` (or `download_dir` on the gateway's host)
+  none of this exists: `/models` stays the read-only list it was.
+- Make the token with `openssl rand -hex 24 > control-token` (`umask 077`)
+  and copy it to the gateway's `control_token_file`; it is at least 24
+  characters. Anyone with it can fill the disk and add presets, so keep the
+  listen address on the tailnet.
+- `-router-restart` and `router_restart` are an argv, run without a shell;
+  leave them out and the page tells you to restart the router yourself.
+- `-download-dir` defaults to the first `-models` folder.
+- The admin API: `GET /admin/api/hf/search?q=`, `GET /admin/api/hf/files?repo=`,
+  `GET /admin/api/devices` (free space, downloads, presets per device),
+  `POST /admin/api/devices/<device>/downloads` with
+  `{"repo","revision","files":[...]}`, `.../downloads/<id>/cancel`,
+  `.../presets` (add), `.../presets/<id>/remove`, and
+  `POST /admin/api/workers/<name>/restart`.
+
 ## Agent services
 
 The `deploy/sff` stack adds, on one Linux box:

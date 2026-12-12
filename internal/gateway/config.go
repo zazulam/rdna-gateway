@@ -119,7 +119,25 @@ type InventorySource struct {
 	URL    string   `json:"url,omitempty"`
 	// Workers on this device, so the page can mark which model each has loaded.
 	Workers []string `json:"workers,omitempty"`
+
+	// Model control: downloading models from Hugging Face onto the device
+	// and adding router presets for them, from the admin page. Off unless set.
+	//
+	// The gateway's own host (dirs): DownloadDir turns it on; PresetsFile is
+	// the router's --models-preset file; RouterRestart (argv, no shell)
+	// restarts the router so it reads new presets.
+	DownloadDir   string   `json:"download_dir,omitempty"`
+	PresetsFile   string   `json:"presets_file,omitempty"`
+	RouterRestart []string `json:"router_restart,omitempty"`
+	// Another host (url): its hwmetrics serves the control API next to
+	// /models (-control-token-file), and this file holds the same token.
+	ControlTokenFile string `json:"control_token_file,omitempty"`
+
+	controlToken string
 }
+
+// local reports whether the device is the gateway's own host.
+func (s InventorySource) local() bool { return s.URL == "" }
 
 const minAdminToken = 24
 
@@ -213,9 +231,36 @@ func (c *Config) normalize() error {
 	if len(c.Inventory) > 0 && c.Admin == nil {
 		return fmt.Errorf("config: inventory needs admin")
 	}
-	for _, src := range c.Inventory {
+	devices := map[string]bool{}
+	for i := range c.Inventory {
+		src := &c.Inventory[i]
 		if src.Device == "" || (len(src.Dirs) > 0) == (src.URL != "") {
 			return fmt.Errorf("config: inventory entry %q needs a device and either dirs or url", src.Device)
+		}
+		if devices[src.Device] {
+			return fmt.Errorf("config: inventory device %q listed twice", src.Device)
+		}
+		devices[src.Device] = true
+		if src.local() {
+			if src.ControlTokenFile != "" {
+				return fmt.Errorf("config: inventory %q: control_token_file is for another host's url; this host uses download_dir", src.Device)
+			}
+			if src.DownloadDir == "" && (src.PresetsFile != "" || len(src.RouterRestart) > 0) {
+				return fmt.Errorf("config: inventory %q: presets_file and router_restart need download_dir", src.Device)
+			}
+		} else {
+			if src.DownloadDir != "" || src.PresetsFile != "" || len(src.RouterRestart) > 0 {
+				return fmt.Errorf("config: inventory %q: download_dir, presets_file and router_restart are set on that host (hwmetrics flags), not here", src.Device)
+			}
+			if src.ControlTokenFile != "" && src.controlToken == "" {
+				b, err := os.ReadFile(src.ControlTokenFile)
+				if err != nil {
+					return fmt.Errorf("config: inventory %q control_token_file: %w", src.Device, err)
+				}
+				if src.controlToken = strings.TrimSpace(string(b)); len(src.controlToken) < 24 {
+					return fmt.Errorf("config: inventory %q control_token_file: the token needs at least 24 characters", src.Device)
+				}
+			}
 		}
 	}
 	seen := map[string]bool{}

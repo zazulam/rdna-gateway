@@ -44,3 +44,24 @@ func TestInventoryServerNeedsOneIP(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestControlAPIFlags(t *testing.T) {
+	dir := t.TempDir()
+	short := filepath.Join(dir, "short")
+	os.WriteFile(short, []byte("too-short\n"), 0o600)
+	good := filepath.Join(dir, "token")
+	os.WriteFile(good, []byte("abcdefghijklmnopqrstuvwxyz0123\n"), 0o600)
+	if _, err := controlAPI(short, "", []string{dir}, "", ""); err == nil {
+		t.Error("a short token was accepted")
+	}
+	if _, err := controlAPI(filepath.Join(dir, "missing"), "", []string{dir}, "", ""); err == nil {
+		t.Error("a missing token file was accepted")
+	}
+	if _, err := controlAPI(good, filepath.Join(dir, "nope"), nil, "", ""); err == nil {
+		t.Error("a missing download folder was accepted")
+	}
+	c, err := controlAPI(good, "", []string{dir}, "", "systemctl --user restart llama-worker")
+	if err != nil || c.Manager.Dir != dir || strings.Join(c.Restart, "|") != "systemctl|--user|restart|llama-worker" || c.Token != "abcdefghijklmnopqrstuvwxyz0123" {
+		t.Fatalf("%+v %v", c, err)
+	}
+}
