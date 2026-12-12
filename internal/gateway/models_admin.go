@@ -12,12 +12,16 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/zazulam/rdna-gateway/internal/modelmgr"
 )
+
+// actionIDRe is a download or preset id in a device action's path.
+var actionIDRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 
 // deviceControl reaches one device's model control API: in this process for
 // the gateway's own host, over HTTP for another host's hwmetrics.
@@ -58,7 +62,11 @@ func (g *Gateway) setupModelControl() error {
 // call sends one control request and returns the status and body.
 func (g *Gateway) controlCall(ctx context.Context, d *deviceControl, method, path string, body []byte) (int, []byte, error) {
 	if d.local != nil {
-		req := httptest.NewRequestWithContext(ctx, method, "/control/"+path, bytes.NewReader(body))
+		req, err := http.NewRequestWithContext(ctx, method, "http://local/", bytes.NewReader(body))
+		if err != nil {
+			return 0, nil, err
+		}
+		req.URL.Path = "/control/" + path
 		req.Header.Set("Authorization", "Bearer "+d.local.Token)
 		rw := httptest.NewRecorder()
 		d.local.ServeHTTP(rw, req)
@@ -181,7 +189,7 @@ func (g *Gateway) serveDeviceAction(rw http.ResponseWriter, req *http.Request, r
 	for _, p := range []struct{ pre, suf string }{{"downloads/", "/cancel"}, {"presets/", "/remove"}} {
 		if id, found := strings.CutPrefix(action, p.pre); found {
 			id, found = strings.CutSuffix(id, p.suf)
-			ok = ok || (found && id != "" && !strings.ContainsAny(id, "/?#%"))
+			ok = ok || (found && actionIDRe.MatchString(id))
 		}
 	}
 	if !ok {

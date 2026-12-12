@@ -168,3 +168,29 @@ func TestRestartRouterPausesRestartsResumes(t *testing.T) {
 		t.Fatalf("events %s", got)
 	}
 }
+
+// Odd ids are refused before they reach a device (they used to panic the
+// in-process call), and other actions wait while a router restarts.
+func TestDeviceActionIDsAndRestartGuard(t *testing.T) {
+	f := newFakeRouter(t, "gpt", "gpt")
+	g, base, w := routerGateway(t, f)
+	g.cfg.Inventory = []InventorySource{{Device: "box", Dirs: []string{t.TempDir()}, Workers: []string{"r"}, DownloadDir: t.TempDir()}}
+	if err := g.setupModelControl(); err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range []string{"presets/a%20b/remove", "downloads/a%0Ab/cancel", "presets/..%2Fx/remove"} {
+		if code, _ := adminJSON(t, base, "POST", "/admin/api/devices/box/"+a, ""); code != http.StatusNotFound {
+			t.Fatalf("%s: %d", a, code)
+		}
+	}
+	if code, _ := adminJSON(t, base, "POST", "/admin/api/devices/box/downloads/abc123/cancel", ""); code != http.StatusConflict {
+		t.Fatalf("plain id: %d", code)
+	}
+	w.ctl.restarting.Store(true)
+	defer w.ctl.restarting.Store(false)
+	for _, a := range []string{"pause", "resume", "load?model=gpt"} {
+		if code, _ := adminJSON(t, base, "POST", "/admin/api/workers/r/"+a, ""); code != http.StatusConflict {
+			t.Fatalf("%s during a restart: %d", a, code)
+		}
+	}
+}

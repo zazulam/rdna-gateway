@@ -59,6 +59,9 @@ type Manager struct {
 	// StallTimeout ends a download that receives nothing for this long
 	// (default 2 minutes).
 	StallTimeout time.Duration
+	// SlowWindow: a download must get 1 MiB in every window this long
+	// (default 5 minutes), so a trickle can't hold the queue forever.
+	SlowWindow time.Duration
 	// freeBytes reports the space left where Dir is; tests replace it.
 	freeBytes func(dir string) (int64, error)
 
@@ -276,6 +279,13 @@ func (m *Manager) run(j *Job) {
 
 var errStalled = errors.New("stalled")
 
+func (m *Manager) slowWindow() time.Duration {
+	if m.SlowWindow > 0 {
+		return m.SlowWindow
+	}
+	return 5 * time.Minute
+}
+
 // fetch downloads one file to name.part, checks its sha256 and renames it.
 func (m *Manager) fetch(ctx context.Context, j *Job, f File) error {
 	final := filepath.Join(m.Dir, f.Name)
@@ -320,6 +330,8 @@ func (m *Manager) fetch(ctx context.Context, j *Job, f File) error {
 	defer timer.Stop()
 	buf := make([]byte, 1<<20)
 	lastT, lastN := time.Now(), int64(0)
+	// A trickle resets the stall timer forever; also want 1 MiB every 5 min.
+	winT, winN := time.Now(), int64(0)
 	for {
 		n, rerr := resp.Body.Read(buf)
 		if n > 0 {
@@ -332,6 +344,12 @@ func (m *Manager) fetch(ctx context.Context, j *Job, f File) error {
 			}
 			h.Write(buf[:n])
 			got += int64(n)
+			if t := time.Now(); t.Sub(winT) >= m.slowWindow() {
+				if got-winN < 1<<20 && got < f.Bytes {
+					return fmt.Errorf("%s: under 1 MiB in %s; too slow", f.Name, m.slowWindow())
+				}
+				winT, winN = t, got
+			}
 			if t := time.Now(); t.Sub(lastT) >= time.Second {
 				bps := float64(got-lastN) / t.Sub(lastT).Seconds()
 				m.set(j, func(j *Job) { j.Done, j.BPS = base+got, bps })

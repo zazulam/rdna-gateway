@@ -185,6 +185,9 @@ func (h *HF) Files(ctx context.Context, repo, rev string) ([]File, error) {
 		if size == 0 {
 			size = t.Size
 		}
+		if size <= 0 || size > 1<<40 {
+			continue // nothing real is empty, negative or over a TiB
+		}
 		out = append(out, File{Path: t.Path, Name: name, Bytes: size, SHA256: t.LFS.OID})
 	}
 	return out, nil

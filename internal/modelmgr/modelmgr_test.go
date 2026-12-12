@@ -367,3 +367,110 @@ func TestControlNeedsItsToken(t *testing.T) {
 		}
 	}
 }
+
+func TestPresetWritesKeepModeLinksAndUpdates(t *testing.T) {
+	dir := t.TempDir()
+	real := filepath.Join(t.TempDir(), "real.ini")
+	os.WriteFile(real, []byte("[*]\nngl = 1\n"), 0o640)
+	link := filepath.Join(t.TempDir(), "presets.ini")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skip(err)
+	}
+	hand := real + ".bak-20261211-pre-something"
+	os.WriteFile(hand, []byte("mine"), 0o600)
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		name := fmt.Sprintf("m%02d.gguf", i)
+		os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o644)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := AddPreset(link, dir, Preset{ID: strings.TrimSuffix(name, ".gguf"), Alias: name, File: name, CtxSize: 4096}); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	if fi, err := os.Lstat(link); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatal("the symlink was replaced")
+	}
+	if fi, _ := os.Stat(real); fi.Mode().Perm() != 0o640 {
+		t.Fatalf("mode %v", fi.Mode().Perm())
+	}
+	ps, _ := ListPresets(link)
+	if len(ps) != 20 {
+		t.Fatalf("%d presets after 20 concurrent adds", len(ps))
+	}
+	baks, _ := filepath.Glob(real + ".bak-*")
+	if len(baks) != keepBackups+1 { // ours, pruned, plus the hand-made one
+		t.Fatalf("backups %d: %v", len(baks), baks)
+	}
+	for _, b := range baks {
+		if fi, _ := os.Stat(b); fi.Mode().Perm()&0o077&^0o040 != 0 {
+			t.Fatalf("%s is %v", b, fi.Mode().Perm())
+		}
+	}
+	if _, err := os.Stat(hand); err != nil {
+		t.Fatal("a hand-made backup was pruned")
+	}
+}
+
+func TestMarkerNeedsToSitOnItsSection(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "p.ini")
+	os.WriteFile(file, []byte("; rdnagw: looks like ours\n\n[x]\nalias = x\n"), 0o644)
+	ps, _ := ListPresets(file)
+	if len(ps) != 1 || ps[0].Added {
+		t.Fatalf("%+v", ps)
+	}
+	if err := RemovePreset(file, "x"); err == nil {
+		t.Fatal("removed a section the marker doesn't sit on")
+	}
+}
+
+func TestBadSizesAndTrickles(t *testing.T) {
+	body := bytes.Repeat([]byte("t"), 400)
+	sum := sha256.Sum256(body)
+	srv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/tree/"+rev):
+			lfs := func(size int) map[string]any { return map[string]any{"oid": hex.EncodeToString(sum[:]), "size": size} }
+			json.NewEncoder(rw).Encode([]map[string]any{
+				{"type": "file", "path": "big.gguf", "size": 1, "lfs": lfs(50 << 30)},
+				{"type": "file", "path": "neg.gguf", "size": 1, "lfs": lfs(-50 << 30)},
+				{"type": "file", "path": "slow.gguf", "size": 1, "lfs": lfs(len(body))}})
+		case strings.HasSuffix(r.URL.Path, "/slow.gguf"):
+			for _, c := range body { // one byte every 10 ms: never stalls
+				if _, err := rw.Write([]byte{c}); err != nil {
+					return
+				}
+				rw.(http.Flusher).Flush()
+				time.Sleep(10 * time.Millisecond)
+			}
+		default:
+			http.NotFound(rw, r)
+		}
+	}))
+	defer srv.Close()
+	m := &Manager{Dir: t.TempDir(), HF: &HF{Base: srv.URL, Client: HTTPClient(true)},
+		freeBytes: func(string) (int64, error) { return 3 << 30, nil }, SlowWindow: 300 * time.Millisecond}
+	files, err := m.HF.Files(context.Background(), "acme/model-GGUF", rev)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if f.Name == "neg.gguf" {
+			t.Fatal("a negative size was listed")
+		}
+	}
+	if _, err := m.Start(context.Background(), Request{Repo: "acme/model-GGUF", Revision: rev, Files: []string{"big.gguf", "neg.gguf"}}); err == nil {
+		t.Fatal("a negative size got past the disk check")
+	}
+	j, err := m.Start(context.Background(), Request{Repo: "acme/model-GGUF", Revision: rev, Files: []string{"slow.gguf"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := waitJob(t, m, j.ID, Done, Failed)
+	if got.State != Failed || !strings.Contains(got.Error, "too slow") {
+		t.Fatalf("job %+v", got)
+	}
+}

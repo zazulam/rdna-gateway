@@ -6,8 +6,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -123,7 +125,9 @@ func ListPresets(file string) ([]PresetInfo, error) {
 				cur = &out[len(out)-1]
 			}
 			marked = false
-		case line == "" || strings.HasPrefix(line, ";") || strings.HasPrefix(line, "#"):
+		case line == "":
+			marked = false // the mark is written right above its section
+		case strings.HasPrefix(line, ";") || strings.HasPrefix(line, "#"):
 		default:
 			marked = false
 			k, v, ok := strings.Cut(line, "=")
@@ -144,6 +148,7 @@ func ListPresets(file string) ([]PresetInfo, error) {
 // AddPreset appends p to the presets file after copying the file to
 // file.bak-<time>. The model path is dir joined with p.File.
 func AddPreset(file, dir string, p Preset) error {
+	defer lockFile(file)()
 	if err := p.validate(dir); err != nil {
 		return err
 	}
@@ -202,6 +207,7 @@ func AddPreset(file, dir string, p Preset) error {
 // RemovePreset deletes a section the admin page added (never a hand-written
 // one), after a backup.
 func RemovePreset(file, id string) error {
+	defer lockFile(file)()
 	have, err := ListPresets(file)
 	if err != nil {
 		return err
@@ -243,16 +249,78 @@ func RemovePreset(file, id string) error {
 	return replaceWithBackup(file, old, []byte(strings.TrimRight(out.String(), "\r\n")+"\n"))
 }
 
+var (
+	fileLocksMu sync.Mutex
+	fileLocks   = map[string]*sync.Mutex{}
+)
+
+// lockFile serializes changes to one presets file (read, change, replace)
+// within this process; it returns the unlock.
+func lockFile(file string) func() {
+	key, err := filepath.Abs(file)
+	if err != nil {
+		key = file
+	}
+	fileLocksMu.Lock()
+	l := fileLocks[key]
+	if l == nil {
+		l = &sync.Mutex{}
+		fileLocks[key] = l
+	}
+	fileLocksMu.Unlock()
+	l.Lock()
+	return l.Unlock
+}
+
+var ownBackupRe = regexp.MustCompile(`^\d{8}-\d{6}(-\d{1,2})?$`)
+
+// keepBackups is how many presets.ini.bak-* files are kept.
+const keepBackups = 10
+
+// replaceWithBackup copies the file's old contents to a backup with the same
+// permissions, then replaces it with data, keeping its permissions. A
+// symlinked presets file is followed: its target is what changes.
 func replaceWithBackup(file string, old, data []byte) error {
-	bak := file + ".bak-" + time.Now().Format("20060102-150405")
-	if err := os.WriteFile(bak, old, 0o644); err != nil {
+	target, err := filepath.EvalSymlinks(file)
+	if err != nil {
+		return err
+	}
+	fi, err := os.Stat(target)
+	if err != nil {
+		return err
+	}
+	mode := fi.Mode().Perm()
+	stamp := time.Now().Format("20060102-150405")
+	var bak *os.File
+	for i := 0; i < 100 && bak == nil; i++ {
+		name := target + ".bak-" + stamp
+		if i > 0 {
+			name += fmt.Sprintf("-%d", i)
+		}
+		bak, err = os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode)
+		if err != nil && !os.IsExist(err) {
+			return fmt.Errorf("backup: %v", err)
+		}
+	}
+	if bak == nil {
+		return fmt.Errorf("backup: no free backup name")
+	}
+	if _, err := bak.Write(old); err != nil {
+		bak.Close()
 		return fmt.Errorf("backup: %v", err)
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(file), ".presets-*.tmp")
+	if err := bak.Close(); err != nil {
+		return fmt.Errorf("backup: %v", err)
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(target), ".presets-*.tmp")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(tmp.Name())
+	if err := tmp.Chmod(mode); err != nil {
+		tmp.Close()
+		return err
+	}
 	if _, err := tmp.Write(data); err != nil {
 		tmp.Close()
 		return err
@@ -260,5 +328,27 @@ func replaceWithBackup(file string, old, data []byte) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), file)
+	if err := os.Rename(tmp.Name(), target); err != nil {
+		return err
+	}
+	pruneBackups(target)
+	return nil
+}
+
+// pruneBackups removes all but the newest keepBackups backups.
+func pruneBackups(target string) {
+	// Only the page's own backups: never one made by hand
+	// (presets.ini.bak-20260101-before-x).
+	all, _ := filepath.Glob(target + ".bak-*")
+	var baks []string
+	for _, b := range all {
+		if ownBackupRe.MatchString(strings.TrimPrefix(b, target+".bak-")) {
+			baks = append(baks, b)
+		}
+	}
+	sort.Strings(baks) // names sort by time
+	for len(baks) > keepBackups {
+		os.Remove(baks[0])
+		baks = baks[1:]
+	}
 }

@@ -103,6 +103,10 @@ func (g *Gateway) serveAdmin(rw http.ResponseWriter, req *http.Request) {
 			writeErr(rw, http.StatusNotFound, "no worker "+name)
 			return
 		}
+		if w.ctl.restarting.Load() {
+			writeErr(rw, http.StatusConflict, "the router is restarting; try again when it's back")
+			return
+		}
 		var err error
 		switch action {
 		case "pause":
