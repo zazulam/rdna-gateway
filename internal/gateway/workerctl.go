@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -134,8 +135,19 @@ func (g *Gateway) routerCall(ctx context.Context, w *Worker, action, id string) 
 func (g *Gateway) routerLoad(ctx context.Context, w *Worker, id string) error {
 	ctx, cancel := context.WithTimeout(ctx, routerLoadTimeout)
 	defer cancel()
+	// The router may already have it: loaded at its own startup
+	// (load-on-startup) or by hand while the worker was paused.
+	if g.readPresets(ctx, w) == nil {
+		for _, p := range w.routerPresets() {
+			if p.ID == id && p.State == "loaded" {
+				return nil
+			}
+		}
+	}
 	if err := g.routerCall(ctx, w, "load", id); err != nil {
-		return err
+		if !strings.Contains(err.Error(), "already running") {
+			return err
+		}
 	}
 	for {
 		select {

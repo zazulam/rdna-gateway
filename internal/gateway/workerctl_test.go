@@ -79,6 +79,10 @@ func (f *fakeRouter) serve(rw http.ResponseWriter, r *http.Request) {
 			http.Error(rw, `{"error":{"message":"File Not Found"}}`, http.StatusNotFound)
 			return
 		}
+		if f.state[id] == "loaded" { // what llama-server answers
+			http.Error(rw, `{"error":{"code":400,"message":"model is already running"}}`, http.StatusBadRequest)
+			return
+		}
 		f.loads = append(f.loads, id)
 		for k, v := range f.state { // models-max 1
 			if v == "loaded" {
@@ -239,7 +243,9 @@ func TestRouterFailedSwitchRollsBack(t *testing.T) {
 	f := newFakeRouter(t, "gpt", "gpt", "broken")
 	g, base, w := routerGateway(t, f)
 	adminCall(t, base, "POST", "/admin/api/workers/r/load?model=broken", testToken)
-	waitFor(t, func() bool { return w.admin.Load() == adminServing && g.workerStatus(w).Target == "" && len(f.loaded()) == 1 })
+	waitFor(t, func() bool {
+		return w.admin.Load() == adminServing && g.workerStatus(w).Target == "" && len(f.loaded()) == 1
+	})
 	if l := f.loaded(); l[0] != "gpt" {
 		t.Fatalf("loaded %v", l)
 	}
@@ -289,5 +295,72 @@ func TestRouterConfig(t *testing.T) {
 		if err := c.normalize(); err == nil {
 			t.Errorf("case %d should be refused", i)
 		}
+	}
+}
+
+// A router that loaded the paused worker's model by itself (its
+// load-on-startup after a restart, or a load by hand) resumes without an
+// error: the gateway sees it loaded and routes to it again.
+func TestRouterResumeWhenAlreadyLoaded(t *testing.T) {
+	f := newFakeRouter(t, "gpt", "gpt", "qwen")
+	_, base, w := routerGateway(t, f)
+	adminCall(t, base, "POST", "/admin/api/workers/r/pause", testToken)
+	waitFor(t, func() bool { return w.admin.Load() == adminPaused })
+	if _, body := adminCall(t, base, "GET", "/admin/api/workers", testToken); fmt.Sprint(body["workers"].([]any)[0].(map[string]any)["unloaded"]) != "[gpt]" {
+		t.Fatalf("paused worker should say what it unloaded: %v", body["workers"])
+	}
+	f.mu.Lock()
+	f.state["gpt"] = "loaded"
+	loads := len(f.loads)
+	f.mu.Unlock()
+	if code, body := adminCall(t, base, "POST", "/admin/api/workers/r/resume", testToken); code != http.StatusAccepted {
+		t.Fatalf("resume: %d %v", code, body)
+	}
+	f.mu.Lock()
+	again := len(f.loads) - loads
+	f.mu.Unlock()
+	if again != 0 || w.admin.Load() != adminServing || !w.serves("gpt") {
+		t.Fatalf("loads %d, state %d, serves gpt %v", again, w.admin.Load(), w.serves("gpt"))
+	}
+}
+
+// The admin page's Activity list and per-worker numbers.
+func TestAdminEventsAndStats(t *testing.T) {
+	f := newFakeRouter(t, "gpt", "gpt", "qwen")
+	g, base, w := routerGateway(t, f)
+	g.cfg.Inventory = []InventorySource{{Device: "box", Dirs: []string{t.TempDir()}, Workers: []string{"r"}}}
+	if code, _ := chat(t, base, "gpt"); code != http.StatusOK {
+		t.Fatalf("chat: %d", code)
+	}
+	adminCall(t, base, "POST", "/admin/api/workers/r/pause", testToken)
+	waitFor(t, func() bool { return w.admin.Load() == adminPaused })
+	adminCall(t, base, "POST", "/admin/api/workers/r/resume", testToken)
+
+	code, body := adminCall(t, base, "GET", "/admin/api/events", testToken)
+	if code != http.StatusOK {
+		t.Fatalf("events: %d", code)
+	}
+	var tos []string
+	var last float64
+	for _, e := range body["events"].([]any) {
+		m := e.(map[string]any)
+		if m["worker"] != "r" || m["kind"] != "admin" || m["time"] == "" {
+			t.Fatalf("event %v", m)
+		}
+		tos = append(tos, m["to"].(string))
+		last = m["seq"].(float64)
+	}
+	if strings.Join(tos, ",") != "draining,paused,serving" {
+		t.Fatalf("events %v", tos)
+	}
+	if _, body := adminCall(t, base, "GET", fmt.Sprintf("/admin/api/events?after=%d", int(last)), testToken); len(body["events"].([]any)) != 0 {
+		t.Fatalf("after %d: %v", int(last), body["events"])
+	}
+
+	_, body = adminCall(t, base, "GET", "/admin/api/workers", testToken)
+	ws := body["workers"].([]any)[0].(map[string]any)
+	st := ws["stats"].(map[string]any)
+	if ws["device"] != "box" || st["requests"].(float64) != 1 || st["failures"].(float64) != 0 {
+		t.Fatalf("worker %v", ws)
 	}
 }

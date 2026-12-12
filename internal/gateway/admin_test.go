@@ -113,7 +113,7 @@ func TestAdminNeedsToken(t *testing.T) {
 	}
 	page, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != 200 || !strings.Contains(string(page), "Gateway workers") || strings.Contains(string(page), testToken) ||
+	if resp.StatusCode != 200 || !strings.Contains(string(page), "<title>Gateway</title>") || strings.Contains(string(page), testToken) ||
 		resp.Header.Get("X-Frame-Options") != "DENY" || !strings.Contains(resp.Header.Get("Content-Security-Policy"), "frame-ancestors 'none'") {
 		t.Fatalf("page: %d %v", resp.StatusCode, resp.Header)
 	}

@@ -83,6 +83,8 @@ func (g *Gateway) serveAdmin(rw http.ResponseWriter, req *http.Request) {
 	switch rest := strings.TrimPrefix(req.URL.Path, "/admin/api/"); {
 	case rest == "workers" && req.Method == http.MethodGet:
 		g.serveAdminStatus(rw, req)
+	case rest == "events" && req.Method == http.MethodGet:
+		g.serveEvents(rw, req)
 	case rest == "inventory" && req.Method == http.MethodGet:
 		g.serveInventory(rw, req)
 	case strings.HasPrefix(rest, "workers/") && req.Method == http.MethodPost:
@@ -396,6 +398,7 @@ func commandError(what string, err error, out string) string {
 
 // adminEvent logs an admin change and sends it as an OTLP log record.
 func (g *Gateway) adminEvent(w *Worker, to, by, detail string) {
+	g.events.add(workerEvent{Worker: w.Name, Kind: "admin", To: to, By: by, Detail: detail})
 	msg := "admin: worker " + w.Name + " " + to
 	if by != "" {
 		msg += " (by " + by + ")"
@@ -425,6 +428,26 @@ type adminWorker struct {
 	Target    string         `json:"target,omitempty"` // the preset a switch is loading
 	Since     string         `json:"since,omitempty"`
 	Error     string         `json:"error,omitempty"`
+	// Device is the inventory device the worker runs on, when the config
+	// names it there; the page puts that device's GPU reading on the card.
+	Device string      `json:"device,omitempty"`
+	Stats  workerStats `json:"stats"`
+	// Unloaded: the presets a paused router worker had loaded, which resume
+	// loads again. The page warns when no other worker serves them.
+	Unloaded []string `json:"unloaded,omitempty"`
+}
+
+// workerStats are the worker's counters since the gateway started. The page
+// turns them into rates by sampling.
+type workerStats struct {
+	Requests       int64   `json:"requests"`
+	Failures       int64   `json:"failures"`
+	PromptTokens   int64   `json:"prompt_tokens"`
+	CachedTokens   int64   `json:"cached_tokens"`
+	OutputTokens   int64   `json:"output_tokens"`
+	PrefillTPS     float64 `json:"prefill_tps"`     // learned, uncached prompt tokens/s
+	ServiceSeconds float64 `json:"service_seconds"` // learned, seconds a request holds a slot
+	HealthChanged  string  `json:"health_changed,omitempty"`
 }
 
 func (g *Gateway) workerStatus(w *Worker) adminWorker {
@@ -439,6 +462,19 @@ func (g *Gateway) workerStatus(w *Worker) adminWorker {
 	}
 	if w.Router {
 		a.Presets = w.routerPresets()
+		if a.State != "serving" && c.unloaded {
+			a.Unloaded = append([]string(nil), c.prev...)
+		}
+	}
+	a.Device = g.deviceOf(w.Name)
+	pp, svc := w.speeds()
+	a.Stats = workerStats{
+		Requests: w.requests.Load(), Failures: w.failures.Load(),
+		PromptTokens: w.promptTokens.Load(), CachedTokens: w.cachedTokens.Load(), OutputTokens: w.outputTokens.Load(),
+		PrefillTPS: math.Round(pp*10) / 10, ServiceSeconds: math.Round(svc*100) / 100,
+	}
+	if ns := w.lastChange.Load(); ns > 0 {
+		a.Stats.HealthChanged = time.Unix(0, ns).UTC().Format(time.RFC3339)
 	}
 	if a.Models == nil {
 		a.Models = []string{}
@@ -450,7 +486,10 @@ func (g *Gateway) workerStatus(w *Worker) adminWorker {
 }
 
 type adminGPU struct {
-	Device        string   `json:"device"`
+	Device string `json:"device"`
+	// Host is the inventory device the gateway runs on (the one listed by
+	// folder rather than URL), so the page can pair this GPU with its workers.
+	Host          string   `json:"host,omitempty"`
 	MemUsedBytes  *float64 `json:"mem_used_bytes,omitempty"`
 	MemLimitBytes *float64 `json:"mem_limit_bytes,omitempty"`
 	Utilization   *float64 `json:"utilization,omitempty"`
@@ -495,9 +534,32 @@ func (g *Gateway) hostGPUs(ctx context.Context) []adminGPU {
 	var gpus []adminGPU
 	for _, d := range hw.FromLHM(body) {
 		if d.Kind == "gpu" {
-			gpus = append(gpus, adminGPU{Device: d.ID, MemUsedBytes: num(d.MemUsedBytes),
+			gpus = append(gpus, adminGPU{Device: d.ID, Host: g.localDevice(), MemUsedBytes: num(d.MemUsedBytes),
 				MemLimitBytes: num(d.MemLimitBytes), Utilization: num(d.Utilization), PowerW: num(d.PowerW)})
 		}
 	}
 	return gpus
+}
+
+// deviceOf names the inventory device that lists worker name, or "".
+func (g *Gateway) deviceOf(name string) string {
+	for _, src := range g.cfg.Inventory {
+		for _, w := range src.Workers {
+			if w == name {
+				return src.Device
+			}
+		}
+	}
+	return ""
+}
+
+// localDevice names the inventory device read from folders on this host
+// (rather than another host's URL), or "".
+func (g *Gateway) localDevice() string {
+	for _, src := range g.cfg.Inventory {
+		if src.URL == "" && len(src.Dirs) > 0 {
+			return src.Device
+		}
+	}
+	return ""
 }

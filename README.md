@@ -405,8 +405,33 @@ worker is routed to again as soon as it answers.
   2 paused) is on `/metrics`.
 
 API, all with `Authorization: Bearer <token>`: `GET /admin/api/workers`,
+`GET /admin/api/events` (`?after=<seq>` for newer ones only),
 `POST /admin/api/workers/<name>/pause` (`?now=1` to skip the drain) and
 `POST /admin/api/workers/<name>/resume`.
+
+### What the page shows
+
+The admin page is the lab's control center. It refreshes every 2 seconds:
+
+- **Needs attention**: a model nothing can serve right now (its only worker
+  is paused or down), with a button to bring it back; a worker down, or
+  paused for over 30 minutes; failed requests in the last 5 minutes; the
+  last error of a pause, resume or switch.
+- **Traffic**: requests a minute, output tokens a second, busy slots and
+  recent failures, each with a graph of the last 10 minutes. The page works
+  these out from the workers' counters, so the graphs start when you open it.
+- **Workers**: state, slots, live speed, the prompt speed the gateway has
+  learned for routing, the share of prompt tokens served from cache, and the
+  host's GPU memory on the card of the worker it belongs to (the inventory
+  `workers` list says which device a worker is on).
+- **Models**: which workers serve each model, and what each router worker
+  can load.
+- **Activity**: pauses, resumes, switches and workers going down or coming
+  back, since the gateway started (the OpenTelemetry log records keep the
+  full history).
+
+Before unloading, pausing or switching away from the only worker that
+serves a model, the page asks first.
 
 ### Models on each device
 

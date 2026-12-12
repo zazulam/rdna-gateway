@@ -45,6 +45,8 @@ type Gateway struct {
 
 	routed map[string]*atomic.Int64 // by Decision.Reason
 
+	events eventLog // recent admin actions and health changes, for /admin
+
 	// Admin pause/resume: how commands run and how often a drain checks.
 	run       func(ctx context.Context, argv []string) (string, error)
 	drainPoll time.Duration
@@ -161,6 +163,7 @@ func (g *Gateway) setHealthy(w *Worker, ok bool, reason string) bool {
 		g.logf("worker %s down (%s)", w.Name, reason)
 	}
 	w.lastChange.Store(time.Now().UnixNano())
+	g.events.add(workerEvent{Worker: w.Name, Kind: "health", To: to, Detail: reason})
 	g.otel.Emit(otlp.LogRecord{
 		EventName:      "rdnagw.worker.state_change",
 		SeverityNumber: sev,
