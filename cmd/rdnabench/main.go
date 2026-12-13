@@ -31,6 +31,12 @@ var client = http.DefaultClient
 
 var probeTokens = 160
 
+// noThinkKwargs is what a probe sends as chat_template_kwargs to turn
+// reasoning off: enable_thinking for Gemma 4 / Qwen 3 templates,
+// reasoning_effort for gpt-oss. Some templates (Qwen 4) refuse the pair, so
+// -no-think-kwargs can name just the one they take.
+var noThinkKwargs = map[string]any{"enable_thinking": false, "reasoning_effort": "low"}
+
 type result struct {
 	kind         string // "turn", "compact", "post-compact", "recall"
 	correct      bool   // recall: answered with the planted value
@@ -142,6 +148,14 @@ func main() {
 	flag.IntVar(&p.CompactKeep, "compact-keep", 2, "most recent messages kept verbatim after compaction")
 	flag.BoolVar(&p.Facts, "facts", false, "plant a key=value fact in every tool result and quiz the agent on some at the end")
 	flag.IntVar(&probeTokens, "probe-tokens", 160, "token budget for recall/needle answers (raise for models that always reason)")
+	flag.Func("no-think-kwargs", `chat_template_kwargs (JSON) a probe sends to turn reasoning off; '{}' sends none (default {"enable_thinking":false,"reasoning_effort":"low"})`, func(v string) error {
+		m := map[string]any{}
+		if err := json.Unmarshal([]byte(v), &m); err != nil {
+			return err
+		}
+		noThinkKwargs = m
+		return nil
+	})
 	needle := flag.String("needle", "", "needle-in-a-haystack mode: comma-separated context sizes in tokens, e.g. 4000,16000,28000")
 	needleDepths := flag.String("needle-depths", "0,25,50,75,100", "needle depths in percent")
 	key := flag.String("key", os.Getenv("RDNAGW_API_KEY"), "bearer token")
@@ -372,8 +386,9 @@ func turn(p Params, key string, msgs []map[string]any, o opts) (result, string) 
 		req["ignore_eos"] = true // fixed-length replies keep runs comparable
 	}
 	if o.noThink {
-		// enable_thinking: Gemma 4 / Qwen 3 templates; reasoning_effort: gpt-oss.
-		req["chat_template_kwargs"] = map[string]any{"enable_thinking": false, "reasoning_effort": "low"}
+		if len(noThinkKwargs) > 0 {
+			req["chat_template_kwargs"] = noThinkKwargs
+		}
 	}
 	if p.NoCache {
 		req["cache_prompt"] = false
