@@ -1,0 +1,8 @@
+print_info: n_ctx_train           = 131072
+load_tensors:   CPU_Mapped model buffer size =   292.36 MiB
+load_tensors:        ROCm0 model buffer size =  4168.09 MiB
+llama_context: n_ctx_seq             = 16384
+llama_context: n_ctx_seq (16384) < n_ctx_train (131072) -- the full capacity of the model will not be utilized
+llama_kv_cache:      ROCm0 KV buffer size =   476.00 MiB
+sched_reserve:      ROCm0 compute buffer size =   155.09 MiB
+sched_reserve:  ROCm_Host compute buffer size =    44.10 MiB

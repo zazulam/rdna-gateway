@@ -1,0 +1,308 @@
+[
+ {
+  "id": "coding-py-duration",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "easy",
+  "question": "Write `parse_duration(text: str) -> int` that converts a duration string like \"1h30m\", \"45s\", \"2d\" or \"1d2h3m4s\" into a whole number of seconds.\nRules:\n- Units: d (86400 s), h (3600), m (60), s (1). Units are case-insensitive.\n- Each component is a non-negative integer followed by a unit. Spaces between components and leading/trailing whitespace are allowed (\"1h 30m\").\n- Each unit may appear at most once and units must appear in the order d, h, m, s (so \"30m1h\" and \"1h1h\" are invalid). Components may be skipped (\"1d5s\" is fine).\n- Raise ValueError for an empty string, a bare number without unit (\"90\"), unknown units, signs, decimals, or a unit without a number.\n\nReply with one complete Python 3.10 module in a single ```python code block. Use only the standard library. Do not include tests or example usage.",
+  "reference_answer": "See testdata/py_duration/reference/solution.py",
+  "rubric": [
+   "valid strings incl. spaces/case",
+   "rejects bare numbers, repeats, wrong order, decimals, signs",
+   "returns int"
+  ],
+  "test": {
+   "lang": "python",
+   "dir": "testdata/py_duration",
+   "solution_file": "solution.py",
+   "symbols": [
+    "parse_duration"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-py-leases",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "dnsmasq writes its DHCP leases file with one lease per line:\n    <expiry-epoch> <mac> <ip> <hostname> [<client-id>]\nwhere hostname is \"*\" when unknown and an expiry of 0 means the lease never expires.\nWrite `parse_leases(text: str, now: int) -> dict` that returns a dict keyed by the lower-cased MAC address, each value being {\"ip\": str, \"hostname\": str | None, \"expires\": int}.\n- Skip blank or malformed lines (fewer than 4 fields, or a non-integer expiry).\n- Skip expired leases: expiry != 0 and expiry <= now.\n- hostname \"*\" becomes None.\n- If the same MAC (compared case-insensitively) appears more than once, keep the lease with the latest expiry, where 0 (infinite) beats any finite expiry.\n\nReply with one complete Python 3.10 module in a single ```python code block. Use only the standard library. Do not include tests or example usage.",
+  "reference_answer": "See testdata/py_leases/reference/solution.py",
+  "rubric": [
+   "lower-cased MAC keys",
+   "expired dropped, 0 = infinite kept",
+   "'*' -> None",
+   "duplicate MAC keeps latest/infinite lease"
+  ],
+  "test": {
+   "lang": "python",
+   "dir": "testdata/py_leases",
+   "solution_file": "solution.py",
+   "symbols": [
+    "parse_leases"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-py-free-ips",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "Write `free_ips(cidr: str, used, count: int) -> list[str]` for a home-lab IP allocator.\n- `cidr` is an IPv4 network such as \"192.168.1.0/24\". Raise ValueError if it is not a valid network, if it has host bits set (e.g. \"192.168.1.5/24\"), or if the prefix length is longer than /30.\n- `used` is any iterable of IPv4 address strings that are already taken; addresses outside the network are ignored; an invalid address string raises ValueError.\n- Return up to `count` free usable host addresses (never the network or broadcast address) in ascending numeric order, as strings. Return fewer if the network runs out, and [] when count <= 0.\n\nReply with one complete Python 3.10 module in a single ```python code block. Use only the standard library. Do not include tests or example usage.",
+  "reference_answer": "See testdata/py_free_ips/reference/solution.py",
+  "rubric": [
+   "excludes network/broadcast",
+   "numeric ordering",
+   "ignores foreign used addresses",
+   "ValueError on bad cidr/host bits/prefix>30/bad used entry"
+  ],
+  "test": {
+   "lang": "python",
+   "dir": "testdata/py_free_ips",
+   "solution_file": "solution.py",
+   "symbols": [
+    "free_ips"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-py-energy",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "A solar monitor logs power samples as (unix_time_seconds, watts) tuples. Write `energy_kwh(samples, max_gap_s=900) -> float` that returns the energy in kWh.\n- Samples may be unsorted; sort by time (do not modify the caller's list).\n- Integrate with the trapezoidal rule between consecutive samples.\n- Skip any interval whose length is greater than max_gap_s (a gap in logging); an interval exactly equal to max_gap_s counts. Skip zero-length intervals (duplicate timestamps).\n- Negative watts (export) are integrated as-is.\n- Fewer than two samples gives 0.\n\nReply with one complete Python 3.10 module in a single ```python code block. Use only the standard library. Do not include tests or example usage.",
+  "reference_answer": "See testdata/py_energy/reference/solution.py",
+  "rubric": [
+   "trapezoid rule",
+   "sorts without mutating input",
+   "skips gaps > max_gap_s, keeps == max_gap_s",
+   "J -> kWh conversion (3.6e6)"
+  ],
+  "test": {
+   "lang": "python",
+   "dir": "testdata/py_energy",
+   "solution_file": "solution.py",
+   "symbols": [
+    "energy_kwh"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-py-e24",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "Write `nearest_e24(ohms: float) -> float` that returns the nearest standard E24 resistor value.\nE24 base values per decade: 1.0 1.1 1.2 1.3 1.5 1.6 1.8 2.0 2.2 2.4 2.7 3.0 3.3 3.6 3.9 4.3 4.7 5.1 5.6 6.2 6.8 7.5 8.2 9.1 (multiply by 10^n).\n- \"Nearest\" means smallest ratio error, i.e. minimise |log(candidate / ohms)| — not the linear difference. Consider neighbouring decades (e.g. 96 ohms -> 100).\n- If two candidates are exactly equally near, return the larger.\n- Valid input range is 1 ohm to 10 Mohm inclusive (10 Mohm itself is a valid result); raise ValueError outside it.\n- Return the value in ohms as a float (e.g. 4700.0).\n\nReply with one complete Python 3.10 module in a single ```python code block. Use only the standard library. Do not include tests or example usage.",
+  "reference_answer": "See testdata/py_e24/reference/solution.py",
+  "rubric": [
+   "log/ratio distance not linear",
+   "crosses decade boundary",
+   "range check 1..10M"
+  ],
+  "test": {
+   "lang": "python",
+   "dir": "testdata/py_e24",
+   "solution_file": "solution.py",
+   "symbols": [
+    "nearest_e24"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-go-lru",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "Implement a generic least-recently-used cache:\n    type LRU[K comparable, V any] struct { ... }\n    func NewLRU[K comparable, V any](capacity int) *LRU[K, V]   // panics if capacity < 1\n    func (c *LRU[K, V]) Get(k K) (V, bool)   // a hit marks k as most recently used; a miss returns the zero value and false\n    func (c *LRU[K, V]) Put(k K, v V)       // insert or update (update also marks k most recently used); evict the least recently used entry when over capacity\n    func (c *LRU[K, V]) Len() int\nGet and Put must be O(1). It does not need to be safe for concurrent use.\n\nReply with one complete Go file in a single ```go code block, `package solution`, standard library only (Go 1.22). Do not include a main function or tests.",
+  "reference_answer": "See testdata/go_lru/reference/solution.go",
+  "rubric": [
+   "Get refreshes recency",
+   "Put on existing key updates and refreshes",
+   "evicts LRU",
+   "panics on capacity < 1"
+  ],
+  "test": {
+   "lang": "go",
+   "dir": "testdata/go_lru",
+   "solution_file": "solution.go",
+   "symbols": [
+    "NewLRU",
+    "LRU"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-go-tokenbucket",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "Implement a token-bucket rate limiter with an injected clock (no time.Now inside):\n    type Bucket struct { ... }\n    func NewBucket(rate float64, burst int, now time.Time) *Bucket   // rate = tokens per second; starts full (burst tokens)\n    func (b *Bucket) Allow(now time.Time) bool                      // refill, then take one token if at least one is available\n- Refill is continuous: elapsed seconds * rate (fractional tokens accumulate), capped at burst.\n- If `now` is earlier than the last time seen, treat it as zero elapsed time (no refill, and do not move the clock backwards).\n- A denied call consumes nothing.\n\nReply with one complete Go file in a single ```go code block, `package solution`, standard library only (Go 1.22). Do not include a main function or tests.",
+  "reference_answer": "See testdata/go_tokenbucket/reference/solution.go",
+  "rubric": [
+   "starts full",
+   "continuous fractional refill",
+   "capped at burst",
+   "clock going backwards adds nothing"
+  ],
+  "test": {
+   "lang": "go",
+   "dir": "testdata/go_tokenbucket",
+   "solution_file": "solution.go",
+   "symbols": [
+    "NewBucket",
+    "Bucket"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-go-semver",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "hard",
+  "question": "Write `func Compare(a, b string) (int, error)` that compares two Semantic Versioning 2.0.0 strings and returns -1, 0 or 1.\n- An optional single leading \"v\" is allowed (\"v1.2.3\").\n- MAJOR.MINOR.PATCH are required, numeric, no leading zeros (except \"0\" itself).\n- Optional pre-release after \"-\": dot-separated identifiers of [0-9A-Za-z-], none empty; numeric identifiers must not have leading zeros.\n- Optional build metadata after \"+\": dot-separated identifiers of [0-9A-Za-z-], ignored for precedence.\n- Precedence per semver.org: compare major, minor, patch numerically; a version without pre-release is greater than one with it; pre-release identifiers compare left to right — numeric ones numerically, alphanumeric ones by ASCII order, numeric < alphanumeric, and a longer list wins if all earlier identifiers are equal.\n- Return an error if either input is invalid (including surrounding whitespace).\n\nReply with one complete Go file in a single ```go code block, `package solution`, standard library only (Go 1.22). Do not include a main function or tests.",
+  "reference_answer": "See testdata/go_semver/reference/solution.go",
+  "rubric": [
+   "numeric not lexical core compare",
+   "prerelease < release",
+   "identifier rules (numeric<alpha, numeric compare, longer wins)",
+   "build metadata ignored",
+   "rejects invalid/leading zeros"
+  ],
+  "test": {
+   "lang": "go",
+   "dir": "testdata/go_semver",
+   "solution_file": "solution.go",
+   "symbols": [
+    "Compare"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-go-intervals",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "easy",
+  "question": "An irrigation controller has watering windows in minutes since midnight:\n    type Interval struct { Start, End int }   // half-open [Start, End)\nWrite `func Merge(in []Interval) []Interval` that returns the merged schedule:\n- Drop intervals with End <= Start.\n- Merge overlapping intervals and intervals that touch (End == next Start).\n- Result sorted by Start; return an empty non-nil slice when nothing remains.\n- Do not modify the caller's slice.\nDefine the Interval type in your file exactly as above.\n\nReply with one complete Go file in a single ```go code block, `package solution`, standard library only (Go 1.22). Do not include a main function or tests.",
+  "reference_answer": "See testdata/go_intervals/reference/solution.go",
+  "rubric": [
+   "merges overlap and touching",
+   "drops empty/negative",
+   "sorted output, non-nil empty",
+   "does not mutate input"
+  ],
+  "test": {
+   "lang": "go",
+   "dir": "testdata/go_intervals",
+   "solution_file": "solution.go",
+   "symbols": [
+    "Merge",
+    "Interval"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-go-topwords",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "easy",
+  "question": "Write a word-frequency function:\n    type WordCount struct { Word string; Count int }\n    func TopWords(text string, k int) []WordCount\n- Lower-case the text. A word is a maximal run of Unicode letters or digits (unicode.IsLetter / unicode.IsDigit); everything else, including apostrophes and hyphens, separates words.\n- Return the k most frequent words ordered by Count descending, ties broken by Word ascending (plain Go string comparison).\n- k <= 0, or text with no words, returns an empty slice. If k exceeds the number of distinct words, return them all.\nDefine WordCount in your file exactly as above.\n\nReply with one complete Go file in a single ```go code block, `package solution`, standard library only (Go 1.22). Do not include a main function or tests.",
+  "reference_answer": "See testdata/go_topwords/reference/solution.go",
+  "rubric": [
+   "letter/digit tokenisation incl. unicode",
+   "count desc then word asc",
+   "k edge cases"
+  ],
+  "test": {
+   "lang": "go",
+   "dir": "testdata/go_topwords",
+   "solution_file": "solution.go",
+   "symbols": [
+    "TopWords",
+    "WordCount"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-fix-py-moving-average",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "easy",
+  "question": "This function is supposed to return the simple moving average of `values` over `window` points, a list of len(values) - window + 1 floats. Raise ValueError if window < 1 or window > len(values). Find the bugs, then give the corrected function (keep the name; the signature should be `moving_average(values, window)`).\n\n```python\ndef moving_average(values, window, out=[]):\n    for i in range(len(values) - window):\n        out.append(sum(values[i:i+window]) / window)\n    return out\n```\n\nReply with one complete Python 3.10 module in a single ```python code block. Use only the standard library. Do not include tests or example usage.",
+  "reference_answer": "See testdata/fix_py_moving_average/reference/solution.py. Bugs: mutable default `out=[]` accumulates across calls; range is one short; no validation.",
+  "rubric": [
+   "mutable default argument removed (fresh list per call)",
+   "off-by-one fixed (len - window + 1 results)",
+   "window validation raises ValueError"
+  ],
+  "test": {
+   "lang": "python",
+   "dir": "testdata/fix_py_moving_average",
+   "solution_file": "solution.py",
+   "symbols": [
+    "moving_average"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-fix-go-parsekv",
+  "domain": "coding",
+  "kind": "test",
+  "difficulty": "medium",
+  "question": "This Go function should parse \"key=value\" pairs separated by commas, e.g. \" host = nas.lan , port=8080\" -> {\"host\":\"nas.lan\",\"port\":\"8080\"}. Intended behaviour: trim spaces around keys and values; values may themselves contain \"=\" (split on the first \"=\" only); empty values are allowed (\"x=\"); empty parts (\",,\" or a trailing comma) are skipped; a later duplicate key overwrites an earlier one; a non-empty part with no \"=\" or with an empty key is an error. It currently panics or misbehaves. Fix it, changing the signature to `func ParseKV(s string) (map[string]string, error)`.\n\n```go\nfunc ParseKV(s string) map[string]string {\n\tvar m map[string]string\n\tfor _, part := range strings.Split(s, \",\") {\n\t\tkv := strings.Split(part, \"=\")\n\t\tm[kv[0]] = kv[1]\n\t}\n\treturn m\n}\n```\n\nReply with one complete Go file in a single ```go code block, `package solution`, standard library only (Go 1.22). Do not include a main function or tests.",
+  "reference_answer": "See testdata/fix_go_parsekv/reference/solution.go. Bugs: writes to a nil map (panic); strings.Split on '=' truncates values containing '='; kv[1] panics without '='; no trimming; empty parts not skipped.",
+  "rubric": [
+   "initialise the map (nil map write panics)",
+   "split on first '=' only",
+   "trim spaces, skip empty parts",
+   "error for missing '=' / empty key instead of index panic"
+  ],
+  "test": {
+   "lang": "go",
+   "dir": "testdata/fix_go_parsekv",
+   "solution_file": "solution.go",
+   "symbols": [
+    "ParseKV"
+   ]
+  },
+  "confidence": "high"
+ },
+ {
+  "id": "coding-explain-py-closures",
+  "domain": "coding",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "What does this Python print, why, and how would you fix it so it prints [0, 10, 20]?\n\n```python\nmultipliers = [lambda x: x * i for i in range(3)]\nprint([m(10) for m in multipliers])\n```",
+  "reference_answer": "It prints [20, 20, 20]. The lambdas close over the variable i, not its value at creation time (late binding); by the time they are called the comprehension has finished and i is 2. Fix by binding the current value: `[lambda x, i=i: x * i for i in range(3)]` or `functools.partial(operator.mul, i)`, or a factory function `def make(i): return lambda x: x * i`.",
+  "rubric": [
+   "states output is [20, 20, 20]",
+   "explains late binding: closures capture the variable, looked up at call time, i == 2 then",
+   "gives a working fix (default argument i=i, functools.partial, or factory function)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "coding-explain-go-nil-interface",
+  "domain": "coding",
+  "kind": "judge",
+  "difficulty": "hard",
+  "question": "What does this Go program print, and why? How should check() be written instead?\n\n```go\npackage main\n\nimport \"fmt\"\n\ntype MyErr struct{}\n\nfunc (*MyErr) Error() string { return \"boom\" }\n\nfunc check(fail bool) error {\n\tvar p *MyErr\n\tif fail {\n\t\tp = &MyErr{}\n\t}\n\treturn p\n}\n\nfunc main() {\n\tif err := check(false); err != nil {\n\t\tfmt.Println(\"error:\", err)\n\t} else {\n\t\tfmt.Println(\"ok\")\n\t}\n}\n```",
+  "reference_answer": "It prints `error: boom`. check returns a nil *MyErr wrapped in a non-nil error interface: an interface value is nil only if both its dynamic type and value are nil; here the type is *MyErr, so err != nil is true. Error() has a pointer receiver that never dereferences, so calling it on the nil pointer is fine and returns \"boom\". Fix: return the untyped nil explicitly for success, e.g. `if fail { return &MyErr{} }; return nil` (never return a typed nil pointer as an error).",
+  "rubric": [
+   "states the output is `error: boom` (not `ok`, no panic)",
+   "explains interface = (type, value); typed nil pointer makes a non-nil interface",
+   "explains calling the pointer-receiver method on a nil pointer is OK here because it does not dereference",
+   "fix: return literal nil on the success path / declare the variable as type error"
+  ],
+  "confidence": "high"
+ }
+]
