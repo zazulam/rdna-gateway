@@ -24,13 +24,18 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/zazulam/rdna-gateway/internal/hw"
+	"github.com/zazulam/rdna-gateway/internal/inventory"
+	"github.com/zazulam/rdna-gateway/internal/modelmgr"
 )
 
 func main() {
@@ -41,11 +46,47 @@ func main() {
 	root := flag.String("root", "/", "filesystem root to read /sys from (for tests)")
 	var workers workerFlags
 	flag.Var(&workers, "worker", "a llama-server systemd user unit to follow: name=unit,url (repeatable)")
+	var modelDirs dirFlags
+	flag.Var(&modelDirs, "models", "a folder of model files to list at /models (repeatable; needs -inventory-listen)")
+	invListen := flag.String("inventory-listen", "", `serve the model list (GET /models, read-only) on this address, e.g. "100.64.0.20:9111": one specific IP, never all interfaces`)
+	controlToken := flag.String("control-token-file", "", "turn on the model control API (/control/: download models from Hugging Face, add router presets) on the -inventory-listen address; every call needs the token in this file (at least 24 characters). Off without it")
+	downloadDir := flag.String("download-dir", "", "where downloads go (default: the first -models folder)")
+	presetsFile := flag.String("presets-file", "", "the router's --models-preset file, so the control API can add presets")
+	routerRestart := flag.String("router-restart", "", `command that restarts the router so it reads new presets, e.g. "systemctl --user restart llama-worker" (split on spaces, no shell)`)
 	flag.Parse()
 
 	s := &hw.Sysfs{Root: *root}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *invListen != "" {
+		srv, err := inventoryServer(*invListen, modelDirs)
+		if err != nil {
+			log.Fatalf("hwmetrics: %v", err)
+		}
+		if *controlToken != "" {
+			c, err := controlAPI(*controlToken, *downloadDir, modelDirs, *presetsFile, *routerRestart)
+			if err != nil {
+				log.Fatalf("hwmetrics: %v", err)
+			}
+			mux := http.NewServeMux()
+			mux.Handle("/control/", c)
+			mux.Handle("/", srv.Handler)
+			srv.Handler = mux
+			srv.ReadTimeout, srv.WriteTimeout = 30*time.Second, 2*time.Minute // a restart takes a while
+			log.Printf("hwmetrics: model control API on, downloads to %s", c.Manager.Dir)
+		}
+		go func() {
+			if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				log.Fatalf("hwmetrics: inventory: %v", err)
+			}
+		}()
+		go func() { <-ctx.Done(); srv.Close() }()
+		log.Printf("hwmetrics: listing %d model folder(s) at http://%s/models", len(modelDirs), *invListen)
+	} else if len(modelDirs) > 0 {
+		log.Fatal("hwmetrics: -models needs -inventory-listen")
+	} else if *controlToken != "" {
+		log.Fatal("hwmetrics: -control-token-file needs -inventory-listen")
+	}
 	var ww *workerWatcher
 	if len(workers) > 0 && !*once {
 		ww = newWorkerWatcher(workers, *interval)
@@ -113,4 +154,57 @@ func write(path string, data []byte) error {
 		return fmt.Errorf("rename: %w", err)
 	}
 	return nil
+}
+
+type dirFlags []string
+
+func (d *dirFlags) String() string     { return strings.Join(*d, ",") }
+func (d *dirFlags) Set(v string) error { *d = append(*d, v); return nil }
+
+// inventoryServer serves the model list on one specific address. An address
+// on all interfaces is refused: the list is for the tailnet, not every
+// network the host is on.
+func inventoryServer(addr string, dirs []string) (*http.Server, error) {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return nil, fmt.Errorf("-inventory-listen %q: %w", addr, err)
+	}
+	ip := net.ParseIP(host)
+	if ip == nil || ip.IsUnspecified() {
+		return nil, fmt.Errorf("-inventory-listen %q: give one IP address (e.g. the tailnet one), not a name or all interfaces", addr)
+	}
+	if len(dirs) == 0 {
+		return nil, fmt.Errorf("-inventory-listen needs at least one -models folder")
+	}
+	return &http.Server{Addr: addr, Handler: inventory.Handler(dirs),
+		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second}, nil
+}
+
+// controlAPI builds the model control API from the flags.
+func controlAPI(tokenFile, downloadDir string, dirs []string, presets, restart string) (*modelmgr.Control, error) {
+	b, err := os.ReadFile(tokenFile)
+	if err != nil {
+		return nil, fmt.Errorf("-control-token-file: %w", err)
+	}
+	tok := strings.TrimSpace(string(b))
+	if len(tok) < 24 {
+		return nil, fmt.Errorf("-control-token-file: the token needs at least 24 characters")
+	}
+	if downloadDir == "" && len(dirs) > 0 {
+		downloadDir = dirs[0]
+	}
+	if fi, err := os.Stat(downloadDir); err != nil || !fi.IsDir() {
+		return nil, fmt.Errorf("-download-dir %q is not a folder", downloadDir)
+	}
+	if presets != "" {
+		if _, err := os.Stat(presets); err != nil {
+			return nil, fmt.Errorf("-presets-file: %w", err)
+		}
+	}
+	return &modelmgr.Control{
+		Token:       tok,
+		Manager:     &modelmgr.Manager{Dir: downloadDir, HF: &modelmgr.HF{Client: modelmgr.HTTPClient(false)}},
+		PresetsFile: presets,
+		Restart:     strings.Fields(restart),
+	}, nil
 }

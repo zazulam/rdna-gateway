@@ -8,6 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -455,9 +457,28 @@ func TestAutoModelsMetricsAndEndpoints(t *testing.T) {
 }
 
 func TestExampleConfigEnablesAuto(t *testing.T) {
-	c, err := LoadConfig("../../gateway.example.json")
+	// The example's admin token_file is a Windows path; point it at a real one.
+	b, err := os.ReadFile("../../gateway.example.json")
 	if err != nil {
 		t.Fatal(err)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(b, &raw); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	tok := filepath.Join(dir, "admin-token")
+	os.WriteFile(tok, []byte(strings.Repeat("x", 32)), 0o600)
+	raw["admin"].(map[string]any)["token_file"] = tok
+	b, _ = json.Marshal(raw)
+	cfgPath := filepath.Join(dir, "gateway.json")
+	os.WriteFile(cfgPath, b, 0o600)
+	c, err := LoadConfig(cfgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Admin == nil || time.Duration(c.Admin.DrainTimeout) != 3*time.Minute || len(c.Workers[0].Pause) == 0 {
+		t.Errorf("admin config: %+v", c.Admin)
 	}
 	if c.Auto == nil || c.Auto.Model != "auto" || len(c.Auto.Classes) != 3 || time.Duration(c.Auto.ClassifierTimeout) != 800*time.Millisecond {
 		t.Errorf("auto config: %+v", c.Auto)

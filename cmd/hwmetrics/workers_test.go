@@ -16,7 +16,7 @@ func TestWorkerFlag(t *testing.T) {
 	if err := w.Set("server-6700xt=llama-worker.service,http://127.0.0.1:8081/"); err != nil {
 		t.Fatal(err)
 	}
-	if w[0] != (workerSpec{"server-6700xt", "llama-worker.service", "http://127.0.0.1:8081"}) {
+	if w[0] != (workerSpec{Name: "server-6700xt", Unit: "llama-worker.service", URL: "http://127.0.0.1:8081"}) {
 		t.Fatalf("%+v", w[0])
 	}
 	if err := w.Set("bad"); err == nil {
@@ -49,7 +49,7 @@ func TestWorkerWatcher(t *testing.T) {
 		}
 		return props, nil
 	}
-	w := newWorkerWatcher([]workerSpec{{"server-6700xt", "llama-worker.service", srv.URL}}, time.Minute)
+	w := newWorkerWatcher([]workerSpec{{Name: "server-6700xt", Unit: "llama-worker.service", URL: srv.URL}}, time.Minute)
 	now := time.Unix(1000, 0)
 	w.now = func() time.Time { return now }
 	ctx := context.Background()
@@ -116,7 +116,7 @@ func TestWorkerWatcherAlreadyUp(t *testing.T) {
 	unitShow = func(ctx context.Context, unit string) (map[string]string, error) {
 		return map[string]string{"NRestarts": "3", "ExecMainStartTimestamp": "@1000", "ExecMainPID": "7"}, nil
 	}
-	w := newWorkerWatcher([]workerSpec{{"embed", "llama-embed.service", srv.URL}}, time.Minute)
+	w := newWorkerWatcher([]workerSpec{{Name: "embed", Unit: "llama-embed.service", URL: srv.URL}}, time.Minute)
 	w.poll(context.Background(), w.specs[0])
 	var b strings.Builder
 	w.render(&b)
@@ -145,5 +145,32 @@ func TestUnixTimestamp(t *testing.T) {
 	utc := unixTimestamp("Wed 2026-11-04 20:15:11 UTC", time.UTC)
 	if utc != "@1793823311" {
 		t.Errorf("UTC: got %q", utc)
+	}
+}
+
+// A router answers /props per model and wants its key: props finds the
+// loaded preset through /models.
+func TestPropsFromRouter(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer k" {
+			http.Error(rw, "no", http.StatusUnauthorized)
+			return
+		}
+		switch {
+		case r.URL.Path == "/models":
+			io.WriteString(rw, `{"data":[{"id":"qwen","status":{"value":"unloaded"}},{"id":"gpt","status":{"value":"loaded"}}]}`)
+		case r.URL.Path == "/props" && r.URL.Query().Get("model") == "gpt":
+			io.WriteString(rw, `{"model_alias":"gpt","model_path":"/m/gpt.gguf","default_generation_settings":{"n_ctx":32768}}`)
+		case r.URL.Path == "/props":
+			io.WriteString(rw, `{"role":"router","model_alias":"llama-server","model_path":"none"}`)
+		}
+	}))
+	defer srv.Close()
+	w := newWorkerWatcher(nil, time.Minute)
+	if m, n := w.props(t.Context(), workerSpec{URL: srv.URL, key: "k"}); m != "gpt" || n != 32768 {
+		t.Fatalf("got %q %d", m, n)
+	}
+	if m, _ := w.props(t.Context(), workerSpec{URL: srv.URL}); m != "" {
+		t.Fatalf("without the key: %q", m)
 	}
 }

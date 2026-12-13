@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gateway</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --soft:#6b6b66; --faint:#9a9993; --line:#e3e2dd; --ok:#2f7d4f; --warn:#a26a00; --off:#8a8a85; --bad:#b3261e; --btn:#1d1d1b; --btnink:#fff; --wash-warn:#fbf3e2; --wash-bad:#fbeceb; --spark:#1d1d1b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --card:#1e1e1c; --ink:#ecebe6; --soft:#9c9b95; --faint:#6f6e69; --line:#2e2e2b; --ok:#5fbf86; --warn:#e0a83a; --off:#77766f; --bad:#f08a80; --btn:#ecebe6; --btnink:#141413; --wash-warn:#2a2416; --wash-bad:#2c1a18; --spark:#ecebe6; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:24px 20px 56px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  h1 { font-size:18px; font-weight:600; margin:0; }
+  h2 { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--soft); margin:0 0 8px; }
+  h2 .note { text-transform:none; letter-spacing:0; font-weight:400; }
+  section { margin-bottom:22px; }
+  .pill { font-size:12px; border-radius:999px; padding:2px 10px; border:1px solid currentColor; }
+  .pill.ok { color:var(--ok); } .pill.warn { color:var(--warn); } .pill.bad { color:var(--bad); }
+  .live { color:var(--faint); font-size:12px; font-variant-numeric:tabular-nums; }
+  .live.stale { color:var(--bad); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .stack > .card + .card { margin-top:8px; }
+  .row { display:flex; align-items:center; gap:10px; }
+  .sp { flex:1; }
+  .name { font-weight:600; }
+  .soft { color:var(--soft); }
+  .small { font-size:12px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--off); flex:none; }
+  .dot.serving { background:var(--ok); } .dot.draining { background:var(--warn); } .dot.down { background:var(--bad); }
+  .tag { font-size:11px; color:var(--soft); border:1px solid var(--line); border-radius:5px; padding:0 5px; white-space:nowrap; }
+  .tag.on { color:var(--ok); border-color:currentColor; }
+  button { white-space:nowrap; flex:none; font:inherit; font-size:13px; border-radius:8px; padding:5px 11px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--ink); }
+  button.primary { background:var(--btn); color:var(--btnink); border-color:var(--btn); }
+  button.link { border:none; padding:0; color:var(--soft); font-size:12px; }
+  button:disabled { opacity:.5; cursor:default; }
+  select { font:inherit; font-size:13px; border-radius:8px; padding:4px 8px; border:1px solid var(--line); background:var(--card); color:var(--ink); max-width:210px; }
+  input { flex:1; font:inherit; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  form { display:flex; gap:8px; margin-top:10px; }
+
+  /* Needs attention */
+  .alert { display:flex; align-items:center; gap:10px; border-radius:10px; padding:9px 12px; margin-bottom:6px; border:1px solid var(--line); }
+  .alert.warn { background:var(--wash-warn); border-color:color-mix(in srgb, var(--warn) 35%, transparent); }
+  .alert.bad { background:var(--wash-bad); border-color:color-mix(in srgb, var(--bad) 35%, transparent); }
+  .alert .ic { width:8px; height:8px; border-radius:50%; flex:none; }
+  .alert.warn .ic { background:var(--warn); } .alert.bad .ic { background:var(--bad); }
+
+  /* Traffic tiles */
+  .tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .tile .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .tile .k { color:var(--soft); font-size:12px; }
+  .tile svg { display:block; width:100%; height:28px; margin-top:6px; }
+  .tile path { fill:none; stroke:var(--spark); stroke-width:1.5; opacity:.55; vector-effect:non-scaling-stroke; }
+  .tile.bad .v { color:var(--bad); }
+
+  /* Layout */
+  .grid { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr); gap:18px; align-items:start; }
+  @media (max-width: 900px) { .grid { grid-template-columns:minmax(0, 1fr); } .tiles { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    main { padding:18px 12px 40px; }
+    .w > .row, .alert { flex-wrap:wrap; }
+    .w > .row > .sp { display:none; }
+    .w > .row > div:nth-child(2) { flex:1; }
+    .w .acts { width:100%; justify-content:flex-start; padding-left:19px; }
+    .w select { flex:1; max-width:none; }
+    .m { flex-wrap:wrap; }
+  }
+
+  /* Workers */
+  .w .meta { margin-top:3px; }
+  .w .stats { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12px; color:var(--soft); font-variant-numeric:tabular-nums; }
+  .w .stats b { color:var(--ink); font-weight:600; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; align-items:center; }
+  .slots { display:inline-flex; gap:3px; vertical-align:middle; }
+  .slots i { width:8px; height:8px; border-radius:2px; background:var(--line); }
+  .slots i.on { background:var(--ink); }
+  .gpu { margin-top:10px; }
+  .bar { height:5px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:4px; }
+  .bar > i { display:block; height:100%; background:var(--ink); }
+  .err { color:var(--bad); font-size:12px; margin-top:8px; }
+
+  /* Models + activity */
+  .m { display:flex; gap:8px; align-items:baseline; padding:5px 0; }
+  .m + .m { border-top:1px solid var(--line); }
+  .m .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .m .mw { display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; }
+  .m.gone .mn { color:var(--bad); }
+  .ev { display:flex; gap:10px; padding:5px 0; font-size:13px; }
+  .ev + .ev { border-top:1px solid var(--line); }
+  .ev time { color:var(--faint); font-variant-numeric:tabular-nums; flex:none; white-space:nowrap; }
+  .ev .by { color:var(--faint); }
+  .ev.bad .what { color:var(--bad); }
+  .empty { color:var(--faint); font-size:13px; padding:4px 0; }
+
+  /* Model files */
+  details.card { padding:0; }
+  details.card > summary { list-style:none; cursor:pointer; padding:12px 14px; }
+  details.card > summary::-webkit-details-marker { display:none; }
+  details.card > summary .chev { color:var(--soft); transition:transform .15s; }
+  details[open].card > summary .chev { transform:rotate(90deg); }
+  .files { border-top:1px solid var(--line); padding:6px 14px 10px; }
+  .file { display:flex; gap:10px; padding:4px 0; font-size:13px; align-items:baseline; }
+  .file .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .file .mn .tag { margin-left:6px; }
+  .file .sz { color:var(--soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .disk { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:8px; align-items:start; }
+
+  /* Get a model */
+  .get form { margin-top:0; }
+  .hits { margin-top:10px; }
+  .hit { display:flex; gap:10px; align-items:baseline; padding:6px 0; }
+  .hit + .hit { border-top:1px solid var(--line); }
+  .hit .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .hit button.link { font-size:13px; color:var(--ink); text-align:left; white-space:normal; }
+  .back { margin-bottom:6px; }
+  .dl { padding:7px 0; font-size:13px; }
+  .dl + .dl { border-top:1px solid var(--line); }
+  .dl .row { flex-wrap:wrap; }
+  .dl .mn { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .dl .bar { margin-top:5px; }
+  .dl.failed .st { color:var(--bad); }
+  .dev + .dev { margin-top:8px; }
+  .pf { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px 12px; align-items:center; margin-top:12px; }
+  .pf label { font-size:13px; color:var(--soft); }
+  .pf input { flex:none; width:100%; padding:5px 8px; }
+  .pf .hint { grid-column:2; font-size:12px; color:var(--faint); margin-top:-4px; }
+  .pf .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #preset-dlg { max-width:480px; width:calc(100% - 24px); }
+
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:18px; max-width:420px; }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  dialog .row { justify-content:flex-end; margin-top:14px; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--btn); color:var(--btnink); padding:8px 14px; border-radius:10px; font-size:13px; max-width:90vw; }
+  footer { margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Gateway</h1>
+    <span id="status" class="pill" hidden></span>
+    <span class="sp"></span>
+    <span id="live" class="live"></span>
+  </header>
+
+  <div id="login" class="card" hidden>
+    <div class="name">Admin token</div>
+    <div class="soft small">It is in the file named by <code>admin.token_file</code> in the gateway's config. This browser keeps it.</div>
+    <form id="login-form"><input id="token" type="password" autocomplete="off" aria-label="Admin token"><button class="primary">Save</button></form>
+  </div>
+
+  <div id="app" hidden>
+    <section id="attention" hidden><h2>Needs attention</h2><div id="alerts"></div></section>
+
+    <section>
+      <h2>Traffic <span class="note soft">· last minute; graphs since this page opened</span></h2>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <div class="grid">
+      <section><h2>Workers</h2><div id="workers" class="stack"></div></section>
+      <div>
+        <section><h2>Models</h2><div class="card" id="models"></div></section>
+        <section><h2>Activity <span class="note soft">· since the gateway started</span></h2><div class="card" id="activity"></div></section>
+      </div>
+    </div>
+
+    <section id="get-sec" hidden>
+      <h2>Get a model <span class="note soft">· GGUF files from Hugging Face</span></h2>
+      <div class="card get">
+        <form id="hf-form"><input id="hf-q" placeholder="Search, e.g. qwen3 coder or unsloth/gemma" aria-label="Search Hugging Face" autocomplete="off"><button class="primary">Search</button></form>
+        <div id="hf-out" class="hits"></div>
+      </div>
+      <div id="devices" style="margin-top:8px"></div>
+    </section>
+
+    <section id="disk-sec" hidden><h2>Model files on each device</h2><div id="disk" class="disk"></div></section>
+
+    <footer><button class="link" id="forget">Forget the token in this browser</button></footer>
+  </div>
+</main>
+
+<dialog id="confirm">
+  <div id="confirm-text"></div>
+  <div class="row"><button id="confirm-no">Cancel</button><button id="confirm-yes" class="primary"></button></div>
+</dialog>
+<dialog id="preset-dlg">
+  <div class="name">Set up a preset</div>
+  <div class="soft small" id="pf-what"></div>
+  <form id="pf" class="pf" method="dialog">
+    <label for="pf-id">Preset id</label><input id="pf-id" required pattern="[a-z0-9][a-z0-9._\-]{0,63}">
+    <span class="hint">lowercase letters, digits, . _ -</span>
+    <label for="pf-alias">Model name</label><input id="pf-alias" required>
+    <span class="hint">what clients ask for, e.g. qwen3-coder:30b</span>
+    <label for="pf-ctx">Context size</label><input id="pf-ctx" type="number" min="512" step="512" value="32768" required>
+    <label for="pf-moe">Expert layers in RAM</label><input id="pf-moe" type="number" min="0" placeholder="none">
+    <span class="hint">for MoE models that don't fit in GPU memory (n-cpu-moe)</span>
+    <label for="pf-batch">Batch / micro-batch</label><div class="pair"><input id="pf-batch" type="number" min="0" placeholder="default"><input id="pf-ubatch" type="number" min="0" placeholder="default"></div>
+    <label for="pf-cache">Prompt cache in RAM</label><input id="pf-cache" type="number" min="0" placeholder="default (MiB)">
+  </form>
+  <div class="soft small" style="margin-top:10px">Everything else comes from the router's defaults. The router reads new presets when it restarts.</div>
+  <div class="row"><button id="pf-no">Cancel</button><button id="pf-yes" class="primary">Save preset</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const KEY = "rdnagw-admin-token";
+const POLL_MS = 2000, KEEP_MS = 10 * 60 * 1000;
+const $ = (id) => document.getElementById(id);
+let busy = false, lastOK = 0, data = null, lastSeq = 0;
+let events = [];
+const samples = []; // {t, busy, w: {name: {req, fail, out}}}
+
+/* ---------- helpers ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function gb(b) { return (b / 2 ** 30).toFixed(1) + " GB"; }
+function ago(iso) {
+  if (!iso) return "";
+  const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  if (s < 45) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min";
+  if (s < 86400) return (s / 3600).toFixed(s < 36000 ? 1 : 0).replace(/\.0$/, "") + " h";
+  return Math.round(s / 86400) + " d";
+}
+function clock(iso) { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); }
+function fmt(v, d) { return v >= 100 || d === 0 ? Math.round(v).toString() : v.toFixed(d ?? 1); }
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 6000);
+}
+
+async function api(path, method, body) {
+  const headers = { Authorization: "Bearer " + (localStorage.getItem(KEY) || "") };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const r = await fetch("/admin/api/" + path, { method: method || "GET", headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (r.status === 401) { showLogin(true); throw new Error("unauthorized"); }
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((out.error && out.error.message) || r.statusText);
+  return out;
+}
+function showLogin(on) { $("login").hidden = !on; $("app").hidden = on; $("status").hidden = on; }
+
+/* ---------- derived state ---------- */
+function presetName(w, id) { const p = (w.presets || []).find((p) => p.id === id); return (p && p.name) || id; }
+// What a worker serves now, one name per model.
+function shownModels(w) {
+  if (w.router) return (w.presets || []).filter((p) => p.state === "loaded").map((p) => p.name || p.id);
+  return [...new Set(w.models)];
+}
+const live = (w) => w.state === "serving" && w.healthy;
+// What a worker would serve if it weren't paused or down.
+function heldModels(w) {
+  if (w.router) return (w.unloaded || []).map((id) => presetName(w, id)).concat(w.healthy ? [] : shownModels(w));
+  return shownModels(w);
+}
+
+function modelMap(ws) {
+  const serving = new Map(); // name -> [worker name]
+  for (const w of ws) if (live(w)) for (const m of shownModels(w)) { if (!serving.has(m)) serving.set(m, []); serving.get(m).push(w.name); }
+  const gone = new Map(); // name -> [worker] it is stuck on
+  for (const w of ws) if (!live(w)) for (const m of heldModels(w)) if (!serving.has(m)) { if (!gone.has(m)) gone.set(m, []); gone.get(m).push(w); }
+  const loadable = new Map(); // name -> [worker name] that can load it
+  for (const w of ws) if (w.router) for (const p of w.presets || []) {
+    const n = p.name || p.id;
+    if (serving.has(n) || gone.has(n)) continue;
+    if (!loadable.has(n)) loadable.set(n, []);
+    loadable.get(n).push(w.name);
+  }
+  return { serving, gone, loadable };
+}
+
+// How much a counter grew over the last `secs` (or as much of it as this
+// page has seen), for one worker or all: {d, dt} or null.
+function delta(field, secs, name) {
+  if (samples.length < 2) return null;
+  const now = samples[samples.length - 1];
+  let old = samples[0];
+  for (const s of samples) if (now.t - s.t <= secs * 1000) { old = s; break; }
+  const dt = (now.t - old.t) / 1000;
+  if (dt < 1.5) return null;
+  let d = 0;
+  for (const [n, v] of Object.entries(now.w)) {
+    if (name && n !== name) continue;
+    const o = old.w[n];
+    if (o) d += Math.max(0, v[field] - o[field]); // a gateway restart resets counters
+  }
+  return { d, dt };
+}
+// Per-second rate of a counter over the last `secs`.
+function rate(field, secs, name) { const x = delta(field, secs, name); return x && x.d / x.dt; }
+// Count over the last `secs`, without extrapolating a shorter view.
+function count(field, secs, name) { const x = delta(field, secs, name); return x && x.d; }
+// One point per sample: the rate over a ~20 s window ending there.
+function series(field, mult) {
+  const out = [];
+  for (let i = 1; i < samples.length; i++) {
+    let j = i - 1;
+    while (j > 0 && samples[i].t - samples[j].t < 20000) j--;
+    const dt = (samples[i].t - samples[j].t) / 1000;
+    let d = 0;
+    for (const [n, v] of Object.entries(samples[i].w)) { const o = samples[j].w[n]; if (o) d += Math.max(0, v[field] - o[field]); }
+    out.push({ t: samples[i].t, v: dt > 0 ? (d / dt) * mult : 0 });
+  }
+  return out;
+}
+function spark(points) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 100 28");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  if (points.length < 2) return svg;
+  const t1 = points[points.length - 1].t, t0 = t1 - KEEP_MS;
+  const max = Math.max(...points.map((p) => p.v), 1e-9);
+  const d = points.map((p, i) => (i ? "L" : "M") + (((p.t - t0) / KEEP_MS) * 100).toFixed(2) + " " + (26 - (p.v / max) * 24).toFixed(2)).join(" ");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", d);
+  svg.append(path);
+  return svg;
+}
+
+/* ---------- actions ---------- */
+function confirmAction(text, yes) {
+  return new Promise((resolve) => {
+    const d = $("confirm");
+    $("confirm-text").textContent = text;
+    $("confirm-yes").textContent = yes;
+    $("confirm-yes").onclick = () => { d.close(); resolve(true); };
+    $("confirm-no").onclick = () => { d.close(); resolve(false); };
+    d.oncancel = () => resolve(false);
+    d.showModal();
+  });
+}
+// The models this worker serves that no other live worker does.
+function onlyHere(w) {
+  if (!data) return [];
+  const { serving } = modelMap(data.workers);
+  return shownModels(w).filter((m) => (serving.get(m) || []).every((n) => n === w.name));
+}
+// act runs a worker action; with `ask`, it first asks before taking away a
+// model nothing else serves (`ask` is the confirm button's label).
+async function act(w, action, query, ask) {
+  if (busy) return;
+  if (ask) {
+    const lone = onlyHere(w);
+    if (lone.length) {
+      const ok = await confirmAction(`No other worker serves ${lone.join(", ")}. Requests for ${lone.length === 1 ? "it" : "them"} will fail until ${w.name} is back.`, ask);
+      if (!ok) { render(); return; }
+    }
+  }
+  busy = true;
+  try { await api("workers/" + encodeURIComponent(w.name) + "/" + action + (query || ""), "POST"); }
+  catch (e) { if (e.message !== "unauthorized") toast(w.name + ": " + e.message); }
+  busy = false;
+  refresh();
+  setTimeout(() => refreshInventory(true), 15000); // a paused or resumed model shows as unloaded/loaded
+}
+
+/* ---------- rendering ---------- */
+function stateLine(w) {
+  if (w.state === "draining" && w.target) return w.inflight ? "switching to " + presetName(w, w.target) + ": waiting for " + plural(w.inflight, "request") : "loading " + presetName(w, w.target) + "…";
+  if (w.state === "draining") return "pausing: waiting for " + plural(w.inflight, "request") + " to finish";
+  if (w.state === "paused") return (w.can_unload ? "paused, GPU freed" : "paused, not routed to") + (w.since ? " · " + ago(w.since) : "");
+  if (!w.healthy) return "down" + (w.stats.health_changed ? " · " + ago(w.stats.health_changed) : "");
+  return "serving" + (w.fallback ? " · fallback" : "");
+}
+const resumeLabel = (w) => (w.router ? "Load again" : "Resume");
+
+function alertsFor(d) {
+  const out = []; // {sev, text, btn?}
+  const { gone } = modelMap(d.workers);
+  for (const [m, ws] of gone) {
+    const w = ws[0];
+    const why = w.state === "paused" ? "paused" + (w.since ? " (" + ago(w.since) + ")" : "") : w.state === "draining" ? "pausing" : "down";
+    const a = { sev: "bad", text: `${m} can't be served: only ${w.name} has it, and it's ${why}.` };
+    if (w.state === "paused") a.btn = { label: resumeLabel(w), run: () => act(w, "resume") };
+    out.push(a);
+  }
+  for (const w of d.workers) {
+    const named = [...gone.values()].some((ws) => ws.includes(w));
+    if (!w.healthy && w.state === "serving" && !named) out.push({ sev: "bad", text: `${w.name} is down (not answering health checks)` + (w.stats.health_changed ? ", " + ago(w.stats.health_changed) : "") + "." });
+    else if (w.state === "paused" && !named && w.since && Date.now() - Date.parse(w.since) > 30 * 60 * 1000)
+      out.push({ sev: "warn", text: `${w.name} has been paused for ${ago(w.since)}.`, btn: { label: resumeLabel(w), run: () => act(w, "resume") } });
+    const f = count("fail", 300, w.name);
+    if (f) out.push({ sev: "warn", text: `${w.name}: ${plural(f, "failed request")} in the last 5 minutes.` });
+    if (w.error) out.push({ sev: "warn", text: `${w.name}: ${w.error}` });
+  }
+  return out;
+}
+
+function renderHeader(alerts) {
+  const s = $("status");
+  s.hidden = false;
+  const bad = alerts.filter((a) => a.sev === "bad").length;
+  s.className = "pill " + (bad ? "bad" : alerts.length ? "warn" : "ok");
+  s.textContent = alerts.length ? plural(alerts.length, "issue") : "All good";
+  const box = $("alerts");
+  box.replaceChildren();
+  for (const a of alerts) {
+    const r = el("div", "alert " + a.sev);
+    r.append(el("span", "ic"), el("span", "sp", a.text));
+    if (a.btn) { const b = el("button", "primary", a.btn.label); b.onclick = a.btn.run; r.append(b); }
+    box.append(r);
+  }
+  $("attention").hidden = !alerts.length;
+}
+
+function renderTiles(d) {
+  const reqMin = rate("req", 60), outS = rate("out", 60), fail5 = count("fail", 300);
+  let busyN = 0, slots = 0;
+  for (const w of d.workers) if (live(w)) { busyN += w.inflight; slots += w.slots; }
+  const tiles = [
+    { k: "requests / min", v: reqMin == null ? "–" : fmt(reqMin * 60), s: series("req", 60) },
+    { k: "output tokens / s", v: outS == null ? "–" : fmt(outS), s: series("out", 1) },
+    { k: "slots busy", v: busyN + " / " + slots, s: samples.slice(1).map((x) => ({ t: x.t, v: x.busy })) },
+    { k: "failed, last 5 min", v: fail5 == null ? "–" : String(fail5), s: series("fail", 60), bad: fail5 > 0 },
+  ];
+  const box = $("tiles");
+  box.replaceChildren();
+  for (const t of tiles) {
+    const c = el("div", "card tile" + (t.bad ? " bad" : ""));
+    c.append(el("div", "v", t.v), el("div", "k", t.k), spark(t.s));
+    box.append(c);
+  }
+}
+
+function modelPicker(w) {
+  const sel = el("select");
+  sel.setAttribute("aria-label", "Model for " + w.name);
+  const loaded = (w.presets || []).find((p) => p.state === "loaded");
+  for (const p of w.presets || []) {
+    const o = el("option", "", (p.name || p.id) + (p.state === "failed" ? " (last load failed)" : ""));
+    o.value = p.id;
+    if (loaded && p.id === loaded.id) o.selected = true;
+    sel.append(o);
+  }
+  if (!loaded) { const o = el("option", "", "Choose a model…"); o.value = ""; o.selected = true; o.disabled = true; sel.prepend(o); }
+  sel.onchange = () => { if (sel.value) act(w, "load", "?model=" + encodeURIComponent(sel.value), "Switch anyway"); };
+  return sel;
+}
+
+function workerCard(w, gpu) {
+  const c = el("div", "card w");
+  const r = el("div", "row");
+  const dot = el("span", "dot " + (w.state === "serving" ? (w.healthy ? "serving" : "down") : w.state));
+  const info = el("div");
+  info.style.minWidth = "0";
+  const head = el("div", "row");
+  head.style.gap = "8px";
+  head.append(el("span", "name", w.name));
+  if (w.device) head.append(el("span", "tag", w.device));
+  const models = shownModels(w);
+  info.append(head, el("div", "soft small meta", (models.join(", ") || (w.router ? "nothing loaded" : "no models yet")) + " · " + stateLine(w)));
+  r.append(dot, info, el("span", "sp"));
+  const acts = el("div", "acts");
+  if (w.router && w.presets && w.presets.length > 1 && w.state !== "draining") acts.append(modelPicker(w));
+  if (w.state === "serving") {
+    const b = el("button", "", w.can_unload ? (w.router ? "Unload" : "Pause and free GPU") : "Stop routing");
+    b.onclick = () => act(w, "pause", "", w.can_unload ? (w.router ? "Unload anyway" : "Pause anyway") : "Stop anyway");
+    acts.append(b);
+  } else if (w.state === "draining") {
+    // Only while waiting for requests can a pause or switch be hurried or
+    // called off; once unloading or loading, it runs to the end.
+    if (w.inflight > 0) {
+      if (w.can_unload) {
+        const now = el("button", "", w.target ? "Switch now" : "Pause now");
+        now.title = "Don't wait; running requests fail";
+        now.onclick = () => act(w, w.target ? "load" : "pause", w.target ? "?now=1&model=" + encodeURIComponent(w.target) : "?now=1");
+        acts.append(now);
+      }
+      const b = el("button", "primary", "Cancel");
+      b.onclick = () => act(w, "resume");
+      acts.append(b);
+    }
+  } else {
+    const b = el("button", "primary", resumeLabel(w));
+    b.onclick = () => act(w, "resume");
+    acts.append(b);
+  }
+  r.append(acts);
+  c.append(r);
+
+  if (live(w)) {
+    const st = el("div", "stats");
+    const kv = (k, v) => { const s = el("span"); s.append(el("b", "", v), " " + k); return s; };
+    const slots = el("span", "slots");
+    for (let i = 0; i < w.slots; i++) slots.append(el("i", i < w.inflight ? "on" : ""));
+    const busyLine = el("span");
+    busyLine.append(slots, " " + w.inflight + "/" + w.slots + " busy");
+    st.append(busyLine);
+    const tok = rate("out", 60, w.name), req = rate("req", 60, w.name);
+    if (tok != null && w.stats.output_tokens) st.append(kv("tok/s", fmt(tok)));
+    if (req != null) st.append(kv("req/min", fmt(req * 60)));
+    if (w.stats.prefill_tps) st.append(kv("prompt tok/s (learned)", fmt(w.stats.prefill_tps, 0)));
+    if (w.stats.cached_tokens) st.append(kv("of prompts from cache", Math.round((100 * w.stats.cached_tokens) / w.stats.prompt_tokens) + "%"));
+    st.append(kv("requests since start", String(w.stats.requests)));
+    if (w.stats.failures) { const f = kv("failed", String(w.stats.failures)); f.style.color = "var(--bad)"; st.append(f); }
+    c.append(st);
+  }
+  if (gpu) {
+    const g = el("div", "gpu small soft");
+    const parts = [gb(gpu.mem_used_bytes) + " of " + gb(gpu.mem_limit_bytes)];
+    if (gpu.utilization != null) parts.push(Math.round(gpu.utilization <= 1 ? gpu.utilization * 100 : gpu.utilization) + "% busy");
+    if (gpu.power_w != null) parts.push(Math.round(gpu.power_w) + " W");
+    g.append(el("span", "", "GPU memory · " + parts.join(" · ")));
+    const bar = el("div", "bar"), fill = el("i");
+    fill.style.width = Math.min(100, (100 * gpu.mem_used_bytes) / gpu.mem_limit_bytes).toFixed(1) + "%";
+    bar.append(fill);
+    g.append(bar);
+    c.append(g);
+  }
+  if (w.error) c.append(el("div", "err", w.error));
+  return c;
+}
+
+function renderWorkers(d) {
+  // Don't rebuild under the user's hands (an open model list would close).
+  const f = document.activeElement;
+  if (f && f.tagName === "SELECT" && $("workers").contains(f)) return;
+  const gpus = (d.gpus || []).filter((g) => g.mem_used_bytes != null && g.mem_limit_bytes);
+  const box = $("workers");
+  box.replaceChildren();
+  const used = new Set();
+  for (const w of d.workers) {
+    // The gateway host's GPU goes on the first worker on that device that can free it.
+    let gpu = null;
+    const gi = gpus.findIndex((g, i) => !used.has(i) && g.host && g.host === w.device && w.can_unload);
+    if (gi >= 0) { gpu = gpus[gi]; used.add(gi); }
+    box.append(workerCard(w, gpu));
+  }
+  gpus.forEach((g, i) => { // a GPU no worker claimed still shows
+    if (used.has(i)) return;
+    const c = el("div", "card");
+    c.append(el("div", "name", "GPU on the gateway's host"), el("div", "soft small", gb(g.mem_used_bytes) + " of " + gb(g.mem_limit_bytes)));
+    box.append(c);
+  });
+}
+
+function renderModels(d) {
+  const { serving, gone, loadable } = modelMap(d.workers);
+  const box = $("models");
+  box.replaceChildren();
+  const row = (name, chips, cls) => {
+    const r = el("div", "m" + (cls ? " " + cls : ""));
+    const mw = el("span", "mw");
+    for (const [t, on] of chips) mw.append(el("span", "tag" + (on ? " on" : ""), t));
+    r.append(el("span", "mn", name), mw);
+    box.append(r);
+  };
+  for (const [m, ws] of [...gone].sort()) row(m, ws.map((w) => [w.name + " · " + (w.state === "serving" ? "down" : w.state), false]), "gone");
+  for (const [m, ws] of [...serving].sort()) row(m, ws.map((n) => [n, true]));
+  if (!serving.size && !gone.size) box.append(el("div", "empty", "No worker is serving a model."));
+  if (loadable.size) {
+    const by = new Map();
+    for (const [m, ws] of loadable) for (const n of ws) { if (!by.has(n)) by.set(n, []); by.get(n).push(m); }
+    for (const [n, ms] of by) {
+      const p = el("div", "soft small");
+      p.style.marginTop = "8px";
+      p.textContent = "Can load on " + n + ": " + ms.sort().join(", ");
+      box.append(p);
+    }
+  }
+}
+
+function eventText(e) {
+  if (e.kind === "health") return e.to === "up" ? "came back up" : "went down" + (e.detail ? " (" + e.detail + ")" : "");
+  const map = { draining: "pausing", paused: "paused", serving: "serving", resume_failed: "couldn't resume", "pausing now": "pausing now" };
+  let t = map[e.to] || e.to.replace(/^loading /, "switching to ");
+  if (e.to === "serving" && /^serving /.test(e.detail || "")) t = "now " + e.detail;
+  else if (e.detail) t += ": " + e.detail;
+  return t;
+}
+function renderActivity() {
+  const box = $("activity");
+  box.replaceChildren();
+  const recent = events.slice(-30).reverse();
+  if (!recent.length) { box.append(el("div", "empty", "Nothing has changed since the gateway started.")); return; }
+  for (const e of recent) {
+    const r = el("div", "ev" + ((e.kind === "health" && e.to === "down") || e.to === "resume_failed" ? " bad" : ""));
+    const t = el("time", "", clock(e.time));
+    t.dateTime = e.time;
+    t.title = new Date(e.time).toLocaleString() + " (" + ago(e.time) + " ago)";
+    const what = el("span", "what");
+    what.append(el("b", "", e.worker), " " + eventText(e));
+    if (e.by) what.append(el("span", "by", " · from " + e.by));
+    r.append(t, what);
+    box.append(r);
+  }
+}
+
+const openDevices = new Set();
+function renderInventory(devs) {
+  const box = $("disk");
+  box.replaceChildren();
+  $("disk-sec").hidden = !devs || !devs.length;
+  for (const d of devs || []) {
+    const c = el("details", "card");
+    c.open = openDevices.has(d.device);
+    c.ontoggle = () => { c.open ? openDevices.add(d.device) : openDevices.delete(d.device); };
+    const sm = el("summary"), r = el("div", "row"), info = el("div");
+    info.style.minWidth = "0";
+    const loaded = d.models.filter((m) => m.loaded_by && m.loaded_by.length).length;
+    const n = d.models.filter((m) => !m.projector).length;
+    info.append(el("div", "name", d.device),
+      el("div", "soft small", d.error ? d.error : plural(n, "model") + " · " + gb(d.bytes) + " · " + (loaded ? loaded + " loaded" : "none loaded")));
+    r.append(info, el("span", "sp"), el("span", "chev", "›"));
+    sm.append(r);
+    c.append(sm);
+    if (d.models.length) {
+      const list = el("div", "files");
+      const sorted = [...d.models].sort((a, b) => (b.loaded_by || []).length - (a.loaded_by || []).length || a.name.localeCompare(b.name));
+      for (const m of sorted) {
+        const row = el("div", "file"), name = el("span", "mn", m.name.replace(/\.gguf$/i, ""));
+        if (m.projector) name.append(el("span", "tag", "vision projector"));
+        if (m.shards > 1) name.append(el("span", "tag", m.shards + " files"));
+        if (m.copies > 1) name.append(el("span", "tag", m.copies + " copies"));
+        for (const w of m.loaded_by || []) name.append(el("span", "tag on", "loaded on " + w));
+        row.append(name, el("span", "sz", gb(m.bytes)));
+        list.append(row);
+      }
+      c.append(list);
+    }
+    box.append(c);
+  }
+}
+
+/* ---------- getting models ---------- */
+let devices = []; // GET /admin/api/devices
+const devOf = (name) => devices.find((d) => d.device === name);
+const enc = encodeURIComponent;
+const active = (j) => j.state === "queued" || j.state === "downloading";
+
+async function hfSearch(q) {
+  const out = $("hf-out");
+  out.replaceChildren(el("div", "empty", "Searching…"));
+  try {
+    const { repos } = await api("hf/search?q=" + enc(q));
+    out.replaceChildren();
+    if (!repos.length) { out.append(el("div", "empty", "No GGUF repositories match.")); return; }
+    for (const r of repos) {
+      const row = el("div", "hit"), b = el("button", "link mn", r.id);
+      b.onclick = () => hfFiles(r.id);
+      row.append(b, el("span", "soft small", r.downloads.toLocaleString() + " downloads"));
+      out.append(row);
+    }
+  } catch (e) { out.replaceChildren(el("div", "err", e.message)); }
+}
+
+async function hfFiles(repo) {
+  const out = $("hf-out");
+  out.replaceChildren(el("div", "empty", "Listing " + repo + "…"));
+  let l;
+  try { l = await api("hf/files?repo=" + enc(repo)); }
+  catch (e) { out.replaceChildren(el("div", "err", e.message)); return; }
+  out.replaceChildren();
+  const back = el("button", "link back", "‹ Back to results");
+  back.onclick = () => hfSearch($("hf-q").value);
+  const head = el("div", "row");
+  const a = el("a", "name", repo);
+  a.href = "https://huggingface.co/" + repo; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.style.color = "inherit";
+  head.append(a, el("span", "soft small", "at " + l.revision.slice(0, 10)));
+  out.append(back, head);
+  const usable = devices.filter((d) => d.info);
+  if (!usable.length) { out.append(el("div", "err", "No device can download right now.")); return; }
+  const pick = el("select");
+  for (const d of usable) {
+    const o = el("option", "", d.device + " · " + gb(d.info.free_bytes) + " free");
+    o.value = d.device;
+    pick.append(o);
+  }
+  const where = el("div", "row small soft");
+  where.style.margin = "8px 0 4px";
+  where.append("Download to", pick);
+  out.append(where);
+  if (!l.variants.length) out.append(el("div", "empty", "This repository has no GGUF files."));
+  for (const v of l.variants) {
+    const row = el("div", "hit"), n = el("span", "mn", v.name.replace(/\.gguf$/i, ""));
+    if (v.files.length > 1) n.append(" ", el("span", "tag", v.files.length + " files"));
+    if (v.projector) n.append(" ", el("span", "tag", "vision projector"));
+    const b = el("button", "", "Download");
+    if (!v.complete) { b.disabled = true; b.title = "Some of this model's files are missing from the repository"; }
+    b.onclick = () => startDownload(pick.value, repo, l.revision, v, b);
+    row.append(n, el("span", "soft small", gb(v.bytes)), b);
+    out.append(row);
+  }
+}
+
+async function startDownload(device, repo, rev, v, btn) {
+  const d = devOf(device);
+  if (d && d.info && v.bytes > d.info.free_bytes) { toast(device + " has only " + gb(d.info.free_bytes) + " free"); return; }
+  btn.disabled = true;
+  try {
+    await api("devices/" + enc(device) + "/downloads", "POST", { repo, revision: rev, files: v.files.map((f) => f.path) });
+    toast("Downloading " + v.name + " to " + device);
+    btn.textContent = "Started";
+    refreshDevices(true);
+  } catch (e) { btn.disabled = false; if (e.message !== "unauthorized") toast(e.message); }
+}
+
+// presetFor: the preset (from the device's presets file) using file `name`.
+function presetFor(d, name) { return d.presets.find((p) => p.file === name); }
+// The router workers on device d.
+function routersOn(d) { return (data ? data.workers : []).filter((w) => w.router && d.workers.includes(w.name)); }
+// An added preset no router on the device has read yet.
+function pendingPresets(d) {
+  const rs = routersOn(d);
+  return d.presets.filter((p) => p.added && rs.length && !rs.some((w) => (w.presets || []).some((x) => x.id === p.id)));
+}
+
+function slug(name) {
+  return name.replace(/\.gguf$/i, "").replace(/-\d{5}-of-\d{5}$/, "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+/, "").slice(0, 64) || "model";
+}
+
+function openPresetForm(d, j) {
+  const f = j.files[0];
+  $("pf-what").textContent = f.name + " on " + d.device + " · " + gb(j.bytes) + " · " + j.repo;
+  $("pf-id").value = slug(f.name);
+  $("pf-alias").value = slug(f.name).replace(/-(ud-)?(i?q\d.*|f16|bf16|mxfp4.*)$/, "");
+  for (const id of ["pf-moe", "pf-batch", "pf-ubatch", "pf-cache"]) $(id).value = "";
+  $("pf-ctx").value = 32768;
+  const dlg = $("preset-dlg");
+  $("pf-no").onclick = () => dlg.close();
+  $("pf-yes").onclick = async () => {
+    if (!$("pf").reportValidity()) return;
+    const num = (id) => parseInt($(id).value, 10) || 0;
+    const p = { id: $("pf-id").value.trim(), alias: $("pf-alias").value.trim(), file: f.name, ctx_size: num("pf-ctx"),
+      n_cpu_moe: num("pf-moe"), batch_size: num("pf-batch"), ubatch_size: num("pf-ubatch"), cache_ram: num("pf-cache"),
+      source: j.repo + "@" + j.revision.slice(0, 12) };
+    try {
+      await api("devices/" + enc(d.device) + "/presets", "POST", p);
+      dlg.close();
+      toast("Preset " + p.id + " saved. Restart the router to make it loadable.");
+      refreshDevices(true);
+    } catch (e) { if (e.message !== "unauthorized") toast(e.message); }
+  };
+  dlg.showModal();
+}
+
+async function removePreset(d, p) {
+  if (!(await confirmAction("Remove the preset " + p.id + " from " + d.device + "? The model file stays.", "Remove"))) return;
+  try { await api("devices/" + enc(d.device) + "/presets/" + enc(p.id) + "/remove", "POST"); refreshDevices(true); }
+  catch (e) { if (e.message !== "unauthorized") toast(e.message); }
+}
+
+function downloadRow(d, j) {
+  const row = el("div", "dl " + j.state), top = el("div", "row");
+  const f = j.files[0];
+  const name = el("span", "mn", f.name.replace(/(-00001-of-\d{5})?\.gguf$/i, ""));
+  if (j.files.length > 1) name.append(" ", el("span", "tag", j.files.length + " files"));
+  top.append(name);
+  let st;
+  if (j.state === "downloading") {
+    const pct = j.bytes ? Math.floor((100 * j.done) / j.bytes) : 0;
+    const eta = j.bps > 0 ? Math.round((j.bytes - j.done) / j.bps / 60) : null;
+    st = pct + "% of " + gb(j.bytes) + (j.bps > 0 ? " · " + fmt(j.bps / 2 ** 20) + " MB/s" : "") + (eta != null ? " · " + (eta < 1 ? "<1" : eta) + " min left" : "");
+  } else if (j.state === "queued") st = "waiting · " + gb(j.bytes);
+  else if (j.state === "failed") st = "failed: " + j.error;
+  else if (j.state === "cancelled") st = "cancelled";
+  else st = gb(j.bytes) + " · " + ago(j.finished);
+  top.append(el("span", "st soft small", st));
+  if (active(j)) {
+    const b = el("button", "", "Cancel");
+    b.onclick = async () => {
+      try { await api("devices/" + enc(d.device) + "/downloads/" + enc(j.id) + "/cancel", "POST"); refreshDevices(true); }
+      catch (e) { if (e.message !== "unauthorized") toast(e.message); }
+    };
+    top.append(b);
+  } else if (j.state === "done") {
+    const p = presetFor(d, f.name);
+    if (p) top.append(el("span", "tag on", "preset " + p.id));
+    else if (d.info && d.info.can_presets && !j.files[0].name.toLowerCase().includes("mmproj")) {
+      const b = el("button", "primary", "Set up preset");
+      b.onclick = () => openPresetForm(d, j);
+      top.append(b);
+    }
+  }
+  row.append(top);
+  if (j.state === "downloading") {
+    const bar = el("div", "bar"), fill = el("i");
+    fill.style.width = (j.bytes ? (100 * j.done) / j.bytes : 0).toFixed(1) + "%";
+    bar.append(fill);
+    row.append(bar);
+  }
+  return row;
+}
+
+function renderDevices() {
+  $("get-sec").hidden = !devices.length;
+  const box = $("devices");
+  box.replaceChildren();
+  for (const d of devices) {
+    const c = el("div", "card dev"), head = el("div", "row");
+    head.append(el("span", "name", d.device), el("span", "soft small", d.error ? "" : gb(d.info.free_bytes) + " free"), el("span", "sp"));
+    c.append(head);
+    if (d.error) { c.append(el("div", "err", d.error)); box.append(c); continue; }
+    for (const p of pendingPresets(d)) {
+      const a = el("div", "alert warn"), rs = routersOn(d);
+      a.style.marginTop = "8px";
+      a.append(el("span", "ic"), el("span", "sp", "Preset " + p.id + " isn't loadable yet: the router reads it when it restarts."));
+      for (const w of rs) {
+        const b = el("button", "primary", rs.length > 1 ? "Restart " + w.name : "Restart router");
+        b.disabled = w.state === "draining";
+        b.title = "Unloads " + (shownModels(w).join(", ") || "nothing") + ", restarts, then loads it again";
+        b.onclick = () => act(w, "restart", "", "Restart anyway");
+        a.append(b);
+      }
+      const rm = el("button", "", "Remove");
+      rm.onclick = () => removePreset(d, p);
+      a.append(rm);
+      c.append(a);
+    }
+    const jobs = d.downloads.slice(0, 8);
+    if (!jobs.length) c.append(el("div", "empty", "No downloads yet."));
+    for (const j of jobs) c.append(downloadRow(d, j));
+    box.append(c);
+  }
+}
+
+let lastDevices = 0, prevActive = 0;
+async function refreshDevices(force) {
+  const busyNow = devices.some((d) => d.downloads.some(active));
+  if (!force && Date.now() - lastDevices < (busyNow ? 3000 : 30000)) return;
+  lastDevices = Date.now();
+  try {
+    devices = (await api("devices")).devices;
+    const n = devices.reduce((a, d) => a + d.downloads.filter(active).length, 0);
+    if (n < prevActive) refreshInventory(true); // a download finished: list its files
+    prevActive = n;
+    if (!$("preset-dlg").open) renderDevices();
+  } catch (e) { /* the header shows connection problems */ }
+}
+$("pf").onsubmit = (ev) => { ev.preventDefault(); $("pf-yes").click(); };
+$("hf-form").onsubmit = (ev) => { ev.preventDefault(); const q = $("hf-q").value.trim(); if (q) hfSearch(q); };
+
+function render() {
+  if (!data) return;
+  renderHeader(alertsFor(data));
+  renderTiles(data);
+  renderWorkers(data);
+  renderModels(data);
+  renderActivity();
+}
+
+/* ---------- polling ---------- */
+let lastInventory = 0;
+async function refreshInventory(force) {
+  if (!force && Date.now() - lastInventory < 30000) return;
+  lastInventory = Date.now();
+  try { renderInventory((await api("inventory")).devices); } catch (e) { /* the header shows connection problems */ }
+}
+
+async function refresh() {
+  if (!localStorage.getItem(KEY)) { showLogin(true); return; }
+  try {
+    const [s, ev] = await Promise.all([api("workers"), api("events?after=" + lastSeq).catch(() => ({ events: [] }))]);
+    showLogin(false);
+    const t = Date.now(), w = {};
+    let busyN = 0;
+    for (const x of s.workers) {
+      w[x.name] = { req: x.stats.requests, fail: x.stats.failures, out: x.stats.output_tokens };
+      if (live(x)) busyN += x.inflight;
+    }
+    samples.push({ t, w, busy: busyN });
+    while (samples.length && t - samples[0].t > KEEP_MS) samples.shift();
+    if (ev.events.length) {
+      if (ev.events[0].seq <= lastSeq) events = []; // a restarted gateway counts from 1 again
+      events.push(...ev.events);
+      events = events.slice(-200);
+      lastSeq = ev.events[ev.events.length - 1].seq;
+    }
+    data = s;
+    lastOK = t;
+    render();
+    refreshInventory(false);
+    refreshDevices(false);
+  } catch (e) {
+    if (e.message !== "unauthorized" && Date.now() - lastOK > 10000) toast("Can't reach the gateway: " + e.message);
+  }
+  tickLive();
+}
+
+function tickLive() {
+  const l = $("live");
+  if (!lastOK) { l.textContent = ""; return; }
+  const s = Math.round((Date.now() - lastOK) / 1000);
+  l.textContent = s < 5 ? "live" : "last update " + s + " s ago";
+  l.className = "live" + (s >= 10 ? " stale" : "");
+}
+
+$("login-form").onsubmit = (ev) => {
+  ev.preventDefault();
+  const t = $("token").value.trim();
+  if (t) { localStorage.setItem(KEY, t); $("token").value = ""; refresh(); }
+};
+$("forget").onclick = () => { localStorage.removeItem(KEY); showLogin(true); };
+refresh();
+setInterval(() => { if (!busy && !document.hidden && !$("confirm").open && !$("preset-dlg").open) refresh(); }, POLL_MS);
+setInterval(tickLive, 1000);
+</script>
+</body>
+</html>

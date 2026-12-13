@@ -15,6 +15,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -25,6 +26,7 @@ import (
 	"time"
 
 	"github.com/zazulam/rdna-gateway/internal/hw"
+	"github.com/zazulam/rdna-gateway/internal/modelmgr"
 	"github.com/zazulam/rdna-gateway/internal/otlp"
 	"github.com/zazulam/rdna-gateway/internal/prefix"
 )
@@ -43,6 +45,17 @@ type Gateway struct {
 	auto   *autoRouter // nil unless the config has "auto"
 
 	routed map[string]*atomic.Int64 // by Decision.Reason
+
+	events eventLog // recent admin actions and health changes, for /admin
+
+	// Model control (downloads, presets) per inventory device, and the
+	// Hugging Face client the admin page searches with.
+	controls map[string]*deviceControl
+	hf       *modelmgr.HF
+
+	// Admin pause/resume: how commands run and how often a drain checks.
+	run       func(ctx context.Context, argv []string) (string, error)
+	drainPoll time.Duration
 }
 
 // SetExporter sends a span per proxied request to e (nil turns it off).
@@ -74,9 +87,15 @@ func New(cfg *Config) (*Gateway, error) {
 		logf:   log.Printf,
 		lat:    newLatency(),
 		routed: map[string]*atomic.Int64{},
+
+		run:       runCommand,
+		drainPoll: 250 * time.Millisecond,
 	}
 	if cfg.Auto != nil {
 		g.auto = newAutoRouter(cfg.Auto)
+	}
+	if err := g.setupModelControl(); err != nil {
+		return nil, err
 	}
 	for _, k := range []string{"prefix", "least-loaded", "round-robin", "overflow", "retry", "cost", "fallback"} {
 		g.routed[k] = new(atomic.Int64)
@@ -110,13 +129,17 @@ func (g *Gateway) check(ctx context.Context, w *Worker) {
 	defer cancel()
 	herr := g.get(ctx, w.URL+"/health", nil)
 	ok := herr == nil
-	if ok && len(w.WorkerConfig.Models) == 0 {
+	if ok && w.Router {
+		if err := g.readPresets(ctx, w); err != nil {
+			ok, herr = false, err
+		}
+	} else if ok && len(w.WorkerConfig.Models) == 0 {
 		var lm struct {
 			Data []struct {
 				ID string `json:"id"`
 			} `json:"data"`
 		}
-		if g.get(ctx, w.URL+"/v1/models", &lm) == nil {
+		if g.getWorker(ctx, w, "/v1/models", &lm) == nil {
 			var ids []string
 			for _, d := range lm.Data {
 				ids = append(ids, d.ID)
@@ -149,6 +172,7 @@ func (g *Gateway) setHealthy(w *Worker, ok bool, reason string) bool {
 		g.logf("worker %s down (%s)", w.Name, reason)
 	}
 	w.lastChange.Store(time.Now().UnixNano())
+	g.events.add(workerEvent{Worker: w.Name, Kind: "health", To: to, Detail: reason})
 	g.otel.Emit(otlp.LogRecord{
 		EventName:      "rdnagw.worker.state_change",
 		SeverityNumber: sev,
@@ -217,6 +241,9 @@ func (g *Gateway) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 		return
 	case strings.HasPrefix(req.URL.Path, "/metrics/workers/"):
 		g.serveWorkerMetrics(rw, req, strings.TrimPrefix(req.URL.Path, "/metrics/workers/"))
+		return
+	case req.URL.Path == "/admin" || strings.HasPrefix(req.URL.Path, "/admin/"):
+		g.serveAdmin(rw, req)
 		return
 	case !strings.HasPrefix(req.URL.Path, "/v1/"):
 		http.NotFound(rw, req)
@@ -423,6 +450,7 @@ func (g *Gateway) forward(rw http.ResponseWriter, req *http.Request, body []byte
 	if a := req.Header.Get("Accept"); a != "" {
 		up.Header.Set("Accept", a)
 	}
+	w.auth(up)
 	c.propagate(up.Header, req.Header)
 	resp, err := g.client.Do(up)
 	if err != nil {
@@ -546,7 +574,7 @@ func (g *Gateway) serveModels(rw http.ResponseWriter) {
 	}
 	byID := map[string]*model{}
 	for _, w := range g.router.workers {
-		if !w.healthy.Load() {
+		if !w.routable() {
 			continue
 		}
 		for _, m := range w.Models() {
@@ -567,7 +595,7 @@ func (g *Gateway) serveModels(rw http.ResponseWriter) {
 	if g.auto != nil && byID[g.auto.cfg.Model] == nil {
 		am := &model{ID: g.auto.cfg.Model, Object: "model", OwnedBy: "rdna-gateway", Workers: []string{}}
 		for _, w := range g.router.workers {
-			if !w.healthy.Load() {
+			if !w.routable() {
 				continue
 			}
 			for _, c := range g.auto.cfg.Classes {
@@ -609,6 +637,7 @@ func (g *Gateway) serveMetrics(rw http.ResponseWriter) {
 			up = 1
 		}
 		gauge("worker_up", w.Name, up)
+		gauge("worker_paused", w.Name, w.admin.Load()) // 0 serving, 1 draining, 2 paused
 		gauge("worker_inflight", w.Name, w.inflight.Load())
 		gauge("worker_slots", w.Name, w.Slots)
 		gauge("worker_requests_total", w.Name, w.requests.Load())
@@ -656,7 +685,18 @@ func (g *Gateway) serveWorkerMetrics(rw http.ResponseWriter, req *http.Request, 
 	}
 	ctx, cancel := context.WithTimeout(req.Context(), 4*time.Second)
 	defer cancel()
-	up, _ := http.NewRequestWithContext(ctx, http.MethodGet, w.URL+"/metrics", nil)
+	path := "/metrics"
+	if w.Router {
+		// A router answers /metrics only for one of its loaded models.
+		loaded := w.Models()
+		if len(loaded) == 0 {
+			rw.Header().Set("Content-Type", "text/plain; version=0.0.4")
+			return // nothing loaded, nothing to report
+		}
+		path += "?model=" + url.QueryEscape(loaded[0])
+	}
+	up, _ := http.NewRequestWithContext(ctx, http.MethodGet, w.URL+path, nil)
+	w.auth(up)
 	resp, err := g.client.Do(up)
 	if err != nil {
 		writeErr(rw, http.StatusBadGateway, err.Error())

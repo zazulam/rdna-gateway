@@ -8,6 +8,8 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"net/url"
+	"os"
 	"os/exec"
 	"sort"
 	"strconv"
@@ -18,20 +20,33 @@ import (
 )
 
 // workerSpec is one -worker flag: a llama-server run by a systemd user unit.
-type workerSpec struct{ Name, Unit, URL string }
+type workerSpec struct {
+	Name, Unit, URL string
+	key             string // the worker's --api-key, if it has one
+}
 
 type workerFlags []workerSpec
 
 func (w *workerFlags) String() string { return fmt.Sprint(*w) }
 
-// Set parses "name=unit,url", e.g. "server-6700xt=llama-worker.service,http://127.0.0.1:8081".
+// Set parses "name=unit,url[,keyfile]", e.g.
+// "server-6700xt=llama-worker.service,http://127.0.0.1:8081". keyfile holds
+// the worker's --api-key.
 func (w *workerFlags) Set(v string) error {
 	name, rest, ok := strings.Cut(v, "=")
-	unit, url, ok2 := strings.Cut(rest, ",")
-	if !ok || !ok2 || name == "" || unit == "" || url == "" {
-		return fmt.Errorf("want name=unit,url, got %q", v)
+	parts := strings.Split(rest, ",")
+	if !ok || name == "" || len(parts) < 2 || len(parts) > 3 || parts[0] == "" || parts[1] == "" {
+		return fmt.Errorf("want name=unit,url[,keyfile], got %q", v)
 	}
-	*w = append(*w, workerSpec{name, unit, strings.TrimRight(url, "/")})
+	spec := workerSpec{Name: name, Unit: parts[0], URL: strings.TrimRight(parts[1], "/")}
+	if len(parts) == 3 {
+		b, err := os.ReadFile(parts[2])
+		if err != nil {
+			return fmt.Errorf("worker %s key: %w", name, err)
+		}
+		spec.key = strings.TrimSpace(string(b))
+	}
+	*w = append(*w, spec)
 	return nil
 }
 
@@ -179,7 +194,7 @@ func (w *workerWatcher) poll(ctx context.Context, s workerSpec) bool {
 	if !w.healthy(ctx, s.URL) {
 		return loading
 	}
-	model, nctx := w.props(ctx, s.URL)
+	model, nctx := w.props(ctx, s)
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	// A worker already healthy when first seen loaded before we were watching,
@@ -208,29 +223,60 @@ func (w *workerWatcher) healthy(ctx context.Context, url string) bool {
 	return resp.StatusCode == http.StatusOK
 }
 
-// props reads the loaded model's alias and per-slot context from /props.
-func (w *workerWatcher) props(ctx context.Context, url string) (string, int) {
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url+"/props", nil)
-	resp, err := w.client.Do(req)
-	if err != nil {
-		return "", 0
-	}
-	defer resp.Body.Close()
+// props reads the loaded model's alias and per-slot context from /props. A
+// router (--models-preset) answers per model, so for one the loaded preset
+// is looked up first (/models).
+func (w *workerWatcher) props(ctx context.Context, s workerSpec) (string, int) {
 	var p struct {
+		Role       string `json:"role"` // "router" for a router's own /props
 		ModelAlias string `json:"model_alias"`
 		ModelPath  string `json:"model_path"`
 		Settings   struct {
 			NCtx int `json:"n_ctx"`
 		} `json:"default_generation_settings"`
 	}
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&p) != nil {
-		return "", 0
+	if !w.getJSON(ctx, s, "/props", &p) || p.ModelPath == "" || p.Role == "router" {
+		p.Role, p.ModelAlias, p.ModelPath = "", "", ""
+		var lm struct {
+			Data []struct {
+				ID     string `json:"id"`
+				Status struct {
+					Value string `json:"value"`
+				} `json:"status"`
+			} `json:"data"`
+		}
+		if !w.getJSON(ctx, s, "/models", &lm) {
+			return "", 0
+		}
+		id := ""
+		for _, d := range lm.Data {
+			if d.Status.Value == "loaded" {
+				id = d.ID
+				break
+			}
+		}
+		if id == "" || !w.getJSON(ctx, s, "/props?model="+url.QueryEscape(id), &p) {
+			return "", 0
+		}
 	}
 	model := p.ModelAlias
 	if model == "" { // the file name only, never the directory
 		model = p.ModelPath[strings.LastIndexAny(p.ModelPath, `/\`)+1:]
 	}
 	return model, p.Settings.NCtx
+}
+
+func (w *workerWatcher) getJSON(ctx context.Context, s workerSpec, path string, into any) bool {
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, s.URL+path, nil)
+	if s.key != "" {
+		req.Header.Set("Authorization", "Bearer "+s.key)
+	}
+	resp, err := w.client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode == http.StatusOK && json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(into) == nil
 }
 
 // render writes the worker lifecycle metrics, the same names supervise.ps1

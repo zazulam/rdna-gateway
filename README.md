@@ -362,6 +362,207 @@ Trace context flows through: a caller's `traceparent` becomes the span's parent,
 carries the span's `traceparent` next to `X-Gateway-Worker`. With tracing off, the caller's
 headers pass to the worker unchanged.
 
+## Pausing a worker to free its GPU (`admin`)
+
+A worker shares its machine with whatever else you do on it. To get the GPU
+back for a game or a render, pause the worker from the gateway's admin page at
+`http://<gateway>:8080/admin` (it works from a phone on the tailnet too):
+
+1. The gateway stops routing to the worker at once; its requests go to the
+   other workers that serve the same model.
+2. It waits for the worker's in-flight requests to finish, up to
+   `drain_timeout` (default 3 minutes). **Pause now** skips the wait; any
+   request still running is cut off.
+3. It runs the worker's `pause` command on the gateway's host, e.g. one that
+   stops the worker's supervisor and `llama-server`, which unloads the model.
+
+**Resume** runs the `resume` command; the worker takes traffic again once it
+passes a health check. A pause is not kept across a gateway restart: the
+worker is routed to again as soon as it answers.
+
+```json
+"admin": { "token_file": "C:\\Users\\lab\\rdnagw\\admin-token" },
+"workers": [
+  { "name": "desktop-6900xt", "url": "http://127.0.0.1:8081",
+    "pause":  ["powershell", "-NoProfile", "-File", "C:\\Users\\lab\\llama\\pause-worker.ps1"],
+    "resume": ["powershell", "-NoProfile", "-Command", "Start-ScheduledTask -TaskName rdna-worker-supervised"] }
+]
+```
+
+- The admin API needs the token in `token_file` (at least 24 characters, on
+  one line), even when `api_key` is unset: it can stop a worker, so it never
+  runs open. The page asks for the token once and keeps it in that browser.
+  Create one with e.g. `openssl rand -hex 24 > admin-token` and keep the file
+  readable only by the gateway's user.
+- `pause` and `resume` are argv lists run on the gateway's host, without a
+  shell; nothing in a request reaches them. Workers without them can still be
+  paused: the gateway just stops routing to them, which is useful before
+  maintenance on another machine.
+- With `host_metrics` set, the page shows the host's GPU memory, so you can
+  see it drop.
+- Every pause and resume is logged and sent as an `rdnagw.worker.admin`
+  OpenTelemetry log record; `rdnagw_worker_paused` (0 serving, 1 draining,
+  2 paused) is on `/metrics`.
+
+API, all with `Authorization: Bearer <token>`: `GET /admin/api/workers`,
+`GET /admin/api/events` (`?after=<seq>` for newer ones only),
+`POST /admin/api/workers/<name>/pause` (`?now=1` to skip the drain) and
+`POST /admin/api/workers/<name>/resume`.
+
+### What the page shows
+
+The admin page is the lab's control center. It refreshes every 2 seconds:
+
+- **Needs attention**: a model nothing can serve right now (its only worker
+  is paused or down), with a button to bring it back; a worker down, or
+  paused for over 30 minutes; failed requests in the last 5 minutes; the
+  last error of a pause, resume or switch.
+- **Traffic**: requests a minute, output tokens a second, busy slots and
+  recent failures, each with a graph of the last 10 minutes. The page works
+  these out from the workers' counters, so the graphs start when you open it.
+- **Workers**: state, slots, live speed, the prompt speed the gateway has
+  learned for routing, the share of prompt tokens served from cache, and the
+  host's GPU memory on the card of the worker it belongs to (the inventory
+  `workers` list says which device a worker is on).
+- **Models**: which workers serve each model, and what each router worker
+  can load.
+- **Activity**: pauses, resumes, switches and workers going down or coming
+  back, since the gateway started (the OpenTelemetry log records keep the
+  full history).
+
+Before unloading, pausing or switching away from the only worker that
+serves a model, the page asks first.
+
+### Models on each device
+
+With `inventory` set, the admin page also lists the model files on each
+device, with the ones its workers have loaded marked (from llama-server's
+`/props`). A split model counts once. The gateway reads its own host's
+folders directly; another host serves its list from `hwmetrics`:
+
+```sh
+hwmetrics ... -inventory-listen 100.64.0.20:9111 -models ~/models   # one IP, never 0.0.0.0
+```
+
+```json
+"inventory": [
+  { "device": "desktop", "dirs": ["C:\\Users\\lab\\models"], "workers": ["desktop-6900xt"] },
+  { "device": "sff", "url": "http://100.64.0.20:9111/models", "workers": ["server-6700xt", "server-cpu"] }
+]
+```
+
+`/models` is read-only and reports file names, sizes and dates, never
+paths. It has no token, so bind it to the tailnet address only; `hwmetrics`
+refuses an address on all interfaces. `GET /admin/api/inventory` returns the
+same with the admin token.
+
+### Switching a worker's model (router mode)
+
+A worker can run llama-server in **router mode**: one process with a list of
+preset models (`--models-preset`, see
+[`workers/linux/presets.example.ini`](workers/linux/presets.example.ini))
+that loads and unloads them on request. Mark it `"router": true` and the
+admin page shows a model picker on its card:
+
+1. Choosing a model drains the worker like a pause (its requests go to other
+   workers serving the same model), unloads what is loaded and loads the
+   choice, usually in seconds.
+2. If the new model fails to load (most often: it doesn't fit), the previous
+   one is loaded back and the page says why.
+3. **Unload** frees the GPU on any host, with no pause commands; **Load
+   again** brings the same model back.
+
+The gateway routes only to the models a router has loaded, and never sends a
+request that would make it load one: run it with `--no-models-autoload` and
+`--models-max 1`, so nothing swaps behind the page's back. Mark one preset
+`load-on-startup = true`, or the worker starts with nothing loaded.
+
+```json
+{ "name": "server-6700xt", "url": "http://100.64.0.20:8081", "router": true,
+  "api_key_file": "C:\\Users\\lab\\rdnagw\\keys\\server-6700xt.key" }
+```
+
+- Give a router worker `--api-key-file` and the gateway the same key in
+  `api_key_file`: otherwise anyone who can reach the worker can load and
+  unload its models. The gateway sends the key on every call to it.
+- A router answers `/metrics` and `/props` only per model. Scrape it through
+  the gateway's `/metrics/workers/<name>` relay, which asks for the loaded
+  model (`deploy/sff`: leave `LOCAL_WORKER_ADDR` empty and list the worker in
+  `RELAYED_WORKERS`), and give `hwmetrics -worker` the key:
+  `name=unit,url,keyfile`.
+- Metrics carry the preset id (`gpt-oss-20b`) as the model, not its alias.
+
+### Getting models from Hugging Face
+
+The admin page can search Hugging Face for GGUF models, download one onto
+any device that has model control, and add a router preset for it once the
+download is done:
+
+1. **Get a model**: search, pick a repository, then a variant (one file, or
+   every file of a split model) and the device. The page shows each device's
+   free space.
+2. The device downloads it while the page shows progress; you can cancel.
+   It appears under *Model files* when done.
+3. **Set up preset**: a preset id, the model name clients ask for, the
+   context size, and optionally expert layers in RAM (`n-cpu-moe`), batch
+   sizes and the prompt cache. Everything else comes from the presets
+   file's `[*]` section.
+4. **Restart router**: the router reads its presets file only when it
+   starts. The page pauses the worker (its model unloads), restarts the
+   router, and loads the same model again; the new preset is then in its
+   model picker.
+
+What reaches the disk is decided on the device, not by the page:
+
+- Downloads are anonymous: public repositories only, no Hugging Face token.
+- The device asks Hugging Face itself for the file list, sizes and sha256
+  at one commit, and keeps a file only if its bytes match. It writes
+  `name.part` and renames it once the hash matches; on any failure, every
+  file of that download is removed.
+- Only `.gguf` files, only into the download folder, under their own name,
+  never over an existing file. It refuses a download that would leave less
+  than 2 GB free, and one that receives nothing for 2 minutes stops.
+- Presets are appended to the file after a backup (`presets.ini.bak-<time>`),
+  with a `; rdnagw:` comment line above them. The page can remove only
+  presets it added; the model path written is always the download folder's.
+
+The gateway's own host is set up in its config; another host runs the
+control API from `hwmetrics`, next to `/models`, with a token:
+
+```sh
+hwmetrics ... -inventory-listen 100.64.0.20:9111 -models ~/models \
+  -control-token-file ~/.config/hwmetrics/control-token \
+  -presets-file ~/llama/router/presets.ini \
+  -router-restart "systemctl --user restart llama-worker"
+```
+
+```json
+"inventory": [
+  { "device": "desktop", "dirs": ["C:\\Users\\lab\\models"], "workers": ["desktop-6900xt"],
+    "download_dir": "C:\\Users\\lab\\models",
+    "presets_file": "C:\\Users\\lab\\llama\\router\\presets.ini",
+    "router_restart": ["schtasks", "/run", "/tn", "llama-router-restart"] },
+  { "device": "sff", "url": "http://100.64.0.20:9111/models", "workers": ["server-6700xt", "server-cpu"],
+    "control_token_file": "C:\\Users\\lab\\rdnagw\\keys\\sff-control.token" }
+]
+```
+
+- Without `-control-token-file` (or `download_dir` on the gateway's host)
+  none of this exists: `/models` stays the read-only list it was.
+- Make the token with `openssl rand -hex 24 > control-token` (`umask 077`)
+  and copy it to the gateway's `control_token_file`; it is at least 24
+  characters. Anyone with it can fill the disk and add presets, so keep the
+  listen address on the tailnet.
+- `-router-restart` and `router_restart` are an argv, run without a shell;
+  leave them out and the page tells you to restart the router yourself.
+- `-download-dir` defaults to the first `-models` folder.
+- The admin API: `GET /admin/api/hf/search?q=`, `GET /admin/api/hf/files?repo=`,
+  `GET /admin/api/devices` (free space, downloads, presets per device),
+  `POST /admin/api/devices/<device>/downloads` with
+  `{"repo","revision","files":[...]}`, `.../downloads/<id>/cancel`,
+  `.../presets` (add), `.../presets/<id>/remove`, and
+  `POST /admin/api/workers/<name>/restart`.
+
 ## Agent services
 
 The `deploy/sff` stack adds, on one Linux box:

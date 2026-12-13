@@ -42,8 +42,17 @@ scrape_configs:
 
   - job_name: worker
     static_configs:
+EOF
+  # A router-mode worker (one that loads and unloads models) answers
+  # /metrics only per model: leave LOCAL_WORKER_ADDR empty and list it in
+  # RELAYED_WORKERS, whose gateway relay asks for the loaded model.
+  if [[ -n "${LOCAL_WORKER_ADDR:-}" ]]; then
+    cat <<EOF
       - targets: ["$LOCAL_WORKER_ADDR"]
         labels: {worker: "$LOCAL_WORKER"}
+EOF
+  fi
+  cat <<EOF
       - targets: ["$BIND_IP:8082"]
         labels: {worker: "$CPU_WORKER"}
       - targets: ["${EMBED_ADDR:-$BIND_IP:8083}"]
