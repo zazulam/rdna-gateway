@@ -5,6 +5,7 @@ import (
 	"crypto/sha1"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -39,10 +40,31 @@ func pointID(collection, source string, i int) string {
 // Index replaces source's chunks in collection. extra is merged into every
 // chunk's payload. It returns the number of chunks stored.
 func (r *Retriever) Index(ctx context.Context, collection, source, text string, extra map[string]any) (int, error) {
+	return r.IndexWithHeader(ctx, collection, source, text, "", extra)
+}
+
+// reserved payload keys that extra can't override.
+var reserved = map[string]bool{"source": true, "chunk": true, "text": true, "indexed_at": true}
+
+// IndexWithHeader is Index with a short header (e.g. "Page › Section") put in
+// front of every chunk, so each passage is embedded, stored and returned with
+// the context it came from, not only the first one.
+func (r *Retriever) IndexWithHeader(ctx context.Context, collection, source, text, header string, extra map[string]any) (int, error) {
 	size, overlap := r.chunking()
+	header = strings.TrimSpace(header)
+	if header != "" {
+		// Keep header + chunk within the chunk size, but never starve the body.
+		size = max(size-len(header)-2, size/2)
+		overlap = min(overlap, size/4)
+	}
 	chunks := Chunk(text, size, overlap)
 	if len(chunks) == 0 {
 		return 0, nil
+	}
+	if header != "" {
+		for i, c := range chunks {
+			chunks[i] = header + "\n\n" + c
+		}
 	}
 	vecs, err := r.E.Embed(ctx, chunks, false)
 	if err != nil {
@@ -59,7 +81,9 @@ func (r *Retriever) Index(ctx context.Context, collection, source, text string, 
 	for i, c := range chunks {
 		p := map[string]any{"source": source, "chunk": i, "text": c, "indexed_at": now}
 		for k, v := range extra {
-			p[k] = v
+			if !reserved[k] {
+				p[k] = v
+			}
 		}
 		pts[i] = Point{ID: pointID(collection, source, i), Vector: vecs[i], Payload: p}
 	}

@@ -107,9 +107,10 @@ func (f *fakeServices) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	case len(parts) == 2 && r.Method == http.MethodPut:
 		f.pts[parts[1]] = map[string]Point{}
 	case len(parts) == 4 && parts[3] == "delete":
-		src := in["filter"].(map[string]any)["must"].([]any)[0].(map[string]any)["match"].(map[string]any)["value"]
+		must := in["filter"].(map[string]any)["must"].([]any)[0].(map[string]any)
+		key, val := must["key"].(string), must["match"].(map[string]any)["value"]
 		for id, p := range f.pts[parts[1]] {
-			if p.Payload["source"] == src {
+			if p.Payload[key] == val {
 				delete(f.pts[parts[1]], id)
 			}
 		}
@@ -231,5 +232,36 @@ func TestRetrievalSpans(t *testing.T) {
 	}
 	if s := rec.Find("search missing"); s == nil || s.ErrorType != "404" {
 		t.Fatalf("failed search should carry the status as error.type:\n%s", dump)
+	}
+}
+
+func TestIndexWithHeaderPrefixesEveryChunkAndDeletesByField(t *testing.T) {
+	f := &fakeServices{pts: map[string]map[string]Point{}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	ctx := context.Background()
+	r := &Retriever{E: NewEmbedder(srv.URL, "embeddinggemma-300m"), S: NewStore(srv.URL), ChunkSize: 80, Overlap: 10}
+	body := strings.Repeat("Admitting a box seals the workspace key to it. ", 8)
+	n, err := r.IndexWithHeader(ctx, "c", "https://x/a/#s", body, "Docs › Admit", map[string]any{"doc": "a", "url": "https://x/a/#s", "text": "nope"})
+	if err != nil || n < 3 {
+		t.Fatalf("n=%d err=%v", n, err)
+	}
+	for _, p := range f.pts["c"] {
+		if !strings.HasPrefix(p.Payload["text"].(string), "Docs › Admit\n\n") || p.Payload["url"] != "https://x/a/#s" {
+			t.Fatalf("chunk lacks header or metadata: %+v", p.Payload)
+		}
+		if len(p.Payload["text"].(string)) > 80 {
+			t.Fatalf("header pushed a chunk over size: %d", len(p.Payload["text"].(string)))
+		}
+	}
+	if !strings.HasPrefix(f.seen[0], "title: none | text: Docs › Admit") {
+		t.Fatalf("embedded text: %q", f.seen[0])
+	}
+	r.Index(ctx, "c", "other", "unrelated text here", map[string]any{"doc": "b"})
+	if err := r.S.DeleteWhere(ctx, "c", "doc", "a"); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.pts["c"]) != 1 {
+		t.Fatalf("delete by field left %d points", len(f.pts["c"]))
 	}
 }

@@ -259,10 +259,15 @@ func (s *Store) Drop(ctx context.Context, name string) error {
 }
 
 // DeleteSource removes every chunk stored for source.
-func (s *Store) DeleteSource(ctx context.Context, name, source string) (err error) {
+func (s *Store) DeleteSource(ctx context.Context, name, source string) error {
+	return s.DeleteWhere(ctx, name, "source", source)
+}
+
+// DeleteWhere removes every chunk whose payload key equals value.
+func (s *Store) DeleteWhere(ctx context.Context, name, key, value string) (err error) {
 	ctx, sp := s.dbSpan(ctx, "delete", name)
 	defer func() { endSpan(sp, err) }()
-	f := map[string]any{"filter": map[string]any{"must": []any{map[string]any{"key": "source", "match": map[string]any{"value": source}}}}}
+	f := map[string]any{"filter": map[string]any{"must": []any{map[string]any{"key": key, "match": map[string]any{"value": value}}}}}
 	return postJSON(ctx, s.Client, http.MethodPost, s.URL+"/collections/"+name+"/points/delete?wait=true", f, nil)
 }
 

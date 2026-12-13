@@ -142,9 +142,40 @@ func formatHits(hits []rag.Hit) string {
 	}
 	var b strings.Builder
 	for i, h := range hits {
-		fmt.Fprintf(&b, "[%d] %s (chunk %v, score %.3f)\n%s\n\n", i+1, h.Source(), h.Payload["chunk"], h.Score, h.Text())
+		// Documents indexed with a url (e.g. a docs site) cite it, with the section.
+		cite := h.Source()
+		if u, _ := h.Payload["url"].(string); u != "" {
+			cite = u
+			if hd, _ := h.Payload["heading"].(string); hd != "" {
+				cite += " (" + hd + ")"
+			}
+		}
+		fmt.Fprintf(&b, "[%d] %s (chunk %v, score %.3f)\n%s\n\n", i+1, cite, h.Payload["chunk"], h.Score, h.Text())
 	}
 	return strings.TrimSpace(b.String())
+}
+
+// metadata keeps the flat string/number/bool fields of m: payload fields to
+// filter or cite by, not nested documents.
+func metadata(m map[string]any) (map[string]any, error) {
+	out := map[string]any{}
+	for k, v := range m {
+		if !validCollection.MatchString(k) {
+			return nil, fmt.Errorf("metadata key %q must match %s", k, validCollection)
+		}
+		switch x := v.(type) {
+		case string:
+			if len(x) > 2048 {
+				return nil, fmt.Errorf("metadata %q is over 2048 bytes", k)
+			}
+			out[k] = x
+		case float64, bool:
+			out[k] = x
+		default:
+			return nil, fmt.Errorf("metadata %q must be a string, number or boolean", k)
+		}
+	}
+	return out, nil
 }
 
 func toolset(r *rag.Retriever, searx string) []mcp.Tool {
@@ -235,9 +266,15 @@ func toolset(r *rag.Retriever, searx string) []mcp.Tool {
 			Name:        "index_document",
 			Description: "Add or replace a document in a collection so search_docs can find it.",
 			Schema: schema(map[string]any{"collection": str("collection name"), "source": str("document id, e.g. its path or URL"),
-				"text": str("full document text")}, "collection", "source", "text"),
+				"text":     str("full document text"),
+				"header":   str("optional context put in front of every passage, e.g. \"Page › Section\""),
+				"metadata": map[string]any{"type": "object", "description": "optional flat fields stored with every passage, e.g. url, title, heading"}},
+				"collection", "source", "text"),
 			Call: func(ctx context.Context, a json.RawMessage) (string, error) {
-				var p struct{ Collection, Source, Text string }
+				var p struct {
+					Collection, Source, Text, Header string
+					Metadata                         map[string]any
+				}
 				json.Unmarshal(a, &p)
 				c, err := collection(p.Collection, "")
 				if err != nil {
@@ -249,11 +286,53 @@ func toolset(r *rag.Retriever, searx string) []mcp.Tool {
 				if p.Source == "" {
 					return "", errors.New("source is required")
 				}
-				n, err := r.Index(ctx, c, p.Source, p.Text, nil)
+				if len(p.Header) > 512 {
+					return "", errors.New("header is over 512 bytes")
+				}
+				md, err := metadata(p.Metadata)
+				if err != nil {
+					return "", err
+				}
+				n, err := r.IndexWithHeader(ctx, c, p.Source, p.Text, p.Header, md)
 				if err != nil {
 					return "", err
 				}
 				return fmt.Sprintf("indexed %s into %s: %d passages", p.Source, c, n), nil
+			},
+		},
+		{
+			Name: "delete_document",
+			Description: "Remove a document's passages from a collection: by source, or every passage whose metadata " +
+				"field equals a value (e.g. field \"doc\" for all sections of one page).",
+			Schema: schema(map[string]any{"collection": str("collection name"), "source": str("document id to remove"),
+				"field": str("metadata field to match instead of source"), "value": str("value of that field")}, "collection"),
+			Call: func(ctx context.Context, a json.RawMessage) (string, error) {
+				var p struct{ Collection, Source, Field, Value string }
+				json.Unmarshal(a, &p)
+				c, err := collection(p.Collection, "")
+				if err != nil {
+					return "", err
+				}
+				if c == memoryCollection {
+					return "", errors.New("memory can't be deleted from here")
+				}
+				key, val := "source", p.Source
+				if p.Field != "" {
+					if !validCollection.MatchString(p.Field) || p.Value == "" {
+						return "", errors.New("field must be a metadata key and value non-empty")
+					}
+					key, val = p.Field, p.Value
+				}
+				if val == "" {
+					return "", errors.New("source, or field and value, is required")
+				}
+				if err := r.S.DeleteWhere(ctx, c, key, val); err != nil {
+					if strings.Contains(err.Error(), "404") {
+						return "nothing to delete: no collection " + c, nil
+					}
+					return "", err
+				}
+				return fmt.Sprintf("deleted %s=%s from %s", key, val, c), nil
 			},
 		},
 		{
