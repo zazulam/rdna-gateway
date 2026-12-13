@@ -240,7 +240,10 @@ The gateway decides with the cheapest signal that settles it, in this order:
 The classifier is a model the gateway already serves (by default lfm2 on the CPU, which does
 this kind of job in 0.2–0.4 s, [benchmarks](docs/BENCHMARKS.md#quick-jobs-on-the-cpu)). It sees a
 fixed instruction listing the classes, then the first 1,500 bytes of the latest user message,
-and may write 8 tokens. If it takes longer than `classifier_timeout`, fails, has no healthy
+and may write 8 tokens. The gateway sends a llama.cpp `grammar` that admits only the class
+names, because small models otherwise often answer with a topic ("advice", "beekeeping")
+instead of a class; set `"classifier_freeform": true` if the classifier's worker isn't
+llama-server and rejects that field. If it takes longer than `classifier_timeout`, fails, has no healthy
 worker or answers something that isn't a class, the request goes to the `default` class with
 reason `classifier_timeout`, `classifier_error`, `classifier_unavailable` or
 `classifier_unsure`. `"classifier": "off"` skips it (`classifier_off`). Set any rule to `"off"`

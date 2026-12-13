@@ -28,6 +28,12 @@ type AutoConfig struct {
 	// ClassifierTimeout bounds the classifier call (default "800ms"). On
 	// timeout or error the request goes to the default class.
 	ClassifierTimeout Duration `json:"classifier_timeout,omitempty"`
+	// ClassifierFreeform stops the gateway from constraining the classifier's
+	// answer to a class name with a llama.cpp grammar. Set it only when the
+	// classifier's worker isn't llama-server and rejects the "grammar" field;
+	// without the grammar small models often answer with a topic ("advice")
+	// instead of a class, and those requests go to the default class.
+	ClassifierFreeform bool `json:"classifier_freeform,omitempty"`
 	// Default is the class for undecided requests (default "general").
 	Default string `json:"default,omitempty"`
 	// Classes in order of preference for ties. Each lists its target models
@@ -450,6 +456,17 @@ func (a *autoRouter) classifierPrompt() string {
 
 const classifierExcerpt = 1500
 
+// classifierGrammar is a GBNF grammar that only admits a class name, so the
+// classifier can't answer with anything else.
+func (a *autoRouter) classifierGrammar() string {
+	alts := make([]string, 0, len(a.cfg.Classes))
+	for _, c := range a.cfg.Classes {
+		q, _ := json.Marshal(c.Name) // a JSON string is a valid GBNF literal
+		alts = append(alts, string(q))
+	}
+	return "root ::= " + strings.Join(alts, " | ")
+}
+
 // classify asks the classifier model for a class, falling back to the
 // default class on timeout, error or an answer it can't read.
 func (g *Gateway) classify(ctx context.Context, f features) (class, reason string) {
@@ -470,14 +487,18 @@ func (g *Gateway) classify(ctx context.Context, f features) (class, reason strin
 	if f.turns > 1 {
 		excerpt = fmt.Sprintf("(turn %d of a conversation)\n%s", f.turns, excerpt)
 	}
-	body, _ := json.Marshal(map[string]any{
+	req := map[string]any{
 		"model": a.cfg.Classifier,
 		"messages": []map[string]string{
 			{"role": "system", "content": a.classifierPrompt()},
 			{"role": "user", "content": excerpt},
 		},
 		"max_tokens": 8, "temperature": 0, "stream": false,
-	})
+	}
+	if !a.cfg.ClassifierFreeform {
+		req["grammar"] = a.classifierGrammar()
+	}
+	body, _ := json.Marshal(req)
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(a.cfg.ClassifierTimeout))
 	defer cancel()
