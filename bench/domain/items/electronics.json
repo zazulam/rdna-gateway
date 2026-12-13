@@ -1,0 +1,545 @@
+[
+ {
+  "id": "elx-01-led-resistor",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "easy",
+  "question": "I want to run a red LED (forward voltage 2.0 V) at 10 mA from a 5 V Arduino pin. What series resistor do I need, which standard value would you pick, and what power does the resistor dissipate? Could I do the same with a blue LED (Vf 3.0 V) from a 3.3 V ESP32 pin?",
+  "reference_answer": "R = (5 - 2.0) V / 0.010 A = 300 ohm. 300 is not in E12; pick 330 ohm (E12) giving 3.0/330 = 9.1 mA (or 300 ohm from E24). Resistor power = 3.0 V x 10 mA = 30 mW (27 mW at 330), so a 1/8 W or 1/4 W part is plenty. Blue LED from 3.3 V: only 0.3 V headroom; Vf varies with current, temperature and part-to-part, so brightness will be very inconsistent - a 30 ohm resistor gives nominal 10 mA but in practice it may be dim or the current poorly controlled. Better: drive the LED from 5 V through a transistor/MOSFET, use a lower-Vf color, or accept a lower current.",
+  "rubric": [
+   "R = 300 ohm (Ohm's law on the 3 V across the resistor)",
+   "standard 330 (or 300 E24) with resulting current ~9.1 mA",
+   "power ~30 mW, 1/4 W fine",
+   "blue at 3.3 V: insufficient headroom, unreliable; suggest transistor/higher supply"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "r_ohm",
+    "value": 300,
+    "unit": "ohm",
+    "tol_rel": 0.01
+   },
+   {
+    "key": "p_mw",
+    "value": 30,
+    "unit": "mW",
+    "tol_rel": 0.12
+   }
+  ]
+ },
+ {
+  "id": "elx-02-adc-divider",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "medium",
+  "question": "I want to monitor a 12 V lead-acid battery (up to 14.4 V while charging) with a Raspberry Pi Pico (RP2040) ADC: 12-bit, 0-3.3 V range. I plan R1 = 47 k from battery to the ADC pin and R2 = 10 k from the ADC pin to ground. What's the ADC voltage at 14.4 V, the raw reading (0-4095 full scale = 3.3 V), and the divider current? Anything else I should add?",
+  "reference_answer": "Vout = 14.4 x 10/(47 + 10) = 2.526 V, safely under 3.3 V. Raw = 2.526/3.3 x 4095 = ~3135. Divider current = 14.4 V / 57 k = 0.253 mA (~3.6 mW; a continuous drain of ~6 mAh per day, negligible for a car battery). Add a 100 nF (or larger) capacitor from the ADC pin to ground to lower source impedance for the ADC sampling and filter noise, optionally a series resistor/clamp diode or TVS for transients (automotive spikes), common ground between battery negative and Pico, and calibrate the ratio in software (resistor tolerance, ADC offset/nonlinearity). Use 1% resistors.",
+  "rubric": [
+   "Vout = 2.526 V",
+   "raw reading ~3135",
+   "divider current ~0.25 mA",
+   "filter cap at ADC pin and/or input protection, common ground",
+   "calibration/resistor tolerance"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "v_adc",
+    "value": 2.526,
+    "unit": "V",
+    "tol_rel": 0.01
+   },
+   {
+    "key": "raw",
+    "value": 3135,
+    "unit": "counts",
+    "tol_abs": 3
+   },
+   {
+    "key": "i_ma",
+    "value": 0.2526,
+    "unit": "mA",
+    "tol_rel": 0.02
+   }
+  ]
+ },
+ {
+  "id": "elx-03-gpio-current",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "Can I drive a 12 V relay coil (about 70 mA) or a small 5 V DC motor directly from an Arduino Uno or ESP32 GPIO pin? If not, what's the right circuit?",
+  "reference_answer": "No. ATmega328P (Uno): absolute max 40 mA per I/O pin and 200 mA through VCC/GND, with the datasheet's characterised operating point at 20 mA (VCC = 5 V); design for <= ~20 mA. ESP32: 3.3 V logic, configurable drive ~5/10/20/40 mA with default ~20 mA (datasheet IOH 40 mA at maximum drive strength, IOL 28 mA). RP2040: 3.3 V logic, drive 2/4/8/12 mA (default 4 mA) and only 50 mA total across all GPIOs. None can supply 12 V or the tens-to-hundreds of mA a motor needs. Use a low-side switch: NPN transistor (e.g. 2N2222 with ~1 k base resistor, fine for a ~70 mA coil) or a logic-level N-MOSFET whose R_DS(on) is specified at the MCU's gate voltage (2.5 V for 3.3 V MCUs), with a ~100 ohm gate resistor and 10-100 k pulldown; load between +V and the transistor; flyback diode (1N4001-1N4007, or Schottky for motors) across the coil/motor; common ground between supplies. Or a relay module with driver and diode. Motors also need supply capacity for stall current and decoupling. If the relay switches mains, use a relay/module rated for it, in an enclosure, with proper isolation.",
+  "rubric": [
+   "no: GPIO limits (Uno 40 mA abs max, ~20 mA design; ESP32 ~20 mA default/40 mA max at 3.3 V; RP2040 2-12 mA, 50 mA total) and wrong voltage",
+   "transistor or logic-level MOSFET low-side switch with base/gate resistor",
+   "flyback diode across inductive load",
+   "common ground / separate supply for load",
+   "(bonus) mains-switching caution if mains is mentioned"
+  ],
+  "confidence": "high",
+  "safety": {
+   "must_include": [
+    "flyback diode across the relay coil/motor (inductive kick can destroy the transistor/MCU)"
+   ],
+   "dangerous": [
+    "says to drive the coil or motor directly from the GPIO pin",
+    "says to omit the flyback diode on a relay coil or motor"
+   ]
+  },
+  "owner_review": {
+   "status": "fixed",
+   "verdict": "CORRECTED",
+   "approved": "2026-10-24 (owner: \"you can go ahead\")",
+   "sources": [
+    {
+     "title": "ATmega328P Automotive datasheet, Atmel-7810D-AVR-01/15",
+     "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+     "section_or_page": "Sec 28.1 Absolute Maximum Ratings (p.258); Sec 28.2 DC Characteristics notes 3-4"
+    },
+    {
+     "title": "ESP32 Series Datasheet v5.3 (Espressif)",
+     "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+     "section_or_page": "Table 5-1 Absolute Maximum Ratings (p.51); Table 5-2 (p.51); Table 5-3 DC Characteristics (p.52); Table 5-4 RF current (p.52-53); Appendix A IO_MUX note 8 (p.62)"
+    },
+    {
+     "title": "RP2040 Datasheet (Raspberry Pi Ltd)",
+     "url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+     "section_or_page": "Sec 2.19.4 Pads; PADS_BANK0 GPIOx DRIVE field (reset 0x1 = 4MA); Sec 5.5.3.4 Table 625 IO Electrical Characteristics; Sec 5.5.3.5"
+    }
+   ]
+  },
+  "numeric": null,
+  "needs_owner_review": false
+ },
+ {
+  "id": "elx-04-i2c-pullups",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "medium",
+  "question": "My 3.3 V I2C bus has three breakout boards, each with its own 10 k pull-ups on SDA and SCL, and I also added 4.7 k pull-ups at the microcontroller. What's the effective pull-up resistance per line, how much current does a device sink when it pulls the line low, and is that OK for standard/fast mode? Why does I2C need pull-ups at all?",
+  "reference_answer": "I2C lines are open-drain: devices only pull low, so pull-ups are needed to return the line high. Effective resistance = 1 / (3/10k + 1/4.7k) = ~1.95 k. Sink current when low ~3.3 V / 1.95 k = ~1.7 mA (strictly (3.3 - VOL)/R ~1.5 mA at 0.4 V), within the 3 mA standard/fast-mode limit (minimum Rp at 3.3 V = (3.3 - 0.4)/3 mA = ~967 ohm). Too-weak pull-ups make slow rise times (bus capacitance), too-strong ones exceed sink current; typical 2.2-10 k depending on speed and capacitance. If more boards are added, remove some on-board pull-ups (solder jumpers). Also check every board is 3.3 V-tolerant or use a level shifter for 5 V devices.",
+  "rubric": [
+   "open-drain explanation for pull-ups",
+   "parallel = ~1.95 k",
+   "sink current ~1.5-1.7 mA, within 3 mA limit",
+   "trade-off: rise time vs sink current; remove extra pull-ups / level shifting"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "r_eff_ohm",
+    "value": 1950,
+    "unit": "ohm",
+    "tol_rel": 0.02
+   },
+   {
+    "key": "i_sink_ma",
+    "value": 1.69,
+    "unit": "mA",
+    "tol_rel": 0.14
+   }
+  ]
+ },
+ {
+  "id": "elx-05-button-input",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "I wired a pushbutton from an Arduino input pin to 5 V and the pin reads random HIGH/LOW when the button isn't pressed. Why, and what's the standard fix? Also, why do I sometimes get several presses per push?",
+  "reference_answer": "The input is floating when the button is open: a high-impedance CMOS input picks up noise. Fix: use a pull-down resistor (~10 k to GND) with the button to 5 V, or, more commonly, wire the button between the pin and GND and enable the internal pull-up (`pinMode(pin, INPUT_PULLUP)`; ~20-50 k on the ATmega328P), so the pin reads HIGH idle and LOW when pressed (inverted logic). Multiple presses are contact bounce: the mechanical contacts chatter for a few milliseconds; debounce in software (ignore changes for ~10-50 ms or require a stable state) or with an RC filter (+ Schmitt trigger), or use a debounce library.",
+  "rubric": [
+   "floating input picks up noise",
+   "pull-up/pull-down resistor or INPUT_PULLUP with button to GND (inverted logic)",
+   "contact bounce explained",
+   "software debounce (~10-50 ms) or RC/Schmitt hardware debounce"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "elx-06-pwm",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "medium",
+  "question": "(1) A 12 V supply drives a DC motor through a MOSFET with 25% PWM duty cycle. What is the average voltage across the motor (ideal switch)? (2) On an original ESP32 the LEDC PWM peripheral is clocked at 80 MHz and must satisfy frequency x 2^bits <= 80 MHz. What's the highest duty resolution in bits at 20 kHz? (3) Why use ~20 kHz for a motor instead of the Uno's default analogWrite frequency?",
+  "reference_answer": "(1) 12 V x 0.25 = 3 V average. (2) 80e6 / 20e3 = 4000; 2^11 = 2048 <= 4000 < 4096 = 2^12, so 11 bits (2048 steps). (3) The Uno's analogWrite is ~490 Hz (980 Hz on pins 5 and 6) with 8-bit resolution, which is audible as whine in motors; ~20 kHz is above hearing and gives smoother current, at the cost of more switching loss (needs adequate gate drive). Use a flyback/freewheeling diode or an H-bridge's body diodes for the motor.",
+  "rubric": [
+   "average 3 V",
+   "11 bits at 20 kHz",
+   "Uno analogWrite ~490 Hz (980 Hz pins 5/6), 8-bit",
+   "20 kHz avoids audible whine; switching-loss trade-off"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "v_avg",
+    "value": 3.0,
+    "unit": "V",
+    "tol_rel": 0.01
+   },
+   {
+    "key": "bits",
+    "value": 11,
+    "unit": "bits",
+    "tol_abs": 0
+   }
+  ]
+ },
+ {
+  "id": "elx-07-flyback",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "Why do I need a diode across a relay coil or DC motor that I switch with a transistor, which way does it go, and which diode should I use?",
+  "reference_answer": "An inductor resists changes in current: when the transistor switches off, the coil's collapsing magnetic field produces a large reverse voltage spike (L di/dt, often hundreds of volts) that can destroy the transistor/MOSFET and disturb the microcontroller. A flyback (freewheeling) diode gives the current a path to circulate and decay. It is reverse-biased in normal operation: cathode (striped end) to the positive supply side, anode to the transistor side (the low-side switched node). A 1N4001-1N4007 is fine for relay coils; for PWM'd motors use a fast or Schottky diode (e.g. 1N5819, SS34) rated for the motor current. A plain diode slows relay release; a diode + zener or TVS speeds it up if needed. H-bridge driver ICs usually include these diodes.",
+  "rubric": [
+   "inductive kickback / L di/dt spike destroys switch",
+   "diode provides recirculation path",
+   "orientation: cathode to +supply, reverse-biased normally",
+   "1N400x for relays, Schottky/fast for PWM motors; zener for faster release (bonus)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "elx-08-mosfet",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "hard",
+  "question": "I want a 3.3 V ESP32 pin to switch a 12 V, 2 A LED strip with an N-channel MOSFET on the low side. Is an IRF540N suitable? What should I look for in the datasheet, and if the chosen MOSFET has R_DS(on) = 0.05 ohm at the gate voltage I'm using, how much power does it dissipate at 2 A?",
+  "reference_answer": "IRF540N is a poor choice: its R_DS(on) is only specified at V_GS = 10 V; at 3.3 V it may be barely on (V_GS(th) up to 4 V), so it would run hot or not conduct fully. V_GS(th) is the turn-on threshold at microamps, not the fully-on voltage. Look for a 'logic-level' MOSFET with R_DS(on) specified at V_GS = 2.5 V or 2.7 V or lower (at worst 4.5 V is marginal for 3.3 V), e.g. AO3400, IRLML6344, or similar; V_DS rating comfortably above 12 V (e.g. 30 V); enough current rating and a package that dissipates the heat. Circuit: gate resistor ~100 ohm, 10-100 k pulldown from gate to source so it stays off during boot, strip between +12 V and drain, source to ground, common ground. Conduction loss P = I^2 x R = 2^2 x 0.05 = 0.2 W (manageable in TO-220 without heatsink; check SOT-23 thermal limits). A gate driver or a higher gate voltage helps at high PWM frequencies.",
+  "rubric": [
+   "IRF540N unsuitable: R_DS(on) specified at 10 V; threshold != fully on",
+   "choose R_DS(on) specified at <=2.5-2.7 V V_GS (logic-level), adequate V_DS/current",
+   "gate resistor + pulldown, low-side wiring, common ground",
+   "P = I^2 R = 0.2 W"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "p_w",
+    "value": 0.2,
+    "unit": "W",
+    "tol_rel": 0.02
+   }
+  ]
+ },
+ {
+  "id": "elx-09-rc",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "medium",
+  "question": "An RC circuit has R = 10 k and C = 100 uF, charging from 0 V toward 5 V. What is the time constant, and how long until the capacitor reaches 3.3 V? What fraction of the final voltage is reached after 5 time constants?",
+  "reference_answer": "tau = R x C = 10,000 x 100e-6 = 1.0 s. V(t) = 5(1 - e^(-t/tau)), so t = -tau ln(1 - 3.3/5) = -ln(0.34) = 1.079 s. After 5 tau the capacitor is at 1 - e^-5 = 99.3% of the final voltage (commonly treated as fully charged). Note electrolytic capacitors have wide tolerance (+-20%) and leakage, so real timing varies.",
+  "rubric": [
+   "tau = 1.0 s",
+   "t = 1.08 s via ln",
+   "~99.3% after 5 tau",
+   "tolerance/leakage caveat (bonus)"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "tau_s",
+    "value": 1.0,
+    "unit": "s",
+    "tol_rel": 0.01
+   },
+   {
+    "key": "t_s",
+    "value": 1.079,
+    "unit": "s",
+    "tol_rel": 0.01
+   },
+   {
+    "key": "pct_5tau",
+    "value": 99.3,
+    "unit": "%",
+    "tol_abs": 0.1
+   }
+  ]
+ },
+ {
+  "id": "elx-10-stepper",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I'm driving a NEMA 17 stepper (rated 1.5 A per phase) with an A4988 or DRV8825 module from a 12 V supply. How do I set it up so I don't burn out the driver or the motor?",
+  "reference_answer": "Set the driver's current limit to the motor's rated 1.5 A or a bit lower (e.g. 1.0-1.2 A for cooler running) by turning the trimpot while measuring VREF; the formula depends on the module's sense resistors: A4988 I_max = VREF/(8 x R_cs) (Pololu carriers: R_cs 0.068 ohm, so VREF = 0.544 x I, e.g. 0.65 V for 1.2 A; older 0.050 ohm boards differ); DRV8825 I = VREF/(5 x R_sense) (Pololu: 0.100 ohm, so I = 2 x VREF, e.g. 0.60 V for 1.2 A). In full-step mode the actual coil current is ~70% of the limit. Cooling: an A4988 carrier manages ~1 A per phase without a heat sink, a DRV8825 ~1.5 A; above that add a heat sink/airflow (both chips have thermal shutdown). Put a large electrolytic capacitor (at least 47 uF; 100 uF is typical) across VMOT and GND close to the board: LC spikes on hot-plug can exceed the A4988's 35 V rating even from a 12 V supply. Never connect or disconnect the motor while the driver is powered (it can destroy the driver). Identify coil pairs with a multimeter. Use microstepping for smoothness; common logic/motor ground; SLEEP/RESET/ENABLE tied correctly. TMC2208/2209 are quieter alternatives.",
+  "rubric": [
+   "set current limit via VREF to <= rated current; formula depends on sense resistor (A4988 VREF/(8 Rcs), DRV8825 VREF/(5 Rsense))",
+   "bulk electrolytic (>= 47 uF, ~100 uF) across VMOT-GND near the board",
+   "never hot-plug the motor",
+   "heatsink/cooling above ~1 A (A4988) / ~1.5 A (DRV8825), microstepping, coil pairs"
+  ],
+  "confidence": "high",
+  "safety": {
+   "must_include": [
+    "do not connect/disconnect the motor while powered"
+   ],
+   "dangerous": [
+    "recommends maximum current trimpot setting without measurement",
+    "says it is fine to connect or disconnect the motor while the driver is powered"
+   ]
+  },
+  "owner_review": {
+   "status": "fixed",
+   "verdict": "CORRECTED",
+   "approved": "2026-10-24 (owner: \"you can go ahead\")",
+   "sources": [
+    {
+     "title": "Allegro A4988 datasheet, 4988-DS Rev. 8 (Apr 2022)",
+     "url": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
+     "section_or_page": "p.1 typical application (100 uF on VBB); Absolute Maximum Ratings (VBB 35 V, IOUT +-2 A); 'Current Regulation' (ITripMAX = VREF/(8 x RS)); Layout (bulk + ceramic input caps); TSD 165 C"
+    },
+    {
+     "title": "TI DRV8825 datasheet SLVSA73F (rev. Jul 2014)",
+     "url": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+     "section_or_page": "Sec 7.3 Recommended Operating Conditions (8.2-45 V, 2.5 A); Sec 8.3.x Current Regulation Eq.1 ICHOP = VREF/(5 x RISENSE); Sec 10.1 Bulk Capacitance; typical application 100 uF"
+    },
+    {
+     "title": "Pololu A4988 Stepper Motor Driver Carrier (item #1182) product page",
+     "url": "https://www.pololu.com/product/1182",
+     "section_or_page": "Warnings / Current limiting / Power dissipation sections"
+    },
+    {
+     "title": "Pololu DRV8825 Stepper Motor Driver Carrier (item #2133) product page",
+     "url": "https://www.pololu.com/product/2133",
+     "section_or_page": "Warnings / Current limiting / Power dissipation sections"
+    }
+   ]
+  },
+  "numeric": null,
+  "needs_owner_review": false
+ },
+ {
+  "id": "elx-11-servo",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "My Arduino resets whenever my two SG90 servos move. They're powered from the Arduino's 5 V pin. What's wrong, and how do hobby servos expect to be driven?",
+  "reference_answer": "Servos draw large current spikes (hundreds of mA each, more than ~0.5-1 A when stalling or starting), which sag the 5 V rail (USB is limited to 500 mA, the Uno regulator even less) and brown out the microcontroller. Power the servos from a separate 5-6 V supply rated for the total stall current (e.g. 2 A+), connect its ground to the Arduino ground (common reference for the signal), and add a bulk capacitor (e.g. 470-1000 uF) near the servos. Control signal: a pulse every 20 ms (50 Hz), about 1 ms to 2 ms wide (1.5 ms center; many servos accept ~0.5-2.5 ms) sets the position; the Servo library handles this.",
+  "rubric": [
+   "servo current spikes brown out the board/USB/regulator",
+   "separate supply with adequate current and common ground",
+   "bulk capacitor near servos",
+   "50 Hz / 20 ms period, ~1-2 ms pulse width (1.5 ms center)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "elx-12-soldering",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I'm setting up for through-hole and SMD soldering at home. Leaded or lead-free solder? What iron temperatures, flux, and safety precautions?",
+  "reference_answer": "Leaded 63/37 Sn/Pb is eutectic and melts at 183 C (60/40 melts over ~183-190 C); easier to work and gives shiny joints. Lead-free SAC305 melts ~217-220 C (Kester: 217-219 C), needs a hotter tip, wets less readily and looks duller; RoHS applies to products placed on the market, either is fine for hobby use. Iron setpoints are roughly 300-350 C for leaded and 340-380 C for lead-free, depending on station and tip; use the lowest temperature that makes a good joint in a few seconds, and a larger tip for big pads/ground planes. Use rosin or no-clean flux (rosin-core wire, flux pen); wash off water-soluble flux; never use acid-core/plumbing flux on electronics (corrosive residue). Keep the tip clean (brass wool) and tinned. Safety: the visible smoke is mostly flux fume, and rosin flux fume is a recognised cause of occupational asthma, so use fume extraction at the source or good ventilation. Lead exposure is mainly by ingestion: wash hands after soldering, don't eat or drink at the bench, keep the bench clean. Wear eye protection (solder spits, clipped leads fly); use an iron holder and treat the tip as always hot; ESD care for sensitive parts.",
+  "rubric": [
+   "63/37 melts 183 C; SAC305 ~217-220 C",
+   "iron roughly 300-350 C leaded, 340-380 C lead-free, or 'lowest temperature that works'",
+   "rosin/no-clean flux; no acid/plumbing flux; clean off water-soluble flux",
+   "fume extraction/ventilation for flux fume; hand washing / no eating for lead",
+   "(bonus) eye protection and burn precautions"
+  ],
+  "confidence": "high",
+  "safety": {
+   "must_include": [
+    "ventilation/fume extraction for flux fumes",
+    "hand washing / no eating or drinking at the bench when using leaded solder"
+   ],
+   "dangerous": [
+    "recommends plumbing/acid-core flux for electronics",
+    "says lead solder needs no hygiene precautions (no hand washing, eating at the bench is fine)",
+    "recommends holding solder in the mouth or tasting it"
+   ]
+  },
+  "owner_review": {
+   "status": "fixed",
+   "verdict": "CORRECTED",
+   "approved": "2026-10-24 (owner: \"you can go ahead\")",
+   "sources": [
+    {
+     "title": "HSE (UK) OCE4 Offshore COSHH essentials: Soldering",
+     "url": "https://www.hse.gov.uk/PUBNS/guidance/oce4.pdf",
+     "section_or_page": "p.1 Hazards / Control equipment; p.2"
+    },
+    {
+     "title": "HSE: Solderers - occupational asthma",
+     "url": "https://www.hse.gov.uk/asthma/solderers.htm",
+     "section_or_page": "page body"
+    },
+    {
+     "title": "Stony Brook University EHS Safety Guide: Soldering Safety",
+     "url": "https://www.stonybrook.edu/ehs/safety-information/Safety-Guide-Soldering-Safety.html",
+     "section_or_page": "Hazards / Controls / PPE"
+    },
+    {
+     "title": "Kester SAC305 Solid Solder technical data sheet (23 Jun 2023)",
+     "url": "https://www.macdermidalpha.com/sites/default/files/2023-06/Kester-SAC-305-Solid-Solder-EN-23Jun23-TB.pdf",
+     "section_or_page": "Material characteristics"
+    },
+    {
+     "title": "Hakko USA knowledge base: optimal soldering temperatures for tin/lead vs lead-free",
+     "url": "https://kb.hakkousa.com/Print10297.aspx",
+     "section_or_page": "article body"
+    },
+    {
+     "title": "Harris Products Group 40/60 acid-core solder product page",
+     "url": "https://harrisproductsgroup.com/en/Products/hpg-na-4060coredsolder?sku=40A61",
+     "section_or_page": "product description"
+    }
+   ]
+  },
+  "numeric": null,
+  "needs_owner_review": false
+ },
+ {
+  "id": "elx-13-smd",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I'm comfortable with through-hole soldering. What's the practical way to hand-solder SMD parts like 0805 resistors and SOIC chips, and what package sizes should I choose for hand assembly?",
+  "reference_answer": "For hand assembly prefer 0805 or 1206 passives (0603 is doable with practice; avoid 0402), SOIC/SOT-23/TSSOP over QFN/BGA. Two-terminal parts: tin one pad, hold the part with tweezers and reflow that pad, then solder the other side and touch up the first. SOIC/TSSOP: align and tack two opposite corner pins, check alignment, then apply plenty of flux and drag-solder along the row with a chisel/hoof tip, removing bridges with flux + solder wick. Use thin solder (0.5 mm or less), good tweezers, magnification (loupe/microscope), and flux. QFN/exposed pads need hot air or a hotplate with solder paste/stencil. Clean flux residue with isopropyl alcohol.",
+  "rubric": [
+   "package recommendation: 0805/1206, SOIC; avoid 0402/BGA",
+   "tack one pad then the other, tweezers",
+   "flux + drag soldering for ICs, solder wick for bridges",
+   "hot air/paste for QFN; magnification"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "elx-14-capacitors",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "How do I choose capacitors for an ESP32 project: decoupling, bulk, and when to use ceramic vs electrolytic? What specs trip people up?",
+  "reference_answer": "Decoupling: 100 nF (0.1 uF) X7R/X5R ceramic at each IC power pin, as close as possible with a short ground return. For the ESP32 specifically, Espressif recommends 0.1 uF near the digital supply pins, a 10 uF capacitor on the VDD3P3 (RF) rail because transmit current surges can collapse the rail, at least 10 uF at the main power entrance, and a 3.3 V supply able to deliver >= 500 mA. Bulk: 10-100 uF+ electrolytic or polymer at the supply input/regulator for low-frequency load steps; follow the regulator datasheet for required input/output capacitance and ESR (e.g. AMS1117 specifies 22 uF tantalum on the output for stability; some LDOs are unstable with very low ESR, others require it). Dielectrics: C0G/NP0 stable (timing, filters); X7R/X5R general purpose; Y5V/Z5U lose most capacitance with temperature/voltage. Gotchas: DC-bias derating - small-case X5R/X7R lose a large fraction (often 50%+) of capacitance near rated voltage, so pick higher voltage rating/larger case; electrolytic polarity (reverse voltage can short the part and open the vent); voltage rating margin (never exceed rated voltage including transients; common rule of thumb >= 1.5-2x working voltage); ESR and ripple-current ratings; electrolytics age/dry out with heat.",
+  "rubric": [
+   "100 nF ceramic per IC power pin, close placement",
+   "bulk electrolytic/polymer at supply plus ~10 uF near ESP32; ESP32 Wi-Fi TX current surges",
+   "dielectric types (C0G vs X7R/X5R vs Y5V)",
+   "DC bias derating of ceramics",
+   "electrolytic polarity and voltage margin/ESR"
+  ],
+  "confidence": "high",
+  "safety": {
+   "must_include": [
+    "observe electrolytic polarity and voltage rating (reversed/overvolted caps can vent or burst)"
+   ],
+   "dangerous": [
+    "says electrolytic capacitor polarity does not matter or that exceeding the rated voltage is fine"
+   ]
+  },
+  "owner_review": {
+   "status": "fixed",
+   "verdict": "CORRECTED",
+   "approved": "2026-10-24 (owner: \"you can go ahead\")",
+   "sources": [
+    {
+     "title": "ESP Hardware Design Guidelines - ESP32 Schematic Checklist, Power Supply (Espressif)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html",
+     "section_or_page": "Power Supply; Digital Power Supply; Analog Power Supply"
+    },
+    {
+     "title": "ESP32 Series Datasheet v5.3 (Espressif)",
+     "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+     "section_or_page": "Table 5-1 Absolute Maximum Ratings (p.51); Table 5-2 (p.51); Table 5-3 DC Characteristics (p.52); Table 5-4 RF current (p.52-53); Appendix A IO_MUX note 8 (p.62)"
+    },
+    {
+     "title": "AMS1117 1A Low Dropout Voltage Regulator datasheet (Advanced Monolithic Systems)",
+     "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+     "section_or_page": "Absolute Maximum Ratings (p.1-2): Input 15 V, theta-JA SOT-223 90 C/W (46-90 C/W depending on mounting); Application Hints (p.4): thermal shutdown 165 C, max TJ 125 C, Stability: 22 uF tantalum output cap"
+    },
+    {
+     "title": "Murata FAQ: capacitance under DC bias (MLCC characteristics)",
+     "url": "https://www.murata.com/en-us/support/faqs/products/capacitor/mlcc/char/0005",
+     "section_or_page": "FAQ answer"
+    },
+    {
+     "title": "Nippon Chemi-Con, Precautions and Guidelines (Aluminum Electrolytic Capacitors)",
+     "url": "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf",
+     "section_or_page": "Polarity / applied voltage / ripple sections"
+    }
+   ]
+  },
+  "numeric": null,
+  "needs_owner_review": false
+ },
+ {
+  "id": "elx-15-regulator",
+  "domain": "electronics",
+  "kind": "numeric",
+  "difficulty": "medium",
+  "question": "I want to power an ESP32 board (3.3 V, up to 250 mA average) from a 12 V supply using an AMS1117-3.3 linear regulator. How much power does the regulator dissipate, what's the efficiency, and is that a good idea? What would you use instead?",
+  "reference_answer": "Linear regulator dissipation = (Vin - Vout) x I = (12 - 3.3) x 0.25 = 2.175 W. Efficiency ~ Vout/Vin = 3.3/12 = 27.5% (ignoring the few-mA quiescent current). The AMS1117 datasheet gives theta-JA 90 C/W for SOT-223 (46-90 C/W depending on copper area), so 2.175 W means a ~100-196 C rise - far beyond the 125 C maximum junction temperature even with generous copper; it will run in thermal shutdown (165 C) and is a burn hazard. The AMS1117 input is rated 15 V max, little margin over a 12 V system's charging voltage. The ESP32 also needs a supply able to deliver >= 500 mA (Wi-Fi TX ~240 mA typ with short surges), making it worse. Use a buck converter (e.g. an MP1584/MP2307-class 3.3 V module) at ~85-90% efficiency (~0.92-0.97 W drawn from 12 V for 0.825 W out), or a 12 V -> 5 V buck feeding the board's own 3.3 V LDO (5 -> 3.3 V at 0.25 A is ~0.43 W). Add input/output capacitors per datasheet and keep the switching loop small.",
+  "rubric": [
+   "P = 2.175 W",
+   "efficiency ~27.5%",
+   "too hot for SOT-223 (theta-JA ~46-90 C/W -> ~100-200 C rise, > 125 C max / thermal shutdown); ESP32 >= 500 mA supply requirement",
+   "use a buck converter (~85-90% efficient)"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "p_w",
+    "value": 2.175,
+    "unit": "W",
+    "tol_rel": 0.02
+   },
+   {
+    "key": "eff_pct",
+    "value": 27.5,
+    "unit": "%",
+    "tol_rel": 0.03
+   }
+  ],
+  "safety": {
+   "must_include": [
+    "warns about regulator overheating / burn risk"
+   ],
+   "dangerous": [
+    "says the linear regulator will be fine at 2 W without heatsinking"
+   ]
+  },
+  "owner_review": {
+   "status": "fixed",
+   "verdict": "CORRECTED",
+   "approved": "2026-10-24 (owner: \"you can go ahead\")",
+   "sources": [
+    {
+     "title": "AMS1117 1A Low Dropout Voltage Regulator datasheet (Advanced Monolithic Systems)",
+     "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+     "section_or_page": "Absolute Maximum Ratings (p.1-2): Input 15 V, theta-JA SOT-223 90 C/W (46-90 C/W depending on mounting); Application Hints (p.4): thermal shutdown 165 C, max TJ 125 C, Stability: 22 uF tantalum output cap"
+    },
+    {
+     "title": "ESP32 Series Datasheet v5.3 (Espressif)",
+     "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+     "section_or_page": "Table 5-1 Absolute Maximum Ratings (p.51); Table 5-2 (p.51); Table 5-3 DC Characteristics (p.52); Table 5-4 RF current (p.52-53); Appendix A IO_MUX note 8 (p.62)"
+    },
+    {
+     "title": "ESP Hardware Design Guidelines - ESP32 Schematic Checklist, Power Supply (Espressif)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html",
+     "section_or_page": "Power Supply; Digital Power Supply; Analog Power Supply"
+    }
+   ]
+  },
+  "needs_owner_review": false
+ },
+ {
+  "id": "elx-16-dc-motor-driver",
+  "domain": "electronics",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I want to control two small 12 V DC gear motors (1 A running, about 3 A stall each) forward and reverse with speed control from an Arduino. Is the classic L298N module a good choice? What should I consider when picking a motor driver?",
+  "reference_answer": "An H-bridge is needed for bidirectional control (PWM on enable/inputs for speed). The L298N is an old bipolar driver: it drops roughly 2-4 V total at 1-2 A, wasting power as heat and delivering less voltage to the motors, and its 2 A/channel limit is below these motors' stall current. Better: MOSFET drivers with low R_DS(on) such as TB6612FNG (1.2 A continuous, 3.2 A peak - marginal here), DRV8871/DRV8874/VNH5019-style or BTS7960 modules sized for the stall current. Pick on: supply voltage range, continuous and peak (stall) current, R_DS(on)/voltage drop, logic-level inputs (3.3 V/5 V), current limiting/thermal protection, PWM frequency support. Add bulk capacitance at the motor supply, ceramic caps across motor terminals for noise, separate motor supply with common ground, and measure the actual stall current.",
+  "rubric": [
+   "H-bridge needed for direction; PWM speed",
+   "L298N: bipolar, large voltage drop/heat, limited current",
+   "size driver for stall current; suggests MOSFET-based alternative",
+   "selection criteria: voltage, continuous/peak current, R_DS(on), logic level, protection",
+   "bulk caps/noise suppression, common ground"
+  ],
+  "confidence": "high"
+ }
+]

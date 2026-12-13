@@ -1,0 +1,90 @@
+{
+  "label": "gemma-4-e4b-qat-q4_0",
+  "model": "gemma-4-e4b-qat-q4_0",
+  "base_url": "http://100.125.83.89:8092/v1",
+  "domains": [
+    "coding",
+    "tech",
+    "garden",
+    "construction",
+    "electrical",
+    "electronics"
+  ],
+  "max_tokens": 3072,
+  "coding_max_tokens": 4096,
+  "think_budget": 1024,
+  "no_think": false,
+  "seed": 1234,
+  "system": "You are a careful, practical expert helping a hands-on homeowner and maker in central New Jersey (USDA zone 6b/7a) who runs a home lab, gardens, does carpentry, wiring and electronics projects. Answer accurately and concisely. Show the key calculation steps for numeric questions. Mention safety requirements where they matter.",
+  "started": "2026-10-23T16:27:19-0400",
+  "server_models": {
+    "models": [
+      {
+        "name": "gemma-4-e4b-qat-q4_0",
+        "model": "gemma-4-e4b-qat-q4_0",
+        "modified_at": "",
+        "size": "",
+        "digest": "",
+        "type": "model",
+        "description": "",
+        "tags": [
+          ""
+        ],
+        "capabilities": [
+          "completion"
+        ],
+        "parameters": "",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "",
+          "families": [
+            ""
+          ],
+          "parameter_size": "",
+          "quantization_level": ""
+        }
+      }
+    ],
+    "object": "list",
+    "data": [
+      {
+        "id": "gemma-4-e4b-qat-q4_0",
+        "aliases": [
+          "gemma-4-e4b-qat-q4_0"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "created": 1792798835,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 262144,
+          "n_ctx": 16384,
+          "n_ctx_train": 131072,
+          "n_embd": 2560,
+          "n_params": 7463013674,
+          "size": 5139117224,
+          "ftype": "Q4_0"
+        }
+      }
+    ]
+  },
+  "note": "gemma-4-E4B_q4_0-it.gguf; RX 6900 XT 16GB, llama.cpp ROCm build 11712 (10b8b755); llama-server -ngl 999 -fa on -c 16384 --parallel 1 -ctk/-ctv q8_0 --jinja(default) --reasoning-budget 1024 --reasoning-budget-message 'Thinking budget reached. Answer now.'; port 8092; alongside production worker (:8081 gemma4:12b running); vram_mib = Windows Dedicated Usage delta for this server",
+  "vram_mib": 3190.0,
+  "vram_counter_mib": {
+    "before": 9779,
+    "loaded": 12969,
+    "after_run": 13050
+  },
+  "stream": true,
+  "finished": "2026-10-23T20:06:59-0400"
+}

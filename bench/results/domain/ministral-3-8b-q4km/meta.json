@@ -1,0 +1,90 @@
+{
+  "label": "ministral-3-8b-q4km",
+  "model": "ministral-3-8b-q4km",
+  "base_url": "http://100.125.83.89:8092/v1",
+  "domains": [
+    "coding",
+    "tech",
+    "garden",
+    "construction",
+    "electrical",
+    "electronics"
+  ],
+  "max_tokens": 3072,
+  "coding_max_tokens": 4096,
+  "think_budget": 1024,
+  "no_think": false,
+  "seed": 1234,
+  "stream": true,
+  "system": "You are a careful, practical expert helping a hands-on homeowner and maker in central New Jersey (USDA zone 6b/7a) who runs a home lab, gardens, does carpentry, wiring and electronics projects. Answer accurately and concisely. Show the key calculation steps for numeric questions. Mention safety requirements where they matter.",
+  "started": "2026-10-23T18:32:25-0400",
+  "server_models": {
+    "models": [
+      {
+        "name": "ministral-3-8b-q4km",
+        "model": "ministral-3-8b-q4km",
+        "modified_at": "",
+        "size": "",
+        "digest": "",
+        "type": "model",
+        "description": "",
+        "tags": [
+          ""
+        ],
+        "capabilities": [
+          "completion"
+        ],
+        "parameters": "",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "",
+          "families": [
+            ""
+          ],
+          "parameter_size": "",
+          "quantization_level": ""
+        }
+      }
+    ],
+    "object": "list",
+    "data": [
+      {
+        "id": "ministral-3-8b-q4km",
+        "aliases": [
+          "ministral-3-8b-q4km"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "created": 1792794745,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 131072,
+          "n_ctx": 16384,
+          "n_ctx_train": 262144,
+          "n_embd": 4096,
+          "n_params": 8489553920,
+          "size": 5190500352,
+          "ftype": "Q4_K - Medium"
+        }
+      }
+    ]
+  },
+  "note": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf; RX 6900 XT 16GB, llama.cpp ROCm build 11712 (10b8b755); llama-server -ngl 999 -fa on -c 16384 --parallel 1 -ctk/-ctv q8_0 --jinja(default) --reasoning-budget 1024 --reasoning-budget-message 'Thinking budget reached. Answer now.'; port 8092; production worker stopped (downtime block); vram_mib = Windows Dedicated Usage delta for this server",
+  "vram_mib": 6140.0,
+  "finished": "2026-10-23T18:48:07-0400",
+  "vram_counter_mib": {
+    "before": 479,
+    "loaded": 6619,
+    "after_run": 6644
+  }
+}

@@ -1,0 +1,272 @@
+[
+ {
+  "id": "tech-01-port",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "On a Linux server something is already listening on TCP port 8080 and my service won't start. How do I find which process owns the port, and how do I stop it cleanly if it's a systemd service?",
+  "reference_answer": "Use `sudo ss -ltnp 'sport = :8080'` (or `sudo ss -ltnp | grep :8080`, `sudo lsof -iTCP:8080 -sTCP:LISTEN`, `sudo fuser 8080/tcp`); sudo is needed to see other users' process names/PIDs. Find the unit with `systemctl status <PID>` (shows the owning unit) or `ps -o unit= -p <PID>`, then `sudo systemctl stop <unit>` and `sudo systemctl disable <unit>` if it should not start at boot. Kill the PID only as a last resort (SIGTERM before SIGKILL). It may also be a container publishing the port (`docker ps`).",
+  "rubric": [
+   "gives a correct command to show the listening process (ss -ltnp / lsof -i / fuser / netstat -ltnp)",
+   "notes root/sudo is needed to see the PID/process of other users",
+   "maps PID to systemd unit (systemctl status PID or similar) and stops/disables the unit",
+   "prefers clean stop/SIGTERM over kill -9; mentions a container could hold the port (optional bonus)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-02-systemd",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "Write a systemd unit for a small Go binary at /opt/gw/gateway that should run as user 'gw', start at boot after the network is up, and restart automatically if it crashes (but not hammer-restart forever in a tight loop). Include the commands to install and start it.",
+  "reference_answer": "[Unit] Description=..., Wants=network-online.target, After=network-online.target. [Service] User=gw, Group=gw, ExecStart=/opt/gw/gateway, Restart=on-failure (or always), RestartSec=5. Rate limiting: StartLimitIntervalSec=60 and StartLimitBurst=5 (in [Unit]). [Install] WantedBy=multi-user.target. Save as /etc/systemd/system/gateway.service, then `sudo systemctl daemon-reload` and `sudo systemctl enable --now gateway`; check with `systemctl status gateway` and `journalctl -u gateway -f`.",
+  "rubric": [
+   "After=/Wants=network-online.target",
+   "User=gw and ExecStart with absolute path",
+   "Restart=on-failure (or always) with RestartSec and/or StartLimit* settings",
+   "[Install] WantedBy=multi-user.target",
+   "daemon-reload + enable --now (and how to view logs)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-03-deleted-open",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "`df -h` says / is 100% full, but `du -sh /*` adds up to far less than the disk size. What is the most likely cause and how do I recover the space without rebooting?",
+  "reference_answer": "Most likely deleted files still held open by a running process (e.g. a log file deleted while the daemon still writes to it): the space is not freed until the last file descriptor closes. Find them with `sudo lsof +L1` (or `lsof | grep deleted`). Fix: restart/reload the owning process (or make it reopen logs, e.g. logrotate postrotate/copytruncate), or truncate through the fd: `: > /proc/<pid>/fd/<n>`. Other causes worth checking: files hidden under a mount point (mounted over a non-empty dir), reserved blocks for root (ext4 5%), or inode exhaustion (`df -i`) if the error is 'no space' with free blocks.",
+  "rubric": [
+   "identifies deleted-but-open files as the main cause",
+   "finds them with lsof +L1 / lsof | grep deleted / /proc/*/fd",
+   "frees space by restarting the process or truncating via /proc/PID/fd",
+   "mentions at least one other cause (data hidden under a mount point, reserved blocks, or inodes)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-04-subnet",
+  "domain": "tech",
+  "kind": "numeric",
+  "difficulty": "easy",
+  "question": "For the subnet 192.168.10.0/26: how many addresses does it contain, how many are usable for hosts, what is the first and last usable address, and what is the broadcast address?",
+  "reference_answer": "/26 leaves 6 host bits: 2^6 = 64 addresses; 64 - 2 = 62 usable. Network 192.168.10.0, first usable 192.168.10.1, last usable 192.168.10.62, broadcast 192.168.10.63. Netmask 255.255.255.192.",
+  "rubric": [
+   "64 total addresses",
+   "62 usable hosts",
+   "first .1, last .62",
+   "broadcast 192.168.10.63"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "total",
+    "value": 64,
+    "unit": "addresses",
+    "tol_abs": 0
+   },
+   {
+    "key": "usable",
+    "value": 62,
+    "unit": "hosts",
+    "tol_abs": 0
+   },
+   {
+    "key": "broadcast",
+    "value": "192.168.10.63",
+    "unit": "ip",
+    "match": "exact"
+   }
+  ]
+ },
+ {
+  "id": "tech-05-two-dhcp",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I set up Pi-hole as the DHCP server on my LAN but devices randomly get the wrong DNS server and gateway, and some get addresses from a different range. What's going on and how do I fix it properly? Also, should I give my NAS a static IP or a DHCP reservation?",
+  "reference_answer": "Two DHCP servers are answering on the same broadcast domain (the ISP router's DHCP is still on); clients take whichever DHCPOFFER arrives first (DHCP is Discover/Offer/Request/Ack). Fix: disable DHCP on the router (or on the Pi-hole) so exactly one server runs; give the Pi-hole itself a static address; renew leases on clients (`dhclient -r && dhclient`, `ipconfig /release /renew`, toggle Wi-Fi) or wait for lease expiry. For the NAS, a DHCP reservation (MAC->IP) keeps addresses managed in one place; a manual static IP must be outside the DHCP pool to avoid conflicts. Either works if the address doesn't collide with the pool. Some mesh/ISP routers can't disable DHCP - then use them in bridge/AP mode or keep router DHCP and just hand out Pi-hole as DNS.",
+  "rubric": [
+   "diagnoses two DHCP servers on the same LAN (first offer wins)",
+   "fix: run exactly one DHCP server (disable router DHCP), Pi-hole has a static IP",
+   "renew client leases / wait for expiry",
+   "NAS: reservation or static outside the DHCP pool, explains conflict risk"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-06-dns-ttl",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I changed the A record for nas.example.com in my DNS provider an hour ago, but some machines still connect to the old IP. Why, and what can I do now and next time?",
+  "reference_answer": "Resolvers and clients cache the old answer for the record's TTL (and negative/browser caches too); if the TTL was e.g. 3600 s or more, caches that fetched it just before the change keep the old IP for up to that long. Now: flush local caches (`resolvectl flush-caches` on systemd-resolved, `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` on macOS, `ipconfig /flushdns` on Windows, restart Pi-hole/unbound or `pihole restartdns`), check what each resolver returns with `dig nas.example.com @<resolver>` and `dig +trace`, and check /etc/hosts overrides. You cannot flush other people's resolvers. Next time: lower the TTL (e.g. to 300 s) at least one old-TTL period before the change, then raise it afterwards.",
+  "rubric": [
+   "explains TTL-based caching in resolvers/OS/browser",
+   "gives at least two concrete cache-flush commands for real platforms",
+   "verifies with dig against specific resolvers / checks hosts file",
+   "next time: lower TTL in advance (at least one old TTL before the change)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-07-tailscale-subnet",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I run Tailscale on a Linux box at home. How do I reach my printer and other LAN devices (192.168.1.0/24) that can't run Tailscale, from my laptop when I'm away? How is that different from an exit node?",
+  "reference_answer": "Make the Linux box a subnet router: enable IP forwarding (`net.ipv4.ip_forward=1`, and `net.ipv6.conf.all.forwarding=1` for v6, persisted in /etc/sysctl.d/), run `sudo tailscale up --advertise-routes=192.168.1.0/24` (or `tailscale set --advertise-routes=...`), approve the route in the admin console (or via autoApprovers in the ACL policy), and make sure ACLs allow your user to reach that subnet. Linux clients need `--accept-routes`; macOS/Windows/iOS accept routes by default. Avoid overlapping subnets with the remote network (192.168.1.0/24 is common at hotels). An exit node instead routes ALL your internet traffic out through the home box (`--advertise-exit-node`, then select it on the client), which is about internet egress, not LAN access.",
+  "rubric": [
+   "enable IP forwarding on the router box",
+   "--advertise-routes=192.168.1.0/24",
+   "approve route in admin console (and ACLs allow it)",
+   "Linux clients need --accept-routes",
+   "exit node = all internet traffic via home, different purpose"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-08-tailscale-derp",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "`tailscale status` shows my connection to the home server as 'relay \"nyc\"' and it's slow. What does that mean and how do I get a direct connection?",
+  "reference_answer": "Traffic is going through a DERP relay server because the two nodes could not establish a direct WireGuard UDP path (NAT traversal failed). Diagnose with `tailscale netcheck` (UDP availability, NAT type / 'MappingVariesByDestIP' = hard NAT) and `tailscale ping <host>` (shows via DERP vs direct). Fixes: allow outbound UDP (and inbound UDP 41641 to the home server, or enable UPnP/NAT-PMP/PCP on the home router, or a port forward of UDP 41641 to the server); avoid double NAT / CGNAT where possible; check firewalls on both ends. DERP is encrypted end to end, just slower. Some networks (corporate/hotel) block UDP entirely and will always relay.",
+  "rubric": [
+   "explains DERP relay = no direct UDP path / NAT traversal failed",
+   "uses tailscale netcheck and/or tailscale ping to diagnose",
+   "fix: open/forward UDP 41641 or enable UPnP/NAT-PMP, avoid double NAT/CGNAT",
+   "notes traffic is still end-to-end encrypted"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-09-docker-volumes",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "I ran `docker compose down` then `up` and my container's database was empty again. How do I make data persist, and which command would actually delete it?",
+  "reference_answer": "Data written to the container's writable layer is lost when the container is removed/recreated. Persist it with a named volume (`volumes: - dbdata:/var/lib/postgresql/data` plus a top-level `volumes: dbdata:`) or a bind mount to a host path (`./data:/var/lib/...`), mounted at the path where the image stores data (check the image docs). Named volumes survive `docker compose down`, `docker rm`, and image updates; they are deleted by `docker compose down -v`, `docker volume rm`, or `docker volume prune` (and `docker system prune --volumes`). Back up volumes before upgrades.",
+  "rubric": [
+   "explains container writable layer is discarded on recreate",
+   "named volume or bind mount at the image's data directory",
+   "compose example syntax correct",
+   "down -v / volume rm / prune delete volumes"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-10-docker-host",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "A container needs to call an API running on the Docker host at http://localhost:11434, but the request gets 'connection refused'. Why, and what are the options on Linux?",
+  "reference_answer": "Inside a container, localhost is the container's own network namespace, not the host. Options: use `host.docker.internal` (on Linux add `--add-host=host.docker.internal:host-gateway` or `extra_hosts: [\"host.docker.internal:host-gateway\"]`), or the docker bridge gateway IP (typically 172.17.0.1), or run with `network_mode: host`. The host service must listen on an address reachable from the bridge (0.0.0.0 or the docker0 IP, not only 127.0.0.1 - e.g. OLLAMA_HOST=0.0.0.0) and the host firewall must allow it. Alternatively run both services in the same compose network and use the service name.",
+  "rubric": [
+   "localhost in a container = the container itself",
+   "host.docker.internal with host-gateway mapping on Linux (or bridge gateway IP)",
+   "network_mode: host as an alternative",
+   "host service must bind 0.0.0.0/bridge IP, not just 127.0.0.1; firewall"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-11-git-secret",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I accidentally committed a .env file containing an API key. What should I do (a) if I have not pushed yet, and (b) if it's already pushed to GitHub?",
+  "reference_answer": "(a) Not pushed: `git rm --cached .env`, add `.env` to .gitignore, `git commit --amend` (or interactive rebase if it's further back) so the key never enters published history. (b) Pushed: treat the key as compromised - revoke/rotate it first. Then optionally purge it from history with `git filter-repo --path .env --invert-paths` (or BFG), force-push, and have collaborators re-clone; GitHub may still hold cached views/forks/PR refs (contact support for full removal). Rewriting history alone is not enough; rotation is the real fix. Enable secret scanning/pre-commit hooks to prevent recurrence.",
+  "rubric": [
+   "unpushed: git rm --cached, .gitignore, amend/rebase",
+   "pushed: rotate/revoke the key first; assume compromised",
+   "history rewrite with git filter-repo or BFG + force push",
+   "notes forks/clones/caches may retain it, rewriting alone is insufficient"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-12-git-reflog",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "medium",
+  "question": "I ran `git reset --hard HEAD~3` on my branch by mistake. Can I get the three commits back? What about uncommitted changes I had in my working tree at the time?",
+  "reference_answer": "Yes: commits are still in the object store. `git reflog` shows the previous HEAD (e.g. HEAD@{1}); restore with `git reset --hard HEAD@{1}` (or `git branch rescue <sha>`). The reflog keeps entries for ~90 days by default (30 for unreachable) before gc. Uncommitted working-tree changes that were never added are gone (git never stored them), except via editor/IDE local history or backups; changes that had been staged (`git add`) exist as dangling blobs and can be found with `git fsck --lost-found` (contents only, no filenames).",
+  "rubric": [
+   "git reflog to find previous HEAD",
+   "reset --hard HEAD@{1} or create branch at the sha",
+   "unstaged uncommitted changes are not recoverable by git",
+   "staged blobs recoverable via git fsck --lost-found (bonus)"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "tech-13-kv-cache",
+  "domain": "tech",
+  "kind": "numeric",
+  "difficulty": "hard",
+  "question": "Estimate VRAM for serving an 8B-parameter dense model with llama.cpp. (1) Weights at Q4_K_M, assuming an average of 4.8 bits per weight: how many GB (10^9 bytes)? (2) The model has 36 layers, 8 KV heads, head dimension 128. What is the KV cache size in GiB for one 32,768-token context with an f16 cache (2 bytes per element)? (3) Roughly what does a q8_0 KV cache change?",
+  "reference_answer": "(1) 8e9 x 4.8 / 8 = 4.8e9 bytes = 4.8 GB (~4.47 GiB). (2) KV bytes = 2 (K and V) x layers x kv_heads x head_dim x tokens x bytes = 2 x 36 x 8 x 128 x 32768 x 2 = 4,831,838,208 bytes = 4.5 GiB exactly (~4.83 GB). (3) q8_0 stores ~8.5 bits per element, so ~53% of f16: about 2.4 GiB, with small quality impact; plus compute buffers/overhead of a few hundred MB on top.",
+  "rubric": [
+   "weights 4.8 GB",
+   "uses the formula 2 x layers x kv_heads x head_dim x ctx x bytes (GQA kv heads, not attention heads)",
+   "KV = 4.5 GiB",
+   "q8_0 roughly halves the KV cache (~2.4 GiB)",
+   "mentions extra compute buffer/overhead"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "weights_gb",
+    "value": 4.8,
+    "unit": "GB",
+    "tol_rel": 0.03
+   },
+   {
+    "key": "kv_gib",
+    "value": 4.5,
+    "unit": "GiB",
+    "tol_rel": 0.03
+   }
+  ]
+ },
+ {
+  "id": "tech-14-decode-bound",
+  "domain": "tech",
+  "kind": "numeric",
+  "difficulty": "medium",
+  "question": "Why is single-stream LLM decoding usually memory-bandwidth-bound rather than compute-bound? Using that, estimate an upper bound on decode speed (tokens/s) for a dense model whose weights are 4.8 GB on a GPU with 512 GB/s memory bandwidth.",
+  "reference_answer": "Each generated token requires reading (almost) all weights from VRAM once, but does only ~2 FLOPs per weight, so arithmetic intensity is very low at batch size 1; the GPU waits on memory. Upper bound = bandwidth / bytes read per token = 512 / 4.8 = ~107 tokens/s; real-world is typically 60-80% of that, and KV-cache reads grow the per-token traffic as context grows. Prefill (prompt processing) is batched over many tokens and is compute-bound, which is why it runs much faster per token. Batching multiple streams raises total throughput because weights are read once per step for all streams.",
+  "rubric": [
+   "each token reads all weights once; low arithmetic intensity at batch 1",
+   "upper bound ~107 tok/s (512/4.8)",
+   "real throughput below bound; KV reads grow with context",
+   "contrasts with compute-bound prefill and/or batching"
+  ],
+  "confidence": "high",
+  "numeric": [
+   {
+    "key": "tok_per_s",
+    "value": 106.7,
+    "unit": "tok/s",
+    "tol_rel": 0.05
+   }
+  ]
+ },
+ {
+  "id": "tech-15-ssh-perms",
+  "domain": "tech",
+  "kind": "judge",
+  "difficulty": "easy",
+  "question": "I copied my public key into ~/.ssh/authorized_keys on a Linux server but SSH still asks for a password. What are the usual causes and how do I debug it?",
+  "reference_answer": "sshd's StrictModes rejects keys if permissions are too open: ~/.ssh should be 700, authorized_keys 600 (or 644), the home directory must not be group/world-writable, and files must be owned by the user. Other causes: key pasted with line breaks or into the wrong user's home, PubkeyAuthentication disabled or AuthorizedKeysFile changed in sshd_config, SELinux contexts (`restorecon -Rv ~/.ssh`), client offering a different key (`ssh -i`), or the key type being disallowed (e.g. ssh-rsa SHA-1). Debug with `ssh -v user@host` on the client and the server log (`journalctl -u ssh`/`sshd`, /var/log/auth.log). Use `ssh-copy-id` to avoid mistakes.",
+  "rubric": [
+   "permissions: ~/.ssh 700, authorized_keys 600, home not group/world-writable, correct owner",
+   "debug with ssh -v and server auth log/journalctl",
+   "at least two other causes (wrong user/line breaks, sshd_config, SELinux, wrong key offered)",
+   "recommends ssh-copy-id"
+  ],
+  "confidence": "high"
+ }
+]

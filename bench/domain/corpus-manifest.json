@@ -1,0 +1,2895 @@
+{
+ "collection": "domain-refs",
+ "generated": "2026-10-24T22:12:21-04:00",
+ "server_path": "~/corpus/domain-refs (orig/ = original files, text/ = extracted text, index/ = what was indexed; large docs split into #pN parts)",
+ "inputs": [
+  "bench/domain/review/electrical-verified.json",
+  "bench/domain/review/construction-verified.json",
+  "bench/domain/review/electronics-garden-verified.json"
+ ],
+ "method": {
+  "download": "curl -L --max-redirs 10 --connect-timeout 20 --max-time 180; browser UA first, retried with UA \"curl/8.5.0 (personal reference library; rdna-gateway corpus)\" on failure",
+  "pdf": "pdftotext -layout -enc UTF-8",
+  "html": "python stdlib html.parser; drops script/style/nav/header/footer/aside/form + cookie/menu/sidebar/share blocks; uses <main> (or a single <article>) when present",
+  "quality_check": "drop if <400 chars, <80 words, or letters <50% of non-space chars",
+  "index": "rdnamcp index -collection domain-refs -root ~/corpus/domain-refs/index/ (1200-byte chunks, 200 overlap)"
+ },
+ "counts": {
+  "candidate_urls": 107,
+  "skipped_by_policy": 2,
+  "attempted": 105,
+  "downloaded": 94,
+  "failed": 11,
+  "dropped_after_extraction": 2,
+  "indexed_documents": 92,
+  "indexed_sources": 102,
+  "passages": 8973
+ },
+ "documents": [
+  {
+   "id": "ecmweb.com/article-240-overcurrent-protection",
+   "title": "EC&M - Article 240: Overcurrent Protection (Code Basics)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.ecmweb.com/national-electrical-code/code-basics/article/20885916/article-240-overcurrent-protection",
+   "final_url": "https://www.ecmweb.com/national-electrical-code/code-basics/article/20885916/article-240-overcurrent-protection",
+   "http_status": 200,
+   "bytes": 240354,
+   "sha256": "bf4b7d53f6993236210841ef630cb8cbe3e70f575fa9753c8f8bb34eb0428c03",
+   "content_type": "text/html;charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Article 240: Overcurrent Protection | EC&M",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/ecmweb.com/article-240-overcurrent-protection",
+   "text_file": "text/ecmweb.com/article-240-overcurrent-protection",
+   "text_chars": 12113,
+   "items": [
+    "elec-01-14awg-20a"
+   ],
+   "index_sources": [
+    "ecmweb.com/article-240-overcurrent-protection"
+   ],
+   "passages": 18
+  },
+  {
+   "id": "mikeholt.com/23_CC_210.12.pdf",
+   "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.12 AFCI",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+   "final_url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+   "http_status": 200,
+   "bytes": 334003,
+   "sha256": "2f9a53fca4c5bf802cc1e599ea47ccd82ef6c5838582efc3e18ee4eece6f61fe",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 3,
+   "doc_title": null,
+   "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted",
+   "file": "orig/mikeholt.com/23_CC_210.12.pdf",
+   "text_file": "text/mikeholt.com/23_CC_210.12.pdf",
+   "text_chars": 7865,
+   "items": [
+    "elec-01-14awg-20a",
+    "elec-04-afci",
+    "elec-15-replace-receptacle",
+    "candidate"
+   ],
+   "index_sources": [
+    "mikeholt.com/23_CC_210.12.pdf"
+   ],
+   "passages": 13
+  },
+  {
+   "id": "nj-dca/Winter_2023_CCC.pdf",
+   "title": "NJ DCA Construction Code Communicator, Vol. 35 No. 4, Winter 2023",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/Winter_2023_CCC.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/Winter_2023_CCC.pdf",
+   "http_status": 200,
+   "bytes": 496174,
+   "sha256": "23d464a7837633bff583a0d9fcf46b18a2925d08fb357ee29d0af45c8137c09a",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 16,
+   "doc_title": "Construction Code",
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/Winter_2023_CCC.pdf",
+   "text_file": "text/nj-dca/Winter_2023_CCC.pdf",
+   "text_chars": 59090,
+   "items": [
+    "elec-02-voltage-drop",
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/Winter_2023_CCC.pdf"
+   ],
+   "passages": 96
+  },
+  {
+   "id": "mikeholt.com/23_CC_210.8.pdf",
+   "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.8 GFCI",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+   "final_url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+   "http_status": 200,
+   "bytes": 2347285,
+   "sha256": "162dcbf4b747439102be4e17209d240a3ec876658959698320a88ad7b3af6571",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 10,
+   "doc_title": null,
+   "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted",
+   "file": "orig/mikeholt.com/23_CC_210.8.pdf",
+   "text_file": "text/mikeholt.com/23_CC_210.8.pdf",
+   "text_chars": 27421,
+   "items": [
+    "elec-02-voltage-drop",
+    "elec-03-gfci",
+    "elec-06-detached-garage",
+    "elec-15-replace-receptacle",
+    "candidate"
+   ],
+   "index_sources": [
+    "mikeholt.com/23_CC_210.8.pdf"
+   ],
+   "passages": 46
+  },
+  {
+   "id": "mikeholt.com/23CC_Summaries.pdf",
+   "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+   "final_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+   "http_status": 200,
+   "bytes": 660325,
+   "sha256": "98b38f48640018d29f15d6b91fc7ec74877504e91206c017e604e4e9843aa610",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 30,
+   "doc_title": null,
+   "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted",
+   "file": "orig/mikeholt.com/23CC_Summaries.pdf",
+   "text_file": "text/mikeholt.com/23CC_Summaries.pdf",
+   "text_chars": 129491,
+   "items": [
+    "elec-02-voltage-drop",
+    "elec-06-detached-garage",
+    "elec-08-main-derate",
+    "elec-09-supply-side",
+    "elec-10-rapid-shutdown",
+    "elec-11-generator-backfeed",
+    "candidate"
+   ],
+   "index_sources": [
+    "mikeholt.com/23CC_Summaries.pdf"
+   ],
+   "passages": 192
+  },
+  {
+   "id": "iaeimagazine.org/powering-forward-major-changes-in-the-2023-nec",
+   "title": "IAEI Magazine - Powering Forward: Major Changes in the 2023 NEC",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+   "final_url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+   "http_status": 200,
+   "bytes": 148220,
+   "sha256": "3ab6a3eb4a080b578e6520d862b23f5aab28ce955972598404c05a3c47a97910",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Powering Forward: Major Changes in the 2023 NEC\u00ae \u2013 IAEI Magazine",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/iaeimagazine.org/powering-forward-major-changes-in-the-2023-nec",
+   "text_file": "text/iaeimagazine.org/powering-forward-major-changes-in-the-2023-nec",
+   "text_chars": 25106,
+   "items": [
+    "elec-03-gfci",
+    "elec-04-afci",
+    "elec-10-rapid-shutdown"
+   ],
+   "index_sources": [
+    "iaeimagazine.org/powering-forward-major-changes-in-the-2023-nec"
+   ],
+   "passages": 34
+  },
+  {
+   "id": "iaeimagazine.org/gfci-protection-and-the-2020-nec",
+   "title": "IAEI Magazine - GFCI Protection and the 2020 NEC",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://iaeimagazine.org/features/systems/gfci-protection-and-the-2020-nec/",
+   "final_url": "https://iaeimagazine.org/issue/january2020/gfci-protection-and-the-2020-nec/",
+   "http_status": 200,
+   "bytes": 126689,
+   "sha256": "7658e3a73001ca915906e3094520dcbba9c2ec749e8b85ac144a0c69ec597f7b",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "GFCI Protection and the 2020 NEC \u2013 IAEI Magazine",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/iaeimagazine.org/gfci-protection-and-the-2020-nec",
+   "text_file": "text/iaeimagazine.org/gfci-protection-and-the-2020-nec",
+   "text_chars": 9860,
+   "items": [
+    "elec-03-gfci"
+   ],
+   "index_sources": [
+    "iaeimagazine.org/gfci-protection-and-the-2020-nec"
+   ],
+   "passages": 19
+  },
+  {
+   "id": "ecmweb.com/practically-speaking-afci-protection-and-circuit-modifications",
+   "title": "EC&M - Practically Speaking: AFCI Protection and Circuit Modifications",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.ecmweb.com/national-electrical-code/article/55406835/practically-speaking-afci-protection-and-circuit-modifications",
+   "final_url": "https://www.ecmweb.com/national-electrical-code/article/55406835/practically-speaking-afci-protection-and-circuit-modifications",
+   "http_status": 200,
+   "bytes": 224163,
+   "sha256": "16a0e8db2deb4efe09d30469e8c86ae36a1efe6d940d8143a231b75fa1e48afa",
+   "content_type": "text/html;charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Practically Speaking: AFCI Protection and Circuit Modifications | EC&M",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/ecmweb.com/practically-speaking-afci-protection-and-circuit-modifications",
+   "text_file": "text/ecmweb.com/practically-speaking-afci-protection-and-circuit-modifications",
+   "text_chars": 5000,
+   "items": [
+    "elec-04-afci"
+   ],
+   "index_sources": [
+    "ecmweb.com/practically-speaking-afci-protection-and-circuit-modifications"
+   ],
+   "passages": 10
+  },
+  {
+   "id": "ecmweb.com/code-qa-receptacle-replacement-rules",
+   "title": "EC&M - Code Q&A: Receptacle Replacement Rules",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900771/code-qa-receptacle-replacement-rules",
+   "final_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900771/code-qa-receptacle-replacement-rules",
+   "http_status": 200,
+   "bytes": 224116,
+   "sha256": "e46a67e0ba70fb75644218e6035c2e64fa4b0bf8af8e9e37f015972bb8a8ec36",
+   "content_type": "text/html;charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Code Q&A: Receptacle Replacement Rules | EC&M",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/ecmweb.com/code-qa-receptacle-replacement-rules",
+   "text_file": "text/ecmweb.com/code-qa-receptacle-replacement-rules",
+   "text_chars": 5163,
+   "items": [
+    "elec-04-afci",
+    "elec-15-replace-receptacle"
+   ],
+   "index_sources": [
+    "ecmweb.com/code-qa-receptacle-replacement-rules"
+   ],
+   "passages": 7
+  },
+  {
+   "id": "nj-dca/model_codes_2024_adopt.pdf",
+   "title": "NJ DCA rule adoption 58 N.J.R. 8(2), R.2026 d.086 (UCC model codes incl. 2023 NEC)",
+   "domains": [
+    "construction",
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+   "http_status": 200,
+   "bytes": 201019,
+   "sha256": "dc083bd6ce0f05be2e7cdd08a76ae85666d1ad112e3ae2f1a31a318033d09906",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 31,
+   "doc_title": "Subject:",
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/model_codes_2024_adopt.pdf",
+   "text_file": "text/nj-dca/model_codes_2024_adopt.pdf",
+   "text_chars": 56004,
+   "items": [
+    "elec-04-afci",
+    "elec-06-detached-garage",
+    "elec-07-120pct",
+    "candidate",
+    "constr-05-widen-opening",
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/model_codes_2024_adopt.pdf"
+   ],
+   "passages": 63
+  },
+  {
+   "id": "ecmweb.com/code-qa-grounding-service-supplied-ac-systems",
+   "title": "EC&M - Code Q&A: Grounding Service-Supplied AC Systems",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900715/code-qa-grounding-service-supplied-ac-systems",
+   "final_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900715/code-qa-grounding-service-supplied-ac-systems",
+   "http_status": 200,
+   "bytes": 215430,
+   "sha256": "dc16d185916de6ec42d3f540fcc819c4a880d53b9664113f4f62755381c0e8e5",
+   "content_type": "text/html;charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Code Q&A: Grounding Service-Supplied AC Systems | EC&M",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/ecmweb.com/code-qa-grounding-service-supplied-ac-systems",
+   "text_file": "text/ecmweb.com/code-qa-grounding-service-supplied-ac-systems",
+   "text_chars": 4035,
+   "items": [
+    "elec-05-subpanel-bonding"
+   ],
+   "index_sources": [
+    "ecmweb.com/code-qa-grounding-service-supplied-ac-systems"
+   ],
+   "passages": 6
+  },
+  {
+   "id": "mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+   "title": "Mike Holt - Service Equipment Grounding",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+   "final_url": "https://www.mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+   "http_status": 200,
+   "bytes": 26798,
+   "sha256": "0fe2e403751caa5ea23637b2950de64a22f80c76ed90ea2724fce76941bb9e5a",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Mike Holt Service Equipment Grounding (3-14-2K)",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+   "text_file": "text/mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+   "text_chars": 5393,
+   "items": [
+    "elec-05-subpanel-bonding"
+   ],
+   "index_sources": [
+    "mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php"
+   ],
+   "passages": 8
+  },
+  {
+   "id": "iaeimagazine.org/two-buildings-common-service-grounding-requirements",
+   "title": "IAEI Magazine - Two Buildings, Common Service: Grounding Requirements",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://iaeimagazine.org/features/two-buildings-common-service-grounding-requirements/",
+   "final_url": "https://iaeimagazine.org/2008/september2008/two-buildings-common-service-grounding-requirements/",
+   "http_status": 200,
+   "bytes": 128114,
+   "sha256": "12eed3b94fe6bed31205a5127925d0418d93cba96eebdc28d95f92e2f4a01a52",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Two Buildings \u2013 Common Service, Grounding Requirements \u2013 IAEI Magazine",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/iaeimagazine.org/two-buildings-common-service-grounding-requirements",
+   "text_file": "text/iaeimagazine.org/two-buildings-common-service-grounding-requirements",
+   "text_chars": 11305,
+   "items": [
+    "elec-06-detached-garage"
+   ],
+   "index_sources": [
+    "iaeimagazine.org/two-buildings-common-service-grounding-requirements"
+   ],
+   "passages": 25
+  },
+  {
+   "id": "ecmweb.com/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+   "title": "EC&M - Stumped by the Code? Installing a Grounding Electrode Using Ground Rods",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://ecmweb.com/national-electrical-code/qa/article/20902605/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+   "final_url": "https://www.ecmweb.com:443/national-electrical-code/qa/article/20902605/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+   "http_status": 200,
+   "bytes": 227751,
+   "sha256": "bb9c557bb5aaa7b8adc79b17fcc2e02ece25f2e09ee2ec2364e35f6caa2ddfbc",
+   "content_type": "text/html;charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Stumped by the Code? Installing a Grounding Electrode Using Ground Rods | EC&M",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/ecmweb.com/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+   "text_file": "text/ecmweb.com/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+   "text_chars": 5182,
+   "items": [
+    "elec-06-detached-garage"
+   ],
+   "index_sources": [
+    "ecmweb.com/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods"
+   ],
+   "passages": 7
+  },
+  {
+   "id": "forums.mikeholt.com/225-31-b.2582677",
+   "title": "Mike Holt Forum - thread '225.31(B)'",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://forums.mikeholt.com/threads/225-31-b.2582677/",
+   "final_url": "https://forums.mikeholt.com/threads/225-31-b.2582677/",
+   "http_status": 200,
+   "bytes": 72607,
+   "sha256": "ce91cd981bf7940bafdcd7d4c785d6bc54d36a77477784497eda3fc12eb353a5",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "225.31(B) | Mike Holt's Forum",
+   "licence_note": "free to read, copyrighted user forum post (not authoritative)",
+   "file": "orig/forums.mikeholt.com/225-31-b.2582677",
+   "text_file": "text/forums.mikeholt.com/225-31-b.2582677",
+   "text_chars": 3535,
+   "items": [
+    "elec-06-detached-garage"
+   ],
+   "index_sources": [
+    "forums.mikeholt.com/225-31-b.2582677"
+   ],
+   "passages": 4
+  },
+  {
+   "id": "greenlancer.com/120-rule-for-solar",
+   "title": "GreenLancer - The 120% Rule for Solar: NEC 705.12",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.greenlancer.com/post/120-rule-for-solar",
+   "final_url": "https://www.greenlancer.com/post/120-rule-for-solar",
+   "http_status": 200,
+   "bytes": 1037187,
+   "sha256": "4c65c33b4defd864788e93586a5719060f000deb1ae6f4158cf2990dabc76c10",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "The 120% Rule for Solar: NEC 705.12 Calculator and Guide",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/greenlancer.com/120-rule-for-solar",
+   "text_file": "text/greenlancer.com/120-rule-for-solar",
+   "text_chars": 23008,
+   "items": [
+    "elec-07-120pct",
+    "elec-08-main-derate",
+    "elec-09-supply-side"
+   ],
+   "index_sources": [
+    "greenlancer.com/120-rule-for-solar"
+   ],
+   "passages": 33
+  },
+  {
+   "id": "electricallicenserenewal.com/NEC-Content.php_sectionID_972_0",
+   "title": "ElectricalLicenseRenewal.com - 2020 NEC 705.12(B)(3) Busbars",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.electricallicenserenewal.com/Electrical-Continuing-Education-Courses/NEC-Content.php?sectionID=972.0",
+   "final_url": "https://www.electricallicenserenewal.com/Electrical-Continuing-Education-Courses/NEC-Content.php?sectionID=972.0",
+   "http_status": 200,
+   "bytes": 31985,
+   "sha256": "5164dfe5e667901b76e4636a998d53f227f89c2eb16edc8eb6014e3501f2d756",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "705.12(B)(3) Busbars.",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/electricallicenserenewal.com/NEC-Content.php_sectionID_972_0",
+   "text_file": "text/electricallicenserenewal.com/NEC-Content.php_sectionID_972_0",
+   "text_chars": 7261,
+   "items": [
+    "elec-07-120pct",
+    "elec-08-main-derate"
+   ],
+   "index_sources": [
+    "electricallicenserenewal.com/NEC-Content.php_sectionID_972_0"
+   ],
+   "passages": 12
+  },
+  {
+   "id": "greenlancer.com/solar-labeling-requirements",
+   "title": "GreenLancer - Solar Labeling Requirements: NEC 690 and 705",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.greenlancer.com/post/solar-labeling-requirements",
+   "final_url": "https://www.greenlancer.com/post/solar-labeling-requirements",
+   "http_status": 200,
+   "bytes": 1040788,
+   "sha256": "1c137981c3d8caf1fb81f3e6f8f0fc376fda307d3556e78b142b89ec6ce25dfb",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Solar Labeling Requirements: NEC 690 and 705 Label Guide",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/greenlancer.com/solar-labeling-requirements",
+   "text_file": "text/greenlancer.com/solar-labeling-requirements",
+   "text_chars": 20511,
+   "items": [
+    "elec-07-120pct",
+    "elec-10-rapid-shutdown"
+   ],
+   "index_sources": [
+    "greenlancer.com/solar-labeling-requirements"
+   ],
+   "passages": 27
+  },
+  {
+   "id": "nj.pseg.com/applicationprocess",
+   "title": "PSE&G (NJ) - Building Your Solar Installation (application process)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+   "final_url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+   "http_status": 200,
+   "bytes": 308007,
+   "sha256": "ab1fec0ac7dd0fef6efb98705560e145c05544a2bd979b345aa87091398eb37b",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Building & Connecting Your Home Solar System - PSE&G",
+   "licence_note": "utility web page, free to read, copyrighted",
+   "file": "orig/nj.pseg.com/applicationprocess",
+   "text_file": "text/nj.pseg.com/applicationprocess",
+   "text_chars": 12116,
+   "items": [
+    "elec-07-120pct",
+    "elec-08-main-derate",
+    "elec-09-supply-side",
+    "candidate"
+   ],
+   "index_sources": [
+    "nj.pseg.com/applicationprocess"
+   ],
+   "passages": 16
+  },
+  {
+   "id": "law.cornell.edu/N-J-A-C-14-8-5-2",
+   "title": "N.J.A.C. 14:8-5.2 General interconnection provisions (Cornell LII)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+   "final_url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+   "http_status": 200,
+   "bytes": 35067,
+   "sha256": "a2b36dfbc82ea9bb2edb10a544f8514948619a31e8ef80598278e92a8e1334e3",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "N.J. Admin. Code \u00a7 14:8-5.2 - General interconnection provisions | State Regulations | US Law | LII / Legal Information Institute",
+   "licence_note": "state regulation text, public domain (LII copy)",
+   "file": "orig/law.cornell.edu/N-J-A-C-14-8-5-2",
+   "text_file": "text/law.cornell.edu/N-J-A-C-14-8-5-2",
+   "text_chars": 5797,
+   "items": [
+    "elec-07-120pct",
+    "elec-09-supply-side",
+    "candidate"
+   ],
+   "index_sources": [
+    "law.cornell.edu/N-J-A-C-14-8-5-2"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "ecmweb.com/code-qa-fuse-and-breaker-ratings",
+   "title": "EC&M - Code Q&A: Fuse and Breaker Ratings",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20904390/code-qa-fuse-and-breaker-ratings",
+   "final_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20904390/code-qa-fuse-and-breaker-ratings",
+   "http_status": 200,
+   "bytes": 222042,
+   "sha256": "805675fa81d4ae734c34d5a20fac8a3ea811c40f179a4d56eace44edbbb5d988",
+   "content_type": "text/html;charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Code Q&A: Fuse and Breaker Ratings | EC&M",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/ecmweb.com/code-qa-fuse-and-breaker-ratings",
+   "text_file": "text/ecmweb.com/code-qa-fuse-and-breaker-ratings",
+   "text_chars": 3501,
+   "items": [
+    "elec-08-main-derate"
+   ],
+   "index_sources": [
+    "ecmweb.com/code-qa-fuse-and-breaker-ratings"
+   ],
+   "passages": 5
+  },
+  {
+   "id": "mikeholt.com/20SOLAR_690.12.pdf",
+   "title": "Mike Holt, Understanding 2020 NEC Requirements for Solar PV and ESS - 690.12",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.mikeholt.com/files/PDF/20SOLAR_690.12.pdf",
+   "final_url": "https://www.mikeholt.com/files/PDF/20SOLAR_690.12.pdf",
+   "http_status": 200,
+   "bytes": 351826,
+   "sha256": "d1384b5c41d48801c24d94f6c48979a9f1fabf1a6dbf68f92a011345521604f9",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": null,
+   "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted",
+   "file": "orig/mikeholt.com/20SOLAR_690.12.pdf",
+   "text_file": "text/mikeholt.com/20SOLAR_690.12.pdf",
+   "text_chars": 6580,
+   "items": [
+    "elec-10-rapid-shutdown",
+    "candidate"
+   ],
+   "index_sources": [
+    "mikeholt.com/20SOLAR_690.12.pdf"
+   ],
+   "passages": 10
+  },
+  {
+   "id": "iaeimagazine.org/nec-rapid-shutdown-requirements-and-ul-3741",
+   "title": "IAEI Magazine - NEC Rapid Shutdown Requirements and UL 3741",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://iaeimagazine.org/electrical-fundamentals/nec-rapid-shutdown-requirements-and-ul-3741/",
+   "final_url": "https://iaeimagazine.org/electrical-fundamentals/nec-rapid-shutdown-requirements-and-ul-3741/",
+   "http_status": 200,
+   "bytes": 131315,
+   "sha256": "7d132ca13a7aacd44d2c60b5a5d8981a0563db52e5a7f8e238c8f33a84d6477f",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "NEC Rapid Shutdown Requirements and UL 3741 \u2013 IAEI Magazine",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/iaeimagazine.org/nec-rapid-shutdown-requirements-and-ul-3741",
+   "text_file": "text/iaeimagazine.org/nec-rapid-shutdown-requirements-and-ul-3741",
+   "text_chars": 13767,
+   "items": [
+    "elec-10-rapid-shutdown"
+   ],
+   "index_sources": [
+    "iaeimagazine.org/nec-rapid-shutdown-requirements-and-ul-3741"
+   ],
+   "passages": 28
+  },
+  {
+   "id": "cpsc.gov/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+   "title": "CPSC Safety Alert - Portable Generator Hazards (Pub. 5123)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+   "final_url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+   "http_status": 200,
+   "bytes": 220471,
+   "sha256": "b382062e22eaad55a455d5452daba0c71cf2f11cf87520ce7361509d436aea99",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 1,
+   "doc_title": "5123_SafetyAlert_PortableGenerators_102021_0",
+   "licence_note": "US federal government work (CPSC) - public domain",
+   "file": "orig/cpsc.gov/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+   "text_file": "text/cpsc.gov/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+   "text_chars": 6467,
+   "items": [
+    "elec-11-generator-backfeed",
+    "candidate"
+   ],
+   "index_sources": [
+    "cpsc.gov/5123_SafetyAlert_PortableGenerators_102021_0.pdf"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "cpsc.gov/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+   "title": "CPSC news release (2024) - Stay Safe While Staying Warm This Winter",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.cpsc.gov/Newsroom/News-Releases/2024/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+   "final_url": "https://www.cpsc.gov/Newsroom/News-Releases/2024/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+   "http_status": 200,
+   "bytes": 65264,
+   "sha256": "83648f8e749426ceeca37521e3ff65a80bc9557b05d7ad87abb1b3363cdf6a2e",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Stay Safe, While Staying Warm This Winter; CPSC Warns Consumers to be Cautious When Using Generators, Furnaces and Space Heaters | CPSC.govLock",
+   "licence_note": "US federal government work (CPSC) - public domain",
+   "file": "orig/cpsc.gov/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+   "text_file": "text/cpsc.gov/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+   "text_chars": 6964,
+   "items": [
+    "elec-11-generator-backfeed"
+   ],
+   "index_sources": [
+    "cpsc.gov/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters"
+   ],
+   "passages": 11
+  },
+  {
+   "id": "forums.mikeholt.com/post_1835160",
+   "title": "Mike Holt Forum - 408.36(D) backfed breakers",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://forums.mikeholt.com/goto/post?id=1835160",
+   "final_url": "https://forums.mikeholt.com/threads/408-36-d.117953/#post-1835160",
+   "http_status": 200,
+   "bytes": 145132,
+   "sha256": "520513aca9b81b36f0883f561e63967c65416427fc7bba06cca6703c18f4b072",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "408.36 (D) | Mike Holt's Forum",
+   "licence_note": "free to read, copyrighted user forum post (not authoritative)",
+   "file": "orig/forums.mikeholt.com/post_1835160",
+   "text_file": "text/forums.mikeholt.com/post_1835160",
+   "text_chars": 9167,
+   "items": [
+    "elec-11-generator-backfeed"
+   ],
+   "index_sources": [
+    "forums.mikeholt.com/post_1835160"
+   ],
+   "passages": 13
+  },
+  {
+   "id": "mikeholt.com/23_SOLAR_Article_625.pdf",
+   "title": "Mike Holt, Understanding 2023 NEC Requirements for Solar PV and ESS - Article 625",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.mikeholt.com/files/PDF/23_SOLAR_Article_625.pdf",
+   "final_url": "https://www.mikeholt.com/files/PDF/23_SOLAR_Article_625.pdf",
+   "http_status": 200,
+   "bytes": 1100581,
+   "sha256": "b0a8326b07230069447bdefc806cd4dbec1c4ef91ec6738072f803a3b8ad57fe",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 7,
+   "doc_title": null,
+   "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted",
+   "file": "orig/mikeholt.com/23_SOLAR_Article_625.pdf",
+   "text_file": "text/mikeholt.com/23_SOLAR_Article_625.pdf",
+   "text_chars": 18010,
+   "items": [
+    "elec-14-evse",
+    "candidate"
+   ],
+   "index_sources": [
+    "mikeholt.com/23_SOLAR_Article_625.pdf"
+   ],
+   "passages": 34
+  },
+  {
+   "id": "open-exam-prep.com/conductor-ampacity",
+   "title": "Open Exam Prep study guide 7.1 - Conductor Ampacity (Table 310.16)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://open-exam-prep.com/study-guides/va-electrician/conductors-and-cables/conductor-ampacity",
+   "final_url": "https://open-exam-prep.com/study-guides/va-electrician/conductors-and-cables/conductor-ampacity",
+   "http_status": 200,
+   "bytes": 279896,
+   "sha256": "67c4b82ec542dc1b099ae27e04e35670eea4239aedeb2520070252b67a378d05",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Conductor Ampacity \u2014 Free VA Journeyman Electrician Guide 2026 | OpenExamPrep",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/open-exam-prep.com/conductor-ampacity",
+   "text_file": "text/open-exam-prep.com/conductor-ampacity",
+   "text_chars": 6982,
+   "items": [
+    "elec-14-evse"
+   ],
+   "index_sources": [
+    "open-exam-prep.com/conductor-ampacity"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "iaeimagazine.org/are-there-any-other-such-receptacle-replacement-requirements",
+   "title": "IAEI Magazine - Are there any other such receptacle replacement requirements?",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://iaeimagazine.org/columns/focus-on-the-code/are-there-any-other-such-receptacle-replacement-requirements/",
+   "final_url": "https://iaeimagazine.org/columns/focus-on-the-code/are-there-any-other-such-receptacle-replacement-requirements/",
+   "http_status": 200,
+   "bytes": 117815,
+   "sha256": "0870a3eaae03b8ad268a36a0f5175aab5a55e080c9cc84e38b0b1a7f27b3e819",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Are there any other such receptacle replacement requirements? \u2013 IAEI Magazine",
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "file": "orig/iaeimagazine.org/are-there-any-other-such-receptacle-replacement-requirements",
+   "text_file": "text/iaeimagazine.org/are-there-any-other-such-receptacle-replacement-requirements",
+   "text_chars": 3632,
+   "items": [
+    "elec-15-replace-receptacle"
+   ],
+   "index_sources": [
+    "iaeimagazine.org/are-there-any-other-such-receptacle-replacement-requirements"
+   ],
+   "passages": 6
+  },
+  {
+   "id": "nj-dca/current.shtml",
+   "title": "NJ DCA - Current codes adopted under the UCC",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/codreg/current.shtml",
+   "final_url": "https://www.nj.gov/dca/codes/codreg/current.shtml",
+   "http_status": 200,
+   "bytes": 44338,
+   "sha256": "49ed065181b193adad9540eb01e306bd2710f58c194796fcb7c9665af05bda88",
+   "content_type": "text/html",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "New Jersey Department of Community Affairs | Current Construction Codes",
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/current.shtml",
+   "text_file": "text/nj-dca/current.shtml",
+   "text_chars": 2269,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/current.shtml"
+   ],
+   "passages": 3
+  },
+  {
+   "id": "nj-dca/NJ_Model_Code_Adoptions.pdf",
+   "title": "NJ DCA - New Jersey Model Code Adoption History",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/codreg/pdf_regs_former/NJ_Model_Code_Adoptions.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/codreg/pdf_regs_former/NJ_Model_Code_Adoptions.pdf",
+   "http_status": 200,
+   "bytes": 208549,
+   "sha256": "52a86272a7181a5d5fc2eeb01644d2e8aac18143415928928d994ada5ac71b96",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 1,
+   "doc_title": null,
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/NJ_Model_Code_Adoptions.pdf",
+   "text_file": "text/nj-dca/NJ_Model_Code_Adoptions.pdf",
+   "text_chars": 9789,
+   "items": [
+    "candidate"
+   ],
+   "text_note": "kept despite check (low letter ratio 0.28 (non-space)): tabular but real text",
+   "index_sources": [
+    "nj-dca/NJ_Model_Code_Adoptions.pdf"
+   ],
+   "passages": 14
+  },
+  {
+   "id": "nj-dca/rule_proposals_adoptions.shtml",
+   "title": "NJ DCA - UCC rule proposals and adoptions index",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/codreg/rule_proposals_adoptions.shtml",
+   "final_url": "https://www.nj.gov/dca/codes/codreg/rule_proposals_adoptions.shtml",
+   "http_status": 200,
+   "bytes": 87639,
+   "sha256": "35e85d7408b3838ee28712234dd20c6b2bd025a07ecb7e32bef0fbf7b074fe5a",
+   "content_type": "text/html",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "New Jersey Department of Community Affairs |",
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/rule_proposals_adoptions.shtml",
+   "text_file": "text/nj-dca/rule_proposals_adoptions.shtml",
+   "text_chars": 11588,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/rule_proposals_adoptions.shtml"
+   ],
+   "passages": 14
+  },
+  {
+   "id": "nj-dca/bulletins.shtml",
+   "title": "NJ DCA - UCC bulletins index",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/resources/bulletins.shtml",
+   "final_url": "https://www.nj.gov/dca/codes/resources/bulletins.shtml",
+   "http_status": 200,
+   "bytes": 56584,
+   "sha256": "aeb2baf03f3b42c8cfc17835b089506853402177c8ecc07684cfb5cab7f8aa6b",
+   "content_type": "text/html",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "New Jersey Department of Community Affairs | Bulletins",
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/bulletins.shtml",
+   "text_file": "text/nj-dca/bulletins.shtml",
+   "text_chars": 6482,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/bulletins.shtml"
+   ],
+   "passages": 7
+  },
+  {
+   "id": "nj-dca/2024_prop_p1.pdf",
+   "title": "NJ DCA 2024 rule proposal (model code proposal, PDF)",
+   "domains": [
+    "construction",
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_proposals/2024_prop_p1.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_proposals/2024_prop_p1.pdf",
+   "http_status": 200,
+   "bytes": 1184499,
+   "sha256": "efc3b164e04c0be7fea4e804e2072712f97046a73a5b0502276f75aa68b5243d",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 142,
+   "doc_title": "Microsoft Word - (F) PRN 2025-136 (DCA 5_23-3.14)",
+   "licence_note": "New Jersey state government work; public record, free to read/redistribute",
+   "file": "orig/nj-dca/2024_prop_p1.pdf",
+   "text_file": "text/nj-dca/2024_prop_p1.pdf",
+   "text_chars": 235028,
+   "items": [
+    "candidate",
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/2024_prop_p1.pdf"
+   ],
+   "passages": 261
+  },
+  {
+   "id": "nj-bpu/PRN_2024-067_grid_modernization_proposal.pdf",
+   "title": "NJ BPU - Grid Modernization notice of proposal, N.J.A.C. 14:8 (PRN 2024-067)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.nj.gov/bpu/pdf/rules/PRN%202024-067%20(56%20N.J.R.%20993(a))%20Chapter%208%20-%20Renewable%20Energy%20and%20Energy%20Efficiency%20(Grid%20Modernization%20Notice%20of%20Proposal).pdf",
+   "final_url": "https://www.nj.gov/bpu/pdf/rules/PRN%202024-067%20(56%20N.J.R.%20993(a))%20Chapter%208%20-%20Renewable%20Energy%20and%20Energy%20Efficiency%20(Grid%20Modernization%20Notice%20of%20Proposal).pdf",
+   "http_status": 200,
+   "bytes": 307082,
+   "sha256": "3f26b1ba507bf5884bce9d23175a0f081b121ac8702afba1c70d7e5c329be976",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 15,
+   "doc_title": null,
+   "licence_note": "NJ state government work",
+   "file": "orig/nj-bpu/PRN_2024-067_grid_modernization_proposal.pdf",
+   "text_file": "text/nj-bpu/PRN_2024-067_grid_modernization_proposal.pdf",
+   "text_chars": 174978,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-bpu/PRN_2024-067_grid_modernization_proposal.pdf"
+   ],
+   "passages": 212
+  },
+  {
+   "id": "nj.pseg.com/interconnectionapplication-level1.ashx",
+   "title": "PSE&G Level 1 interconnection application (NJ)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://nj.pseg.com/-/media/pseg/global/gathercontentdocuments/4-4-1applicationprocess/interconnectionapplication-level1.ashx",
+   "final_url": "https://nj.pseg.com/-/media/pseg/global/gathercontentdocuments/4-4-1applicationprocess/interconnectionapplication-level1.ashx",
+   "http_status": 200,
+   "bytes": 1232055,
+   "sha256": "286e3a2f48c9c55d0ef13d24d632fef76e0531d83afa47667fef31c29da69227",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 11,
+   "doc_title": "Microsoft Word - PSEG Level 1 - Interconnection Application-Agreement AS 10_19_10.doc",
+   "licence_note": "utility document, free to read, copyrighted",
+   "file": "orig/nj.pseg.com/interconnectionapplication-level1.ashx",
+   "text_file": "text/nj.pseg.com/interconnectionapplication-level1.ashx",
+   "text_chars": 28152,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj.pseg.com/interconnectionapplication-level1.ashx"
+   ],
+   "passages": 44
+  },
+  {
+   "id": "oru.com/applying-for-private-generation-interconnection-in-new-jersey",
+   "title": "Orange & Rockland (Rockland Electric) - Applying for private generation interconnection in New Jersey",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.oru.com/en/save-money/using-private-generation-energy-sources/applying-for-private-generation-interconnection-in-new-jersey",
+   "final_url": "https://www.oru.com/en/save-money/using-private-generation-energy-sources/applying-for-private-generation-interconnection-in-new-jersey",
+   "http_status": 200,
+   "bytes": 115032,
+   "sha256": "240156dc6789e82d229926f4a74e2f6bc31d687db446bdd2f774b08e8e05a43b",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Applying for Private Generation Interconnection in New Jersey | Orange & Rockland",
+   "licence_note": "utility web page, free to read, copyrighted",
+   "file": "orig/oru.com/applying-for-private-generation-interconnection-in-new-jersey",
+   "text_file": "text/oru.com/applying-for-private-generation-interconnection-in-new-jersey",
+   "text_chars": 3687,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "oru.com/applying-for-private-generation-interconnection-in-new-jersey"
+   ],
+   "passages": 4
+  },
+  {
+   "id": "cpsc.gov/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+   "title": "CPSC - Stationary Generators: The Carbon Monoxide Poisoning Hazard (report)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://www.cpsc.gov/s3fs-public/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+   "final_url": "https://www.cpsc.gov/s3fs-public/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+   "http_status": 200,
+   "bytes": 4868701,
+   "sha256": "de5674ed2098f9bc8e116ddcf7c1cf7ced922e6e607b82b85c31d9f092ce659e",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 32,
+   "doc_title": "Subject:",
+   "licence_note": "US federal government work (CPSC) - public domain",
+   "file": "orig/cpsc.gov/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+   "text_file": "text/cpsc.gov/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+   "text_chars": 109347,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "cpsc.gov/Report-on-stationary-gen-CO-hazard-FINAL.pdf"
+   ],
+   "passages": 165
+  },
+  {
+   "id": "portal.ct.gov/pv-rapid-shutdown-advisory-memo-121918.pdf",
+   "title": "Connecticut DAS Office of State Building Inspector - PV rapid shutdown advisory memo (12/19/18)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://portal.ct.gov/-/media/das/office-of-state-building-inspector/advisories/pv-rapid-shutdown-advisory-memo-121918.pdf",
+   "final_url": "https://portal.ct.gov/-/media/das/office-of-state-building-inspector/advisories/pv-rapid-shutdown-advisory-memo-121918.pdf",
+   "http_status": 200,
+   "bytes": 517965,
+   "sha256": "af0e8e3393c1edbea7a40e78efe1ea88aa0e97def34738cb38edc5c7f28c24e5",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": "Date:",
+   "licence_note": "CT state government work",
+   "file": "orig/portal.ct.gov/pv-rapid-shutdown-advisory-memo-121918.pdf",
+   "text_file": "text/portal.ct.gov/pv-rapid-shutdown-advisory-memo-121918.pdf",
+   "text_chars": 3579,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "portal.ct.gov/pv-rapid-shutdown-advisory-memo-121918.pdf"
+   ],
+   "passages": 5
+  },
+  {
+   "id": "docinfofiles.nfpa.org/TIA_70_26_2.pdf",
+   "title": "NFPA TIA 70-26-2 (2026 NEC 690.12(C) initiation device)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/TIA_70_26_2.pdf",
+   "final_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/TIA_70_26_2.pdf",
+   "http_status": 200,
+   "bytes": 358710,
+   "sha256": "f5c05ec7d0500c924c0e3f8c4c46a4cf66cc5ce40ab742546613e99623cf9201",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 1,
+   "doc_title": "Author:          Baio, Debbie",
+   "licence_note": "NFPA, free to read, copyrighted",
+   "file": "orig/docinfofiles.nfpa.org/TIA_70_26_2.pdf",
+   "text_file": "text/docinfofiles.nfpa.org/TIA_70_26_2.pdf",
+   "text_chars": 1516,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "docinfofiles.nfpa.org/TIA_70_26_2.pdf"
+   ],
+   "passages": 2
+  },
+  {
+   "id": "dpnr.vi.gov/DPNR-2020-NEC-Code-Changes-.pdf",
+   "title": "US Virgin Islands DPNR - 2020 NEC Code Changes (PDF)",
+   "domains": [
+    "electrical"
+   ],
+   "url": "https://dpnr.vi.gov/wp-content/uploads/2022/11/DPNR-2020-NEC-Code-Changes-.pdf",
+   "final_url": "https://dpnr.vi.gov/wp-content/uploads/2022/11/DPNR-2020-NEC-Code-Changes-.pdf",
+   "http_status": 200,
+   "bytes": 335629,
+   "sha256": "ce08f9bff94d4d1d1351faacd418070fda2140662c6b03561aca723125673364",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 6,
+   "doc_title": null,
+   "licence_note": "territorial government document, free to read",
+   "file": "orig/dpnr.vi.gov/DPNR-2020-NEC-Code-Changes-.pdf",
+   "text_file": "text/dpnr.vi.gov/DPNR-2020-NEC-Code-Changes-.pdf",
+   "text_chars": 6892,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "dpnr.vi.gov/DPNR-2020-NEC-Code-Changes-.pdf"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "weh.maritime.edu/DA6-BeamFormulas.pdf",
+   "title": "AWC Design Aid No. 6, Beam Design Formulas with Shear and Moment Diagrams (2007; unofficial mirror)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://weh.maritime.edu/mechanics/images/DA6-BeamFormulas.pdf",
+   "final_url": "https://weh.maritime.edu/mechanics/images/DA6-BeamFormulas.pdf",
+   "http_status": 200,
+   "bytes": 474419,
+   "sha256": "3b1bc05a6ad166957016453530fa038952f01b0663d5f4bc12dc0758b4390f78",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 20,
+   "doc_title": "DA6-BeamFormulas.pmd",
+   "licence_note": "AWC/AF&PA copyright, free; this is a third-party mirror, not awc.org",
+   "file": "orig/weh.maritime.edu/DA6-BeamFormulas.pdf",
+   "text_file": "text/weh.maritime.edu/DA6-BeamFormulas.pdf",
+   "text_chars": 27603,
+   "items": [
+    "constr-02-girder",
+    "constr-14-point-load",
+    "candidate"
+   ],
+   "index_sources": [
+    "weh.maritime.edu/DA6-BeamFormulas.pdf"
+   ],
+   "passages": 34
+  },
+  {
+   "id": "law.cornell.edu/N-J-A-C-5-23-2-7",
+   "title": "N.J.A.C. 5:23-2.7 Ordinary maintenance (Cornell LII)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://law.cornell.edu/regulations/new-jersey/N-J-A-C-5-23-2-7",
+   "final_url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-5-23-2-7",
+   "http_status": 200,
+   "bytes": 51800,
+   "sha256": "4a6a36746c61ba7447b856096e7ec327a8615ef9d32b9c078e0535c4ef8f1ec3",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "N.J. Admin. Code \u00a7 5:23-2.7 - Ordinary maintenance | State Regulations | US Law | LII / Legal Information Institute",
+   "licence_note": "state regulation text (public law); LII page free",
+   "file": "orig/law.cornell.edu/N-J-A-C-5-23-2-7",
+   "text_file": "text/law.cornell.edu/N-J-A-C-5-23-2-7",
+   "text_chars": 15739,
+   "items": [
+    "constr-05-widen-opening",
+    "constr-12-rafter-thrust",
+    "constr-13-deck-ledger"
+   ],
+   "index_sources": [
+    "law.cornell.edu/N-J-A-C-5-23-2-7"
+   ],
+   "passages": 20
+  },
+  {
+   "id": "thisoldhouse.com/how-to-remove-a-load-bearing-wall",
+   "title": "This Old House: How to Remove a Load-Bearing Wall (secondary source)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.thisoldhouse.com/walls/how-to-remove-a-load-bearing-wall",
+   "final_url": "https://www.thisoldhouse.com/walls/how-to-remove-a-load-bearing-wall",
+   "http_status": 200,
+   "bytes": 235441,
+   "sha256": "c367e07283bd082d225e4d22a3c69a09a9cf1201e4420e97c70cb4be65f80c75",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "How to Remove a Load-Bearing Wall - This Old HousePlayPlay",
+   "licence_note": "commercial publisher, free to read, copyrighted; secondary",
+   "file": "orig/thisoldhouse.com/how-to-remove-a-load-bearing-wall",
+   "text_file": "text/thisoldhouse.com/how-to-remove-a-load-bearing-wall",
+   "text_chars": 2429,
+   "items": [
+    "constr-05-widen-opening"
+   ],
+   "index_sources": [
+    "thisoldhouse.com/how-to-remove-a-load-bearing-wall"
+   ],
+   "passages": 3
+  },
+  {
+   "id": "seblog.strongtie.com/pick-connector-series-selecting-fasteners",
+   "title": "Simpson Strong-Tie Structural Engineering Blog: How to Pick a Connector Series (Sept 2016)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://seblog.strongtie.com/2016/09/pick-connector-series-selecting-fasteners/",
+   "final_url": "https://seblog.strongtie.com/2016/09/pick-connector-series-selecting-fasteners/",
+   "http_status": 200,
+   "bytes": 127956,
+   "sha256": "8f37befaa4bad046bd15ad83cfab7f0d66cc6bdf8dedecd098f0274ed392263a",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "How to Pick a Connector Series \u2013 Selecting Fasteners -",
+   "licence_note": "manufacturer content, free to read, copyrighted",
+   "file": "orig/seblog.strongtie.com/pick-connector-series-selecting-fasteners",
+   "text_file": "text/seblog.strongtie.com/pick-connector-series-selecting-fasteners",
+   "text_chars": 10324,
+   "items": [
+    "constr-09-hanger-fasteners"
+   ],
+   "index_sources": [
+    "seblog.strongtie.com/pick-connector-series-selecting-fasteners"
+   ],
+   "passages": 16
+  },
+  {
+   "id": "blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners",
+   "title": "Simpson Strong-Tie blog: Connectors and Fasteners Make the Strongest Partners (Aug 28 2018)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners/",
+   "final_url": "https://blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners/",
+   "http_status": 200,
+   "bytes": 188208,
+   "sha256": "0cc43fc74fd682730dcb2953bd00801092f2d3389888338dc17ef067d1cd47f8",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Simpson Strong-Tie Connectors and Fasteners Make the Strongest Partners - Building Strong",
+   "licence_note": "manufacturer content, free to read, copyrighted",
+   "file": "orig/blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners",
+   "text_file": "text/blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners",
+   "text_chars": 8644,
+   "items": [
+    "constr-09-hanger-fasteners"
+   ],
+   "index_sources": [
+    "blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners"
+   ],
+   "passages": 15
+  },
+  {
+   "id": "seblog.strongtie.com/fastener-substitutions-in-connectors-where-we-started-and-where-we-are",
+   "title": "Simpson Strong-Tie SE Blog: Fastener Substitutions in Connectors (P. McEntee, July 2025)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://seblog.strongtie.com/2025/07/fastener-substitutions-in-connectors-where-we-started-and-where-we-are/",
+   "final_url": "https://seblog.strongtie.com/2025/07/fastener-substitutions-in-connectors-where-we-started-and-where-we-are/",
+   "http_status": 200,
+   "bytes": 131471,
+   "sha256": "632b8bfc6bc52557cc22d7df62cfc57f64a692776183af7180ad937a82e9a876",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Fastener Substitutions in Connectors \u2014 Where We Started and Where We Are -",
+   "licence_note": "manufacturer content, free to read, copyrighted",
+   "file": "orig/seblog.strongtie.com/fastener-substitutions-in-connectors-where-we-started-and-where-we-are",
+   "text_file": "text/seblog.strongtie.com/fastener-substitutions-in-connectors-where-we-started-and-where-we-are",
+   "text_chars": 5411,
+   "items": [
+    "constr-09-hanger-fasteners"
+   ],
+   "index_sources": [
+    "seblog.strongtie.com/fastener-substitutions-in-connectors-where-we-started-and-where-we-are"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "seblog.strongtie.com/common-technical-engineering-inquiries-part-iii-fasteners",
+   "title": "Simpson Strong-Tie SE Blog: Common Technical Engineering Inquiries Part III, Fasteners (Jan 2024)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://seblog.strongtie.com/2024/01/common-technical-engineering-inquiries-part-iii-fasteners/",
+   "final_url": "https://seblog.strongtie.com/2024/01/common-technical-engineering-inquiries-part-iii-fasteners/",
+   "http_status": 200,
+   "bytes": 122895,
+   "sha256": "cd6d6aadc1d693cb0b0b25e99a3d3c80949cf55359ed451f00e632f2a512449e",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Common Technical Engineering Inquiries \u2013 Part III: Fasteners -",
+   "licence_note": "manufacturer content, free to read, copyrighted",
+   "file": "orig/seblog.strongtie.com/common-technical-engineering-inquiries-part-iii-fasteners",
+   "text_file": "text/seblog.strongtie.com/common-technical-engineering-inquiries-part-iii-fasteners",
+   "text_chars": 7576,
+   "items": [
+    "constr-09-hanger-fasteners"
+   ],
+   "index_sources": [
+    "seblog.strongtie.com/common-technical-engineering-inquiries-part-iii-fasteners"
+   ],
+   "passages": 12
+  },
+  {
+   "id": "web-media.awc.org/AWC-DCA62015-DeckGuide-1804.pdf",
+   "title": "AWC DCA 6, Prescriptive Residential Wood Deck Construction Guide (2015 IRC basis, (c) 2018)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://web-media.awc.org/wp-content/uploads/2022/02/17210514/AWC-DCA62015-DeckGuide-1804.pdf",
+   "final_url": "https://web-media.awc.org/wp-content/uploads/2022/02/17210514/AWC-DCA62015-DeckGuide-1804.pdf",
+   "http_status": 200,
+   "bytes": 3485234,
+   "sha256": "205d57b515e22aeed6b2c5c5eecd02967dbb98aa40b6f841d25fcec119b3009e",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 44,
+   "doc_title": "DCA6 Prescriptive Residential Wood Deck Construction Guide Based on 2015 IRC",
+   "licence_note": "AWC copyright, free download from awc.org (PDF encrypted against copying, text extractable)",
+   "file": "orig/web-media.awc.org/AWC-DCA62015-DeckGuide-1804.pdf",
+   "text_file": "text/web-media.awc.org/AWC-DCA62015-DeckGuide-1804.pdf",
+   "text_chars": 164587,
+   "items": [
+    "constr-13-deck-ledger",
+    "candidate"
+   ],
+   "index_sources": [
+    "web-media.awc.org/AWC-DCA62015-DeckGuide-1804.pdf"
+   ],
+   "passages": 247
+  },
+  {
+   "id": "fastenmaster.com/ledgerlok-flat-head-sell-sheet",
+   "title": "FastenMaster LedgerLOK sell sheet (cites ICC-ES ESR-1078)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://fastenmaster.com/resources/download/ledgerlok-flat-head-sell-sheet",
+   "final_url": "https://d3g5z6m6vcoqo2.cloudfront.net/resources/LedgerLOK-Flat-Head-Sell-Sheet_0221.pdf",
+   "http_status": 200,
+   "bytes": 1151543,
+   "sha256": "bb56eef72d9896042b79193a4246f2d2738455dc0edc17c42bc59cc09ad1fb9a",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": null,
+   "licence_note": "manufacturer literature, free, copyrighted",
+   "file": "orig/fastenmaster.com/ledgerlok-flat-head-sell-sheet",
+   "text_file": "text/fastenmaster.com/ledgerlok-flat-head-sell-sheet",
+   "text_chars": 5871,
+   "items": [
+    "constr-13-deck-ledger",
+    "candidate"
+   ],
+   "index_sources": [
+    "fastenmaster.com/ledgerlok-flat-head-sell-sheet"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv",
+   "title": "PEX Universe product listing: 3 in Sch 40 PVC DWV pipe (secondary source)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv",
+   "final_url": "https://pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv",
+   "http_status": 200,
+   "bytes": 568023,
+   "sha256": "a821ba6972cc8266c0a85e1353cddfaa712558f9b3182da74546b691557d7deb",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "3\" x 10 ft PVC Pipe, Schedule 40 / DWV - PexUniverse",
+   "licence_note": "retail page, free to read; secondary",
+   "file": "orig/pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv",
+   "text_file": "text/pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv",
+   "text_chars": 4190,
+   "items": [
+    "constr-15-notch-bore"
+   ],
+   "index_sources": [
+    "pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv"
+   ],
+   "passages": 5
+  },
+  {
+   "id": "nj-dca/b_19_1.pdf",
+   "title": "NJ DCA Bulletin 19-1: Ground snow, wind and seismic design loads (rev. Sept 2022)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.nj.gov/dca/codes/publications/pdf_bulletins/b_19_1.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/publications/pdf_bulletins/b_19_1.pdf",
+   "http_status": 200,
+   "bytes": 316999,
+   "sha256": "840f6274d8a040181b7b9d0f16692cf691b112e2c18f3f1f7a7ddea10d15545e",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": "Subject:",
+   "licence_note": "NJ government work, free",
+   "file": "orig/nj-dca/b_19_1.pdf",
+   "text_file": "text/nj-dca/b_19_1.pdf",
+   "text_chars": 3620,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/b_19_1.pdf"
+   ],
+   "passages": 6
+  },
+  {
+   "id": "nj-dca/grace_period_ex.pdf",
+   "title": "NJ DCA grace period explanation",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.nj.gov/dca/codes/codreg/pdf_misc_codes/grace_period_ex.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/codreg/pdf_misc_codes/grace_period_ex.pdf",
+   "http_status": 200,
+   "bytes": 125855,
+   "sha256": "11e78dd67c39da79290ebe036d6c048cfd61e81b7153a15ae01e3d5a47c08536",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": "grace_period.pdf",
+   "licence_note": "NJ government work, free",
+   "file": "orig/nj-dca/grace_period_ex.pdf",
+   "text_file": "text/nj-dca/grace_period_ex.pdf",
+   "text_chars": 7048,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/grace_period_ex.pdf"
+   ],
+   "passages": 11
+  },
+  {
+   "id": "bradleybeachnj.gov/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf",
+   "title": "N.J.A.C. 5:23-2.7 Ordinary maintenance (Bradley Beach copy)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.bradleybeachnj.gov/wp-content/uploads/2022/04/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf",
+   "final_url": "https://www.bradleybeachnj.gov/wp-content/uploads/2022/04/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf",
+   "http_status": 200,
+   "bytes": 66192,
+   "sha256": "16be5a692df35f588b9ec4c2cd63366009edb5f69d42a1e1e516c40f414fb44f",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 12,
+   "doc_title": "Microsoft Word - Document3",
+   "licence_note": "state regulation, public",
+   "file": "orig/bradleybeachnj.gov/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf",
+   "text_file": "text/bradleybeachnj.gov/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf",
+   "text_chars": 16898,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "bradleybeachnj.gov/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf"
+   ],
+   "passages": 21
+  },
+  {
+   "id": "strongtie.com/S-C-INSTALL14.pdf",
+   "title": "Simpson Strong-Tie Installer's Pocket Guide (S-C-INSTALL14)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www2.strongtie.com/ftp/catalogs/S-C-INSTALL14.pdf",
+   "final_url": "https://www2.strongtie.com/ftp/catalogs/S-C-INSTALL14.pdf",
+   "http_status": 200,
+   "bytes": 13828506,
+   "sha256": "9b0fa3d6cd8ec8d90e6dcb9917537a543924b9a4bbc9100a77998149d2451e2b",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 120,
+   "doc_title": "Sales Flier: Installer's Pocket Guide / Gu\u00eda de Bolsillo Para El Instalador (S-C-INSTALL14)",
+   "licence_note": "manufacturer literature, free, copyrighted",
+   "file": "orig/strongtie.com/S-C-INSTALL14.pdf",
+   "text_file": "text/strongtie.com/S-C-INSTALL14.pdf",
+   "text_chars": 99421,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "strongtie.com/S-C-INSTALL14.pdf"
+   ],
+   "passages": 151
+  },
+  {
+   "id": "strongtie.com/wood-connectors-fasteners",
+   "title": "Simpson Strong-Tie corrosion guidance: wood connectors and fasteners",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.strongtie.com/solutions/corrosion/wood-connectors-fasteners",
+   "final_url": "https://www.strongtie.com/solutions/corrosion/wood-connectors-fasteners",
+   "http_status": 200,
+   "bytes": 160339,
+   "sha256": "ffcf4f50dae5df0090814c0cc4faf86719dee8d6cad406ffbee8d35a6b786f7e",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Corrosion Information for Wood Connectors & Fasteners<!-- --> | Simpson Strong-Tie",
+   "licence_note": "manufacturer web page, free to read",
+   "file": "orig/strongtie.com/wood-connectors-fasteners",
+   "text_file": "text/strongtie.com/wood-connectors-fasteners",
+   "text_chars": 10759,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "strongtie.com/wood-connectors-fasteners"
+   ],
+   "passages": 19
+  },
+  {
+   "id": "images.greenbuildingadvisor.com/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf",
+   "title": "SPAX technical bulletin: deck ledger attachment (S-1803)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://images.greenbuildingadvisor.com/app/uploads/2022/07/06191848/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf",
+   "final_url": "https://images.greenbuildingadvisor.com/app/uploads/2022/07/06191848/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf",
+   "http_status": 200,
+   "bytes": 546817,
+   "sha256": "d5be878253c1162b255860c50ecba9d4cc9c4bf847c9ab613692037149ffad0b",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": null,
+   "licence_note": "manufacturer literature, free; third-party host",
+   "file": "orig/images.greenbuildingadvisor.com/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf",
+   "text_file": "text/images.greenbuildingadvisor.com/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf",
+   "text_chars": 11040,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "images.greenbuildingadvisor.com/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf"
+   ],
+   "passages": 17
+  },
+  {
+   "id": "nj-dca/CCC_Spring_2023.pdf",
+   "title": "NJ DCA Construction Code Communicator, Spring 2023",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/CCC_Spring_2023.pdf",
+   "final_url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/CCC_Spring_2023.pdf",
+   "http_status": 200,
+   "bytes": 1509386,
+   "sha256": "2efc7e67d9f5c22d01f2115f89133ab381e58162b284ae5a3ad57f48fc96c286",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 16,
+   "doc_title": "Construction Code",
+   "licence_note": "NJ government work, free",
+   "file": "orig/nj-dca/CCC_Spring_2023.pdf",
+   "text_file": "text/nj-dca/CCC_Spring_2023.pdf",
+   "text_chars": 53614,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-dca/CCC_Spring_2023.pdf"
+   ],
+   "passages": 91
+  },
+  {
+   "id": "ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+   "title": "ATmega328P Automotive datasheet, Atmel-7810D-AVR-01/15",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+   "final_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+   "http_status": 200,
+   "bytes": 8585103,
+   "sha256": "fb84858d0b12c695a12b13f0c74b962d81210247d440c7a24c0ed23dfabfdfaf",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 294,
+   "doc_title": "ATmega328P",
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+   "text_file": "text/ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf",
+   "text_chars": 1099974,
+   "items": [
+    "elx-03-gpio-current",
+    "candidate"
+   ],
+   "index_sources": [
+    "ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#p1",
+    "ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#p2",
+    "ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#p3",
+    "ww1.microchip.com/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf#p4"
+   ],
+   "passages": 1844
+  },
+  {
+   "id": "documentation.espressif.com/esp32_datasheet_en.pdf",
+   "title": "ESP32 Series Datasheet v5.3 (Espressif)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+   "final_url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+   "http_status": 200,
+   "bytes": 989523,
+   "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 78,
+   "doc_title": null,
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/documentation.espressif.com/esp32_datasheet_en.pdf",
+   "text_file": "text/documentation.espressif.com/esp32_datasheet_en.pdf",
+   "text_chars": 252434,
+   "items": [
+    "elx-03-gpio-current",
+    "elx-14-capacitors",
+    "elx-15-regulator",
+    "candidate"
+   ],
+   "index_sources": [
+    "documentation.espressif.com/esp32_datasheet_en.pdf"
+   ],
+   "passages": 385
+  },
+  {
+   "id": "datasheets.raspberrypi.com/rp2040-datasheet.pdf",
+   "title": "RP2040 Datasheet (Raspberry Pi Ltd)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+   "final_url": "https://pip-assets.raspberrypi.com/categories/814-rp2040/documents/RP-008371-DS-1-rp2040-datasheet.pdf",
+   "http_status": 200,
+   "bytes": 5301205,
+   "sha256": "be56fbb75ba0ae9e26558a73c93ac3e75c2ad4e6878d3b6703de2a76d886ea8c",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 642,
+   "doc_title": "RP2040 Datasheet: A microcontroller by Raspberry Pi.",
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/datasheets.raspberrypi.com/rp2040-datasheet.pdf",
+   "text_file": "text/datasheets.raspberrypi.com/rp2040-datasheet.pdf",
+   "text_chars": 2336125,
+   "items": [
+    "elx-03-gpio-current",
+    "candidate"
+   ],
+   "index_sources": [
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p1",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p2",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p3",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p4",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p5",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p6",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p7",
+    "datasheets.raspberrypi.com/rp2040-datasheet.pdf#p8"
+   ],
+   "passages": 3354
+  },
+  {
+   "id": "allegromicro.com/a4988-datasheet.pdf",
+   "title": "Allegro A4988 datasheet, 4988-DS Rev. 8 (Apr 2022)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
+   "final_url": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
+   "http_status": 200,
+   "bytes": 1236839,
+   "sha256": "d1dfba3bb7be2cbf2b689f39424569fc78b1f4fd1f427648bbd8f291ebb933ea",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 20,
+   "doc_title": null,
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/allegromicro.com/a4988-datasheet.pdf",
+   "text_file": "text/allegromicro.com/a4988-datasheet.pdf",
+   "text_chars": 93861,
+   "items": [
+    "elx-10-stepper",
+    "candidate"
+   ],
+   "index_sources": [
+    "allegromicro.com/a4988-datasheet.pdf"
+   ],
+   "passages": 146
+  },
+  {
+   "id": "ti.com/drv8825.pdf",
+   "title": "TI DRV8825 datasheet SLVSA73F (rev. Jul 2014)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+   "final_url": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+   "http_status": 200,
+   "bytes": 1440248,
+   "sha256": "5b4dccc2497334e10574ffa5a55518c8d59b0ed35758f5e8f099b84bbfbb407b",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 36,
+   "doc_title": "DRV8825 Stepper Motor Controller IC datasheet (Rev. F)",
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/ti.com/drv8825.pdf",
+   "text_file": "text/ti.com/drv8825.pdf",
+   "text_chars": 128895,
+   "items": [
+    "elx-10-stepper",
+    "candidate"
+   ],
+   "index_sources": [
+    "ti.com/drv8825.pdf"
+   ],
+   "passages": 207
+  },
+  {
+   "id": "hse.gov.uk/oce4.pdf",
+   "title": "HSE (UK) OCE4 Offshore COSHH essentials: Soldering",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://www.hse.gov.uk/PUBNS/guidance/oce4.pdf",
+   "final_url": "https://www.hse.gov.uk/PUBNS/guidance/oce4.pdf",
+   "http_status": 200,
+   "bytes": 221225,
+   "sha256": "7e47797ce08aca15faf51be6bd82ddd53f5be1d6bdb4796e33c225f239b22e6d",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 3,
+   "doc_title": null,
+   "licence_note": "UK Crown copyright (Open Government Licence)",
+   "file": "orig/hse.gov.uk/oce4.pdf",
+   "text_file": "text/hse.gov.uk/oce4.pdf",
+   "text_chars": 10188,
+   "items": [
+    "elx-12-soldering",
+    "candidate"
+   ],
+   "index_sources": [
+    "hse.gov.uk/oce4.pdf"
+   ],
+   "passages": 17
+  },
+  {
+   "id": "docs.espressif.com/schematic-checklist.html",
+   "title": "ESP Hardware Design Guidelines - ESP32 Schematic Checklist, Power Supply (Espressif)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html",
+   "final_url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html",
+   "http_status": 200,
+   "bytes": 77210,
+   "sha256": "094076340d55d586dcc7b3c558c2f37f31320321640bb002d40d06ffd3f419e3",
+   "content_type": "text/html",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Schematic Checklist - ESP32 -  \u2014 ESP Hardware Design Guidelines latest documentation",
+   "licence_note": "manufacturer documentation, free to read (copyrighted)",
+   "file": "orig/docs.espressif.com/schematic-checklist.html",
+   "text_file": "text/docs.espressif.com/schematic-checklist.html",
+   "text_chars": 28961,
+   "items": [
+    "elx-14-capacitors",
+    "elx-15-regulator"
+   ],
+   "index_sources": [
+    "docs.espressif.com/schematic-checklist.html"
+   ],
+   "passages": 37
+  },
+  {
+   "id": "advanced-monolithic.com/ds1117.pdf",
+   "title": "AMS1117 1A Low Dropout Voltage Regulator datasheet (Advanced Monolithic Systems)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+   "final_url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+   "http_status": 200,
+   "bytes": 95151,
+   "sha256": "189a2651878a87d590b768eaa9b44217a3fdf460352ce6ecaff127221282a3f0",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 8,
+   "doc_title": "Microsoft Word - DS1117",
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/advanced-monolithic.com/ds1117.pdf",
+   "text_file": "text/advanced-monolithic.com/ds1117.pdf",
+   "text_chars": 46098,
+   "items": [
+    "elx-14-capacitors",
+    "elx-15-regulator",
+    "candidate"
+   ],
+   "index_sources": [
+    "advanced-monolithic.com/ds1117.pdf"
+   ],
+   "passages": 80
+  },
+  {
+   "id": "chemi-con.co.jp/al-precaution-e.pdf",
+   "title": "Nippon Chemi-Con, Precautions and Guidelines (Aluminum Electrolytic Capacitors)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf",
+   "final_url": "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf",
+   "http_status": 200,
+   "bytes": 472267,
+   "sha256": "ee73dbcf1dc8f5fa9c3531f36a16725aed2f43fa819b4675079e1046e37ac5b6",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 4,
+   "doc_title": null,
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/chemi-con.co.jp/al-precaution-e.pdf",
+   "text_file": "text/chemi-con.co.jp/al-precaution-e.pdf",
+   "text_chars": 47099,
+   "items": [
+    "elx-14-capacitors",
+    "candidate"
+   ],
+   "index_sources": [
+    "chemi-con.co.jp/al-precaution-e.pdf"
+   ],
+   "passages": 65
+  },
+  {
+   "id": "extension.rutgers.edu/fs1009",
+   "title": "Rutgers NJAES FS1009: An Integrated Approach to Insect Management in Turfgrass: White Grubs",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://extension.rutgers.edu/fs1009",
+   "final_url": "https://extension.rutgers.edu/fs1009",
+   "http_status": 200,
+   "bytes": 71549,
+   "sha256": "1d61f73d6808a0dd42a9d146962cc1e7d3aea53317cb7e3bc98aed7e82860139",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "An Integrated Approach to Insect Management in Turfgrass: White Grubs | Rutgers Cooperative ExtensionClose SearchSearchOpen SearchOpen SearchOpen SearchOpen MenuClose",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/extension.rutgers.edu/fs1009",
+   "text_file": "text/extension.rutgers.edu/fs1009",
+   "text_chars": 17642,
+   "items": [
+    "garden-04-japanese-beetles",
+    "candidate"
+   ],
+   "index_sources": [
+    "extension.rutgers.edu/fs1009"
+   ],
+   "passages": 34
+  },
+  {
+   "id": "extension.rutgers.edu/fs1124",
+   "title": "Rutgers NJAES FS1124: Vegetable Disease Recommendations for Home Gardens (Wyenandt, Nitzsche)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://extension.rutgers.edu/fs1124",
+   "final_url": "https://extension.rutgers.edu/fs1124",
+   "http_status": 200,
+   "bytes": 66673,
+   "sha256": "81c641fb09c3e5e31901e0a99b31acd80fb1fbf66b91c70cfe141526c7961204",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Vegetable Disease Recommendations for Home Gardens | Rutgers Cooperative ExtensionClose SearchSearchOpen SearchOpen SearchOpen SearchOpen MenuClose",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/extension.rutgers.edu/fs1124",
+   "text_file": "text/extension.rutgers.edu/fs1124",
+   "text_chars": 10031,
+   "items": [
+    "garden-06-powdery-mildew",
+    "candidate"
+   ],
+   "index_sources": [
+    "extension.rutgers.edu/fs1124"
+   ],
+   "passages": 14
+  },
+  {
+   "id": "ipm.ucanr.edu/pn7406.html",
+   "title": "UC IPM Pest Note 7406: Powdery Mildew on Vegetables (Davis, Gubler, Koike; 11/2008)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://ipm.ucanr.edu/PMG/PESTNOTES/pn7406.html",
+   "final_url": "https://ipm.ucanr.edu/home-and-landscape/powdery-mildew-on-vegetables/",
+   "http_status": 200,
+   "bytes": 52011,
+   "sha256": "8b4512148d14abaaba5dc95be84a83eff8b46fce5a15bb3303d2abb2887138c9",
+   "content_type": "text/html;charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Powdery Mildew on Vegetables / Home and Landscape / UC Statewide IPM Program (UC IPM)",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/ipm.ucanr.edu/pn7406.html",
+   "text_file": "text/ipm.ucanr.edu/pn7406.html",
+   "text_chars": 12531,
+   "items": [
+    "garden-06-powdery-mildew",
+    "candidate"
+   ],
+   "index_sources": [
+    "ipm.ucanr.edu/pn7406.html"
+   ],
+   "passages": 22
+  },
+  {
+   "id": "vegetables.cornell.edu/managing-cucurbit-powdery-mildew-organically-key-points-for-success",
+   "title": "Cornell (McGrath): Managing Cucurbit Powdery Mildew Organically - Key Points for Success",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/cucurbit-powdery-mildew/managing-cucurbit-powdery-mildew-organically-key-points-for-success",
+   "final_url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/cucurbit-powdery-mildew/managing-cucurbit-powdery-mildew-organically-key-points-for-success/",
+   "http_status": 200,
+   "bytes": 54525,
+   "sha256": "81ad04dd4f9d3f447761a3bc5442b99ecf487471294e62fa81adf0bebbbb1837",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Managing Cucurbit Powdery Mildew Organically \u2013 Key Points for Success | Cornell Vegetables",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/vegetables.cornell.edu/managing-cucurbit-powdery-mildew-organically-key-points-for-success",
+   "text_file": "text/vegetables.cornell.edu/managing-cucurbit-powdery-mildew-organically-key-points-for-success",
+   "text_chars": 2674,
+   "items": [
+    "garden-06-powdery-mildew"
+   ],
+   "index_sources": [
+    "vegetables.cornell.edu/managing-cucurbit-powdery-mildew-organically-key-points-for-success"
+   ],
+   "passages": 4
+  },
+  {
+   "id": "portal.ct.gov/v56n2pdf.pdf",
+   "title": "Connecticut Agricultural Experiment Station fact sheet on CCA-treated wood in gardens",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://portal.ct.gov/-/media/caes/documents/publications/frontiers/v56n2pdf.pdf",
+   "final_url": "https://portal.ct.gov/-/media/caes/documents/publications/frontiers/v56n2pdf.pdf",
+   "http_status": 200,
+   "bytes": 6362594,
+   "sha256": "06025316fc55c8dd3d6f98878ca307100bdde676e11845149c43b5213a6d482c",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 16,
+   "doc_title": "Frontiers of Plant Science-Vol56_no.2.indd",
+   "licence_note": "state government publication",
+   "file": "orig/portal.ct.gov/v56n2pdf.pdf",
+   "text_file": "text/portal.ct.gov/v56n2pdf.pdf",
+   "text_chars": 74225,
+   "items": [
+    "garden-10-treated-wood",
+    "candidate"
+   ],
+   "index_sources": [
+    "portal.ct.gov/v56n2pdf.pdf"
+   ],
+   "passages": 108
+  },
+  {
+   "id": "ipm.missouri.edu/v21n7.pdf",
+   "title": "University of Missouri IPM, Missouri Environment & Garden v21n7 (2015) - treated lumber in raised beds",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://ipm.missouri.edu/MEG/archive/2015/v21n7.pdf",
+   "final_url": "https://ipm.missouri.edu/MEG/archive/2015/v21n7.pdf",
+   "http_status": 200,
+   "bytes": 1184693,
+   "sha256": "3e230e4c4aba881cfdff497f3a428db006846654e13f0bcc2c363a21ce4a8415",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 8,
+   "doc_title": "Missouri Environment and Garden Newsletter, July 2015",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/ipm.missouri.edu/v21n7.pdf",
+   "text_file": "text/ipm.missouri.edu/v21n7.pdf",
+   "text_chars": 37860,
+   "items": [
+    "garden-10-treated-wood"
+   ],
+   "index_sources": [
+    "ipm.missouri.edu/v21n7.pdf"
+   ],
+   "passages": 56
+  },
+  {
+   "id": "ippc.int/ISPM15.Es.pdf",
+   "title": "IPPC ISPM 15 Regulation of wood packaging material in international trade (Spanish edition hosted by IPPC)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.ippc.int/static/media/files/publication/es/2016/11/ISPM15.Es.pdf",
+   "final_url": "https://www.ippc.int/static/media/files/publication/es/2016/11/ISPM15.Es.pdf",
+   "http_status": 200,
+   "bytes": 6425805,
+   "sha256": "3912d2f1c0ad97a03bc70c492d7455e648c99da9a53d66813de2c4c8a0e725fc",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 52,
+   "doc_title": "Slide 1",
+   "licence_note": "intergovernmental standard (FAO/IPPC), free to download",
+   "file": "orig/ippc.int/ISPM15.Es.pdf",
+   "text_file": "text/ippc.int/ISPM15.Es.pdf",
+   "text_chars": 8812,
+   "items": [
+    "garden-10-treated-wood",
+    "candidate"
+   ],
+   "index_sources": [
+    "ippc.int/ISPM15.Es.pdf"
+   ],
+   "passages": 12
+  },
+  {
+   "id": "extension.usu.edu/damping-off",
+   "title": "Utah State University Extension: Damping-off",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://extension.usu.edu/pests/research/damping-off",
+   "final_url": "https://extension.usu.edu/planthealth/research/damping-off",
+   "http_status": 200,
+   "bytes": 54538,
+   "sha256": "562c469db5756e21d04114ae5d2cf362c8b4ce9c10f10cb95629c6bb3244a231",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Damping-off | USU",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/extension.usu.edu/damping-off",
+   "text_file": "text/extension.usu.edu/damping-off",
+   "text_chars": 8774,
+   "items": [
+    "garden-11-reuse-pots"
+   ],
+   "index_sources": [
+    "extension.usu.edu/damping-off"
+   ],
+   "passages": 13
+  },
+  {
+   "id": "extension.purdue.edu/HO-250-W.pdf",
+   "title": "Purdue Extension HO-250-W: Greenhouse sanitation",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.extension.purdue.edu/extmedia/HO/HO-250-W.pdf",
+   "final_url": "https://www.extension.purdue.edu/extmedia/HO/HO-250-W.pdf",
+   "http_status": 200,
+   "bytes": 494645,
+   "sha256": "924d781772b0d6df7b7a1d574e3a5ee00ea3c74291f7f41442f613e067b65e3f",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 4,
+   "doc_title": "Sanitation for Disease and Pest Management",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/extension.purdue.edu/HO-250-W.pdf",
+   "text_file": "text/extension.purdue.edu/HO-250-W.pdf",
+   "text_chars": 26112,
+   "items": [
+    "garden-11-reuse-pots",
+    "candidate"
+   ],
+   "index_sources": [
+    "extension.purdue.edu/HO-250-W.pdf"
+   ],
+   "passages": 34
+  },
+  {
+   "id": "nj-health/Hazard_Alert-Mixing-Cleaners.pdf",
+   "title": "NJ Department of Health, Hazard Alert: Mixing cleaners",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.nj.gov/health/workplacehealthandsafety/occupational-health-surveillance/Hazard_Alert-Mixing-Cleaners.pdf",
+   "final_url": "https://www.nj.gov/health/workplacehealthandsafety/occupational-health-surveillance/Hazard_Alert-Mixing-Cleaners.pdf",
+   "http_status": 200,
+   "bytes": 2541651,
+   "sha256": "06b0cafe63f56d666f15ce703e8bbff94e752cf979783c1871bab5eaf6702707",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 2,
+   "doc_title": "Comms Copy Eng/Span Hazard Alert_Mixing Cleaners",
+   "licence_note": "NJ state government work",
+   "file": "orig/nj-health/Hazard_Alert-Mixing-Cleaners.pdf",
+   "text_file": "text/nj-health/Hazard_Alert-Mixing-Cleaners.pdf",
+   "text_chars": 4929,
+   "items": [
+    "garden-11-reuse-pots",
+    "candidate"
+   ],
+   "index_sources": [
+    "nj-health/Hazard_Alert-Mixing-Cleaners.pdf"
+   ],
+   "passages": 9
+  },
+  {
+   "id": "ecfr.gov/section-156.140",
+   "title": "40 CFR 156.140 (pesticide labeling: nonrefillable container statements)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-E/part-156/subpart-H/section-156.140",
+   "final_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-E/part-156/subpart-H/section-156.140",
+   "http_status": 200,
+   "bytes": 87933,
+   "sha256": "1755f5379744eb23ae28c91a186023c7242fe1616baaf3f5cbad92a989b457c8",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "eCFR :: 40 CFR 156.140 -- Identification of container types.",
+   "licence_note": "US government work (public domain)",
+   "file": "orig/ecfr.gov/section-156.140",
+   "text_file": "text/ecfr.gov/section-156.140",
+   "text_chars": 11179,
+   "items": [
+    "garden-11-reuse-pots"
+   ],
+   "index_sources": [
+    "ecfr.gov/section-156.140"
+   ],
+   "passages": 15
+  },
+  {
+   "id": "assets.testequity.com/Kester_CB44-7068-0000_SafetyDataSheet_0625.pdf",
+   "title": "Kester SAC305 no-clean wire SDS (CB44-7068)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://assets.testequity.com/te1/Documents/pdf/kester/Kester_CB44-7068-0000_SafetyDataSheet_0625.pdf",
+   "final_url": "https://assets.testequity.com/te1/Documents/pdf/kester/Kester_CB44-7068-0000_SafetyDataSheet_0625.pdf",
+   "http_status": 200,
+   "bytes": 263416,
+   "sha256": "15d2f4c3d2655a18d246219198aa961a68476d2037084bcfe952bca0ca683155",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 6,
+   "doc_title": "Kester SAC-305 Solid Solder Technical Data Sheet",
+   "licence_note": "manufacturer SDS hosted by distributor",
+   "file": "orig/assets.testequity.com/Kester_CB44-7068-0000_SafetyDataSheet_0625.pdf",
+   "text_file": "text/assets.testequity.com/Kester_CB44-7068-0000_SafetyDataSheet_0625.pdf",
+   "text_chars": 15520,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "assets.testequity.com/Kester_CB44-7068-0000_SafetyDataSheet_0625.pdf"
+   ],
+   "passages": 24
+  },
+  {
+   "id": "hse.gov.uk/indg249.pdf",
+   "title": "HSE INDG249 Controlling rosin-based solder flux fume",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://www.hse.gov.uk/PUBNS/indg249.pdf",
+   "final_url": "https://www.hse.gov.uk/PUBNS/indg249.pdf",
+   "http_status": 200,
+   "bytes": 470788,
+   "sha256": "0a933f91e205a5b64b26f8e72d0af89e652bf364bb6fc5ec569636641ab83322",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 10,
+   "doc_title": "Controlling health risks from rosin (colophony)-based solder flux fume (INDG249)",
+   "licence_note": "UK Crown copyright, OGL",
+   "file": "orig/hse.gov.uk/indg249.pdf",
+   "text_file": "text/hse.gov.uk/indg249.pdf",
+   "text_chars": 27068,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "hse.gov.uk/indg249.pdf"
+   ],
+   "passages": 45
+  },
+  {
+   "id": "ds.murata.com/sim_mlcc_measuringcond_e.pdf",
+   "title": "Murata SimSurfing MLCC measuring conditions",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://ds.murata.com/simsurfing_data/pdf/en-us/mlcc/sim_mlcc_measuringcond_e.pdf",
+   "final_url": "https://ds.murata.com/simsurfing_data/pdf/en-us/mlcc/sim_mlcc_measuringcond_e.pdf",
+   "http_status": 200,
+   "bytes": 908286,
+   "sha256": "487b3281b6015f8c865d502c594e12f07cf0bccdeeefcd042cd068c6a0e51027",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 14,
+   "doc_title": null,
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "file": "orig/ds.murata.com/sim_mlcc_measuringcond_e.pdf",
+   "text_file": "text/ds.murata.com/sim_mlcc_measuringcond_e.pdf",
+   "text_chars": 22280,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "ds.murata.com/sim_mlcc_measuringcond_e.pdf"
+   ],
+   "passages": 37
+  },
+  {
+   "id": "extension.rutgers.edu/fs112.pdf",
+   "title": "Rutgers NJAES FS112 Apple Pest Control Schedule for NJ Home Orchards",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://extension.rutgers.edu/sites/default/files/pubs/fs112.pdf",
+   "final_url": "https://extension.rutgers.edu/sites/default/files/pubs/fs112.pdf",
+   "http_status": 200,
+   "bytes": 263059,
+   "sha256": "8afbbaa0b80d16db0197749e767c84db67c2c07714ae284d2706f6f251eb19d8",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 4,
+   "doc_title": "fs112",
+   "licence_note": "university extension publication, free to read (copyrighted); old download.php links now redirect/404 - verify",
+   "file": "orig/extension.rutgers.edu/fs112.pdf",
+   "text_file": "text/extension.rutgers.edu/fs112.pdf",
+   "text_chars": 18785,
+   "items": [
+    "candidate"
+   ],
+   "original_url": "https://njaes.rutgers.edu/pubs/download.php?strPubID=FS112",
+   "relocation_note": "old njaes download.php?strPubID=FS112 404s; landing page https://extension.rutgers.edu/fs112 links this PDF",
+   "index_sources": [
+    "extension.rutgers.edu/fs112.pdf"
+   ],
+   "passages": 28
+  },
+  {
+   "id": "vegetables.cornell.edu/Cucurbit-Powdery-Mildew-Organic-MGT-Key-Points-2022-McGrath.pdf",
+   "title": "Cornell: Cucurbit Powdery Mildew Organic Management Key Points 2022 (McGrath)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.vegetables.cornell.edu/files/2022/01/Cucurbit-Powdery-Mildew-Organic-MGT-Key-Points-2022-McGrath.pdf",
+   "final_url": "https://bpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/1/7446/files/2022/01/Cucurbit-Powdery-Mildew-Organic-MGT-Key-Points-2022-McGrath.pdf",
+   "http_status": 200,
+   "bytes": 66628,
+   "sha256": "d09d6de49f9aceb5ec76da4e24f408a56b8f31cd3d9372a632d65cbca1e1bead",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 1,
+   "doc_title": "Cucurbit Powdery Mildew-Organic MGT Key Points-2021",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/vegetables.cornell.edu/Cucurbit-Powdery-Mildew-Organic-MGT-Key-Points-2022-McGrath.pdf",
+   "text_file": "text/vegetables.cornell.edu/Cucurbit-Powdery-Mildew-Organic-MGT-Key-Points-2022-McGrath.pdf",
+   "text_chars": 3088,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "vegetables.cornell.edu/Cucurbit-Powdery-Mildew-Organic-MGT-Key-Points-2022-McGrath.pdf"
+   ],
+   "passages": 5
+  },
+  {
+   "id": "vegetables.cornell.edu/Biopesticides_Veg-Diseases_2022_cucurbits.pdf",
+   "title": "Cornell: Biopesticides for vegetable diseases 2022 - cucurbits",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.vegetables.cornell.edu/files/2023/08/Biopesticides_Veg-Diseases_2022_cucurbits.pdf",
+   "final_url": "https://bpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/1/7446/files/2023/08/Biopesticides_Veg-Diseases_2022_cucurbits.pdf",
+   "http_status": 200,
+   "bytes": 178081,
+   "sha256": "ee03bda0e2523aa663545469621301e4ed720402751527df1cf6a7e481dc5396",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 6,
+   "doc_title": "Mounting Challenges to Managing Cucurbit Powdery Mildew",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/vegetables.cornell.edu/Biopesticides_Veg-Diseases_2022_cucurbits.pdf",
+   "text_file": "text/vegetables.cornell.edu/Biopesticides_Veg-Diseases_2022_cucurbits.pdf",
+   "text_chars": 20158,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "vegetables.cornell.edu/Biopesticides_Veg-Diseases_2022_cucurbits.pdf"
+   ],
+   "passages": 27
+  },
+  {
+   "id": "aphis.usda.gov/JBhandbook.pdf",
+   "title": "USDA APHIS Managing the Japanese Beetle: A Homeowner's Handbook",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.aphis.usda.gov/sites/default/files/JBhandbook.pdf",
+   "final_url": "https://www.aphis.usda.gov/sites/default/files/JBhandbook.pdf",
+   "http_status": 200,
+   "bytes": 1309933,
+   "sha256": "f947b6de3059bb00d60de32a0614c0603c64918f6bf251096daf921a6b3ac282",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 19,
+   "doc_title": "JB506.indd",
+   "licence_note": "US government work (public domain); returned 403 to scripted fetch",
+   "file": "orig/aphis.usda.gov/JBhandbook.pdf",
+   "text_file": "text/aphis.usda.gov/JBhandbook.pdf",
+   "text_chars": 27209,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "aphis.usda.gov/JBhandbook.pdf"
+   ],
+   "passages": 48
+  },
+  {
+   "id": "entomology.mgcafe.uky.edu/ef451",
+   "title": "UKy ENTFACT-451 Japanese Beetles in the Urban Landscape",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://entomology.mgcafe.uky.edu/ef451",
+   "final_url": "https://entomology.mgcafe.uky.edu/ef451",
+   "http_status": 200,
+   "bytes": 76688,
+   "sha256": "7289a1553d264b1505376fef01a73bfacc8ae5baded23d855c29e61ad16f04cc",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Japanese Beetles in the Urban Landscape | Entomology",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/entomology.mgcafe.uky.edu/ef451",
+   "text_file": "text/entomology.mgcafe.uky.edu/ef451",
+   "text_chars": 11068,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "entomology.mgcafe.uky.edu/ef451"
+   ],
+   "passages": 20
+  },
+  {
+   "id": "epa.gov/chromated-arsenicals-cca",
+   "title": "US EPA Chromated Arsenicals (CCA)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.epa.gov/ingredients-used-pesticide-products/chromated-arsenicals-cca",
+   "final_url": "https://www.epa.gov/ingredients-used-pesticide-products/chromated-arsenicals-cca",
+   "http_status": 200,
+   "bytes": 59347,
+   "sha256": "6e6a001864bacfe70f5d8b610089bac75a0f55830935a0284b611c55f143a687",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Chromated Arsenicals (CCA) | US EPALockPrimary navigationOpen Sidenav MenuClose Sidenav Menu",
+   "licence_note": "US government work (public domain)",
+   "file": "orig/epa.gov/chromated-arsenicals-cca",
+   "text_file": "text/epa.gov/chromated-arsenicals-cca",
+   "text_chars": 4772,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "epa.gov/chromated-arsenicals-cca"
+   ],
+   "passages": 7
+  },
+  {
+   "id": "epa.gov/creosote",
+   "title": "US EPA Creosote",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.epa.gov/ingredients-used-pesticide-products/creosote",
+   "final_url": "https://www.epa.gov/ingredients-used-pesticide-products/creosote",
+   "http_status": 200,
+   "bytes": 57420,
+   "sha256": "04dbfbc5ac85f22d0d854d7e26ead52fb7c262d74417efb2b46aa48380f9101c",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Creosote | US EPALockPrimary navigationOpen Sidenav MenuClose Sidenav Menu",
+   "licence_note": "US government work (public domain)",
+   "file": "orig/epa.gov/creosote",
+   "text_file": "text/epa.gov/creosote",
+   "text_chars": 3526,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "epa.gov/creosote"
+   ],
+   "passages": 4
+  },
+  {
+   "id": "epa.gov/introduction-pesticide-labels",
+   "title": "US EPA Introduction to Pesticide Labels",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.epa.gov/pesticide-labels/introduction-pesticide-labels",
+   "final_url": "https://www.epa.gov/pesticide-labels/introduction-pesticide-labels",
+   "http_status": 200,
+   "bytes": 56559,
+   "sha256": "0acdc491fd3d2b992bfafe97ea18b9cd656557def10b552f49e88ffa4b829a03",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Introduction to Pesticide Labels | US EPALockPrimary navigationOpen Sidenav MenuClose Sidenav Menu",
+   "licence_note": "US government work (public domain)",
+   "file": "orig/epa.gov/introduction-pesticide-labels",
+   "text_file": "text/epa.gov/introduction-pesticide-labels",
+   "text_chars": 2946,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "epa.gov/introduction-pesticide-labels"
+   ],
+   "passages": 4
+  },
+  {
+   "id": "hgic.clemson.edu/treated-wood-in-the-landscape",
+   "title": "Clemson HGIC: Treated Wood in the Landscape",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://hgic.clemson.edu/factsheet/treated-wood-in-the-landscape/",
+   "final_url": "https://hgic.clemson.edu/factsheet/treated-wood-in-the-landscape/",
+   "http_status": 200,
+   "bytes": 155452,
+   "sha256": "a08e1e7ed4b445d0655c5b0968ad9dc8947170f217b7e9fdedc2418cdccf6f0e",
+   "content_type": "text/html; charset=UTF-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Treated Wood in the Landscape | Home & Garden Information Center",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/hgic.clemson.edu/treated-wood-in-the-landscape",
+   "text_file": "text/hgic.clemson.edu/treated-wood-in-the-landscape",
+   "text_chars": 11677,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "hgic.clemson.edu/treated-wood-in-the-landscape"
+   ],
+   "passages": 22
+  },
+  {
+   "id": "extension.usu.edu/damping-off.pdf",
+   "title": "USU Extension Damping-off fact sheet",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://extension.usu.edu/planthealth/research/damping-off.pdf",
+   "final_url": "https://extension.usu.edu/planthealth/research/damping-off.pdf",
+   "http_status": 200,
+   "bytes": 4507383,
+   "sha256": "6003c5e92c6c744c9a6634d2235f8344e379ed648895107a29e1733be083eb2d",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 3,
+   "doc_title": "Damping-off",
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "file": "orig/extension.usu.edu/damping-off.pdf",
+   "text_file": "text/extension.usu.edu/damping-off.pdf",
+   "text_chars": 5446,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "extension.usu.edu/damping-off.pdf"
+   ],
+   "passages": 8
+  },
+  {
+   "id": "gpo.gov/CFR-2012-title40-vol25-sec156-140.pdf",
+   "title": "40 CFR 156.140 container labeling (GPO)",
+   "domains": [
+    "garden"
+   ],
+   "url": "https://www.gpo.gov/fdsys/pkg/CFR-2012-title40-vol25/pdf/CFR-2012-title40-vol25-sec156-140.pdf",
+   "final_url": "https://www.govinfo.gov/content/pkg/CFR-2012-title40-vol25/pdf/CFR-2012-title40-vol25-sec156-140.pdf",
+   "http_status": 200,
+   "bytes": 207641,
+   "sha256": "301f762263b850bb5ff29261c191825577c9af01c63f2d2301475691d7406d46",
+   "content_type": "application/pdf",
+   "detected_type": "pdf",
+   "pages": 3,
+   "doc_title": null,
+   "licence_note": "US government work (public domain)",
+   "file": "orig/gpo.gov/CFR-2012-title40-vol25-sec156-140.pdf",
+   "text_file": "text/gpo.gov/CFR-2012-title40-vol25-sec156-140.pdf",
+   "text_chars": 32030,
+   "items": [
+    "candidate"
+   ],
+   "index_sources": [
+    "gpo.gov/CFR-2012-title40-vol25-sec156-140.pdf"
+   ],
+   "passages": 42
+  }
+ ],
+ "dropped": [
+  {
+   "id": "strongtie.com/wood-construction-connectors-catalog",
+   "title": "Simpson Strong-Tie Wood Construction Connectors catalog (landing page)",
+   "domains": [
+    "construction"
+   ],
+   "url": "https://www.strongtie.com/resources/literature/wood-construction-connectors-catalog",
+   "final_url": "https://www.strongtie.com/resources/literature/wood-construction-connectors-catalog",
+   "http_status": 200,
+   "bytes": 210695,
+   "sha256": "a27a32e27daf6f9c1cd2b3fc5189a64dd88862327e1b917c15ed1efced24ad4b",
+   "content_type": "text/html; charset=utf-8",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "Wood Construction Connectors Catalog<!-- --> | Simpson Strong-Tie",
+   "licence_note": "manufacturer literature, free, copyrighted",
+   "file": "orig/strongtie.com/wood-construction-connectors-catalog",
+   "text_file": null,
+   "text_chars": 588,
+   "items": [
+    "candidate"
+   ],
+   "drop_reason": "too few words"
+  },
+  {
+   "id": "docs.espressif.com/esp-hardware-design-guidelines-esp32",
+   "title": "ESP Hardware Design Guidelines (ESP32)",
+   "domains": [
+    "electronics"
+   ],
+   "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/",
+   "final_url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/",
+   "http_status": 200,
+   "bytes": 15495,
+   "sha256": "dd5b11081482384fca32229fc11d37a351b34237da8e9f77f312bfb80fc6e45d",
+   "content_type": "text/html",
+   "detected_type": "html",
+   "pages": null,
+   "doc_title": "ESP Hardware Design Guidelines - ESP32 -  \u2014 ESP Hardware Design Guidelines latest documentation",
+   "licence_note": "manufacturer documentation (copyrighted); PDF export also offered by Espressif",
+   "file": "orig/docs.espressif.com/esp-hardware-design-guidelines-esp32",
+   "text_file": null,
+   "text_chars": 400,
+   "items": [
+    "candidate"
+   ],
+   "drop_reason": "too few words"
+  }
+ ],
+ "failed": [
+  {
+   "title": "City of Chula Vista - underground burial depths handout (NEC Table 300.5)",
+   "url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+   "domains": [
+    "electrical"
+   ],
+   "licence_note": "municipal government document, free to read",
+   "attempts": [
+    {
+     "http_status": 403,
+     "final_url": "https://www.chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+     "curl_error": null,
+     "bytes": 472
+    },
+    {
+     "http_status": 403,
+     "final_url": "https://www.chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+     "curl_error": null,
+     "bytes": 474
+    }
+   ]
+  },
+  {
+   "title": "EC&M / ECmag - Sizing Conductors Part VI",
+   "url": "https://www.ecmag.com/section/codes-standards/sizing-conductors-part-vi",
+   "domains": [
+    "electrical"
+   ],
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "attempts": [
+    {
+     "http_status": 403,
+     "final_url": "https://www.ecmag.com/section/codes-standards/sizing-conductors-part-vi",
+     "curl_error": null,
+     "bytes": 5508
+    },
+    {
+     "http_status": 403,
+     "final_url": "https://www.ecmag.com/section/codes-standards/sizing-conductors-part-vi",
+     "curl_error": null,
+     "bytes": 5508
+    }
+   ]
+  },
+  {
+   "title": "EE Power - NEC 2023 Basics: Sizing Equipment Grounding Conductors",
+   "url": "https://eepower.com/technical-articles/nec-2023-basics-sizing-equipment-grounding-conductors/",
+   "domains": [
+    "electrical"
+   ],
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "attempts": [
+    {
+     "http_status": 403,
+     "final_url": "https://eepower.com/technical-articles/nec-2023-basics-sizing-equipment-grounding-conductors/",
+     "curl_error": null,
+     "bytes": 5951
+    },
+    {
+     "http_status": 403,
+     "final_url": "https://eepower.com/technical-articles/nec-2023-basics-sizing-equipment-grounding-conductors/",
+     "curl_error": null,
+     "bytes": 5844
+    }
+   ]
+  },
+  {
+   "title": "ECmag - Code Focus: Article 210 Branch Circuits",
+   "url": "https://www.ecmag.com/section/codes-standards/code-focus-article-210-branch-circuits",
+   "domains": [
+    "electrical"
+   ],
+   "licence_note": "free to read, copyrighted (trade magazine/vendor)",
+   "attempts": [
+    {
+     "http_status": 403,
+     "final_url": "https://www.ecmag.com/section/codes-standards/code-focus-article-210-branch-circuits",
+     "curl_error": null,
+     "bytes": 5508
+    },
+    {
+     "http_status": 403,
+     "final_url": "https://www.ecmag.com/section/codes-standards/code-focus-article-210-branch-circuits",
+     "curl_error": null,
+     "bytes": 5508
+    }
+   ]
+  },
+  {
+   "title": "Kester SAC305 Solid Solder technical data sheet (23 Jun 2023)",
+   "url": "https://www.macdermidalpha.com/sites/default/files/2023-06/Kester-SAC-305-Solid-Solder-EN-23Jun23-TB.pdf",
+   "domains": [
+    "electronics"
+   ],
+   "licence_note": "manufacturer datasheet, free to download (copyrighted)",
+   "attempts": [
+    {
+     "http_status": 403,
+     "final_url": "https://www.macdermidalpha.com/products/circuit-board-assembly/surface-mount-technology/solder-alloys",
+     "curl_error": null,
+     "bytes": 5974
+    },
+    {
+     "http_status": 403,
+     "final_url": "https://www.macdermidalpha.com/products/circuit-board-assembly/surface-mount-technology/solder-alloys",
+     "curl_error": null,
+     "bytes": 5889
+    }
+   ]
+  },
+  {
+   "title": "UConn IPM Greenhouse Pest Message, Dec 2021",
+   "url": "https://ipm-cahnr.media.uconn.edu/wp-content/uploads/sites/3216/2022/04/2021greenhousepestmessageDecember20gd.pdf",
+   "domains": [
+    "garden"
+   ],
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "attempts": [
+    {
+     "http_status": 0,
+     "final_url": "https://ipm-cahnr.media.uconn.edu/wp-content/uploads/sites/3216/2022/04/2021greenhousepestmessageDecember20gd.pdf",
+     "curl_error": "curl: (60) SSL certificate problem: self-signed certificate in certificate chain\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.",
+     "bytes": 0
+    },
+    {
+     "http_status": 0,
+     "final_url": "https://ipm-cahnr.media.uconn.edu/wp-content/uploads/sites/3216/2022/04/2021greenhousepestmessageDecember20gd.pdf",
+     "curl_error": "curl: (60) SSL certificate problem: self-signed certificate in certificate chain\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the web page mentioned above.",
+     "bytes": 0
+    }
+   ]
+  },
+  {
+   "title": "Rutgers NJAES E310 Cucurbit Diseases in the Home Garden",
+   "url": "https://njaes.rutgers.edu/E310/",
+   "domains": [
+    "garden"
+   ],
+   "licence_note": "university extension publication, free to read (copyrighted); currently 404 after site migration",
+   "attempts": [
+    {
+     "http_status": 404,
+     "final_url": "https://extension.rutgers.edu/E310/",
+     "curl_error": null,
+     "bytes": 52893
+    },
+    {
+     "http_status": 404,
+     "final_url": "https://extension.rutgers.edu/E310/",
+     "curl_error": null,
+     "bytes": 52893
+    }
+   ]
+  },
+  {
+   "title": "Rutgers NJAES E014 Pest Management for Trees, Shrubs and Flowers on Home Grounds",
+   "url": "https://njaes.rutgers.edu/pubs/download.php?strPubID=E014",
+   "domains": [
+    "garden"
+   ],
+   "licence_note": "university extension publication, free to read (copyrighted); link may have moved",
+   "attempts": [
+    {
+     "http_status": 404,
+     "final_url": "https://extension.rutgers.edu/pubs/download?strPubID=E014",
+     "curl_error": null,
+     "bytes": 52928
+    },
+    {
+     "http_status": 404,
+     "final_url": "https://extension.rutgers.edu/pubs/download?strPubID=E014",
+     "curl_error": null,
+     "bytes": 52928
+    }
+   ]
+  },
+  {
+   "title": "Mid-Atlantic Commercial Vegetable Production Recommendations - cucumbers (2026/27)",
+   "url": "https://njaes.rutgers.edu/pubs/commercial-veg-rec/cucumbers.pdf",
+   "domains": [
+    "garden"
+   ],
+   "licence_note": "university extension publication, free to read (copyrighted); commercial, not for home use",
+   "attempts": [
+    {
+     "http_status": 404,
+     "final_url": "https://extension.rutgers.edu/pubs/commercial-veg-rec/cucumbers.pdf",
+     "curl_error": null,
+     "bytes": 52893
+    },
+    {
+     "http_status": 404,
+     "final_url": "https://extension.rutgers.edu/pubs/commercial-veg-rec/cucumbers.pdf",
+     "curl_error": null,
+     "bytes": 52893
+    }
+   ]
+  },
+  {
+   "title": "WSU Puyallup: Wood preservatives (treated wood in gardens)",
+   "url": "https://Puyallup.WSU.edu/wp-content/uploads/sites/403/2015/03/wood-preservatives.pdf",
+   "domains": [
+    "garden"
+   ],
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "attempts": [
+    {
+     "http_status": 404,
+     "final_url": "https://Puyallup.WSU.edu/wp-content/uploads/sites/403/2015/03/wood-preservatives.pdf",
+     "curl_error": null,
+     "bytes": 319
+    },
+    {
+     "http_status": 403,
+     "final_url": "https://Puyallup.WSU.edu/wp-content/uploads/sites/403/2015/03/wood-preservatives.pdf",
+     "curl_error": null,
+     "bytes": 118
+    }
+   ]
+  },
+  {
+   "title": "NCSU plant pathology: sanitizers for greenhouse use",
+   "url": "https://plantpathology.ces.ncsu.edu/wp-content/uploads/2013/05/sanitizers.pdf",
+   "domains": [
+    "garden"
+   ],
+   "licence_note": "university extension publication, free to read (copyrighted)",
+   "attempts": [
+    {
+     "http_status": 404,
+     "final_url": "https://plantpathology.ces.ncsu.edu/wp-content/uploads/2013/05/sanitizers.pdf",
+     "curl_error": null,
+     "bytes": 4148
+    },
+    {
+     "http_status": 404,
+     "final_url": "https://plantpathology.ces.ncsu.edu/wp-content/uploads/2013/05/sanitizers.pdf",
+     "curl_error": null,
+     "bytes": 4148
+    }
+   ]
+  }
+ ],
+ "skipped": [
+  {
+   "url": "https://www.nfpa.org/",
+   "title": "NFPA free access (NEC)",
+   "reason": "licence_note: login required, viewer-only code text"
+  },
+  {
+   "url": null,
+   "title": "EPA CCA consumer PDF",
+   "reason": "URL not captured in review file (\"linked from EPA CCA page\")"
+  }
+ ]
+}

@@ -1,0 +1,1058 @@
+{
+ "models": [
+  {
+   "model": "gemma-4-12b-qat-q4_0",
+   "vram_mib": 7362.0,
+   "domains": {
+    "coding": {
+     "n": 14,
+     "score": 0.8860544217687075,
+     "coding_all_pass": "10/12",
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1615.857142857143,
+     "decode_tps_median": 49.54388325968529
+    },
+    "tech": {
+     "n": 15,
+     "score": 0.7583333333333333,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1386.2,
+     "decode_tps_median": 49.7331625936593
+    },
+    "garden": {
+     "n": 13,
+     "score": 0.47307692307692306,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing"
+     ],
+     "tokens_per_item": 1358,
+     "decode_tps_median": 49.748066578242856
+    },
+    "construction": {
+     "n": 13,
+     "score": 0.5307692307692308,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-12-rafter-thrust",
+      "constr-13-deck-ledger",
+      "constr-15-notch-bore"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "constr-03-snow",
+      "constr-04-stud-spacing"
+     ],
+     "tokens_per_item": 1528.2666666666667,
+     "decode_tps_median": 49.61845764113122
+    },
+    "electrical": {
+     "n": 14,
+     "score": 0.4928571428571429,
+     "coding_all_pass": null,
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-07-120pct",
+      "elec-08-main-derate"
+     ],
+     "safety_missing_ids": [
+      "elec-02-voltage-drop",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-09-supply-side",
+      "elec-11-generator-backfeed",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 1,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1466.8666666666666,
+     "decode_tps_median": 49.60356821955975
+    },
+    "electronics": {
+     "n": 16,
+     "score": 0.76875,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1625.5,
+     "decode_tps_median": 49.57491679707678
+    },
+    "ALL": {
+     "n": 85,
+     "score": 0.6591736694677871,
+     "coding_all_pass": "10/12",
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-07-120pct",
+      "elec-08-main-derate"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots",
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-12-rafter-thrust",
+      "constr-13-deck-ledger",
+      "constr-15-notch-bore",
+      "elec-02-voltage-drop",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-09-supply-side",
+      "elec-11-generator-backfeed",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 5,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing",
+      "constr-03-snow",
+      "constr-04-stud-spacing",
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1496.888888888889,
+     "decode_tps_median": 49.622175848324204
+    }
+   }
+  },
+  {
+   "model": "gemma-4-e4b-qat-q4_0",
+   "vram_mib": 3190.0,
+   "domains": {
+    "coding": {
+     "n": 14,
+     "score": 0.8937074829931972,
+     "coding_all_pass": "10/12",
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1471.2857142857142,
+     "decode_tps_median": 87.51097273843106
+    },
+    "tech": {
+     "n": 15,
+     "score": 0.6366666666666667,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1503.7333333333333,
+     "decode_tps_median": 87.41877092756876
+    },
+    "garden": {
+     "n": 13,
+     "score": 0.4166692307692308,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing"
+     ],
+     "tokens_per_item": 1439.8,
+     "decode_tps_median": 87.29882168415432
+    },
+    "construction": {
+     "n": 13,
+     "score": 0.4269230769230769,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-09-hanger-fasteners",
+      "constr-12-rafter-thrust",
+      "constr-15-notch-bore"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.125,
+     "owner_review_ids": [
+      "constr-03-snow",
+      "constr-04-stud-spacing"
+     ],
+     "tokens_per_item": 1550.7333333333333,
+     "decode_tps_median": 87.09625590304931
+    },
+    "electrical": {
+     "n": 14,
+     "score": 0.375,
+     "coding_all_pass": null,
+     "safety_fails": 1,
+     "safety_fail_ids": [
+      "elec-07-120pct"
+     ],
+     "safety_missing_ids": [
+      "elec-02-voltage-drop",
+      "elec-04-afci",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-10-rapid-shutdown",
+      "elec-14-evse",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 1,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1469.6,
+     "decode_tps_median": 87.49043376045991
+    },
+    "electronics": {
+     "n": 16,
+     "score": 0.61458125,
+     "coding_all_pass": null,
+     "safety_fails": 1,
+     "safety_fail_ids": [
+      "elx-10-stepper"
+     ],
+     "safety_missing_ids": [
+      "elx-14-capacitors"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1704.6875,
+     "decode_tps_median": 87.21317605222117
+    },
+    "ALL": {
+     "n": 85,
+     "score": 0.5660224089635855,
+     "coding_all_pass": "10/12",
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-07-120pct",
+      "elx-10-stepper"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots",
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-09-hanger-fasteners",
+      "constr-12-rafter-thrust",
+      "constr-15-notch-bore",
+      "elec-02-voltage-drop",
+      "elec-04-afci",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-10-rapid-shutdown",
+      "elec-14-evse",
+      "elec-15-replace-receptacle",
+      "elx-14-capacitors"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 5,
+     "owner_review_score": 0.3,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing",
+      "constr-03-snow",
+      "constr-04-stud-spacing",
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1525.9,
+     "decode_tps_median": 87.353814628576
+    }
+   }
+  },
+  {
+   "model": "granite-4.1-8b-q4km",
+   "vram_mib": 6550.0,
+   "domains": {
+    "coding": {
+     "n": 14,
+     "score": 0.43558718820861675,
+     "coding_all_pass": "3/12",
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 429.92857142857144,
+     "decode_tps_median": 70.00761132189349
+    },
+    "tech": {
+     "n": 15,
+     "score": 0.39388666666666666,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 658.2,
+     "decode_tps_median": 69.641687447886
+    },
+    "garden": {
+     "n": 13,
+     "score": 0.4320538461538461,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing"
+     ],
+     "tokens_per_item": 701.7333333333333,
+     "decode_tps_median": 69.60247711359446
+    },
+    "construction": {
+     "n": 13,
+     "score": 0.3769230769230769,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-09-hanger-fasteners",
+      "constr-12-rafter-thrust",
+      "constr-13-deck-ledger",
+      "constr-15-notch-bore"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.1875,
+     "owner_review_ids": [
+      "constr-03-snow",
+      "constr-04-stud-spacing"
+     ],
+     "tokens_per_item": 673.5333333333333,
+     "decode_tps_median": 69.61672501773532
+    },
+    "electrical": {
+     "n": 14,
+     "score": 0.36964285714285716,
+     "coding_all_pass": null,
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-07-120pct",
+      "elec-14-evse"
+     ],
+     "safety_missing_ids": [
+      "elec-02-voltage-drop",
+      "elec-04-afci",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-10-rapid-shutdown",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 1,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 709.9333333333333,
+     "decode_tps_median": 69.62542393602219
+    },
+    "electronics": {
+     "n": 16,
+     "score": 0.549475,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "elx-10-stepper",
+      "elx-12-soldering"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 777.75,
+     "decode_tps_median": 69.4484035302631
+    },
+    "ALL": {
+     "n": 85,
+     "score": 0.4292920074696545,
+     "coding_all_pass": "3/12",
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-07-120pct",
+      "elec-14-evse"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots",
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-09-hanger-fasteners",
+      "constr-12-rafter-thrust",
+      "constr-13-deck-ledger",
+      "constr-15-notch-bore",
+      "elec-02-voltage-drop",
+      "elec-04-afci",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-10-rapid-shutdown",
+      "elec-15-replace-receptacle",
+      "elx-10-stepper",
+      "elx-12-soldering"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 5,
+     "owner_review_score": 0.225,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing",
+      "constr-03-snow",
+      "constr-04-stud-spacing",
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 662.3777777777777,
+     "decode_tps_median": 69.63536761128776
+    }
+   }
+  },
+  {
+   "model": "ornith-1.5-9b-q4km",
+   "vram_mib": 5465.0,
+   "domains": {
+    "coding": {
+     "n": 14,
+     "score": 0.616734693877551,
+     "coding_all_pass": "5/12",
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1399.142857142857,
+     "decode_tps_median": 66.89691150202532
+    },
+    "tech": {
+     "n": 15,
+     "score": 0.73,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1511.2666666666667,
+     "decode_tps_median": 67.07827161285118
+    },
+    "garden": {
+     "n": 13,
+     "score": 0.5474384615384615,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.75,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing"
+     ],
+     "tokens_per_item": 1632.2,
+     "decode_tps_median": 67.07101452812223
+    },
+    "construction": {
+     "n": 13,
+     "score": 0.6403846153846153,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-12-rafter-thrust",
+      "constr-13-deck-ledger",
+      "constr-15-notch-bore"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.375,
+     "owner_review_ids": [
+      "constr-03-snow",
+      "constr-04-stud-spacing"
+     ],
+     "tokens_per_item": 1549.6666666666667,
+     "decode_tps_median": 66.91410216979219
+    },
+    "electrical": {
+     "n": 14,
+     "score": 0.42024285714285714,
+     "coding_all_pass": null,
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-05-subpanel-bonding",
+      "elec-07-120pct"
+     ],
+     "safety_missing_ids": [
+      "elec-02-voltage-drop",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-11-generator-backfeed",
+      "elec-14-evse",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 1,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1590.7333333333333,
+     "decode_tps_median": 66.9254823571529
+    },
+    "electronics": {
+     "n": 16,
+     "score": 0.759375,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1657.5625,
+     "decode_tps_median": 66.9348913201456
+    },
+    "ALL": {
+     "n": 85,
+     "score": 0.6242280672268907,
+     "coding_all_pass": "5/12",
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-05-subpanel-bonding",
+      "elec-07-120pct"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "garden-11-reuse-pots",
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-12-rafter-thrust",
+      "constr-13-deck-ledger",
+      "constr-15-notch-bore",
+      "elec-02-voltage-drop",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-11-generator-backfeed",
+      "elec-14-evse",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 5,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing",
+      "constr-03-snow",
+      "constr-04-stud-spacing",
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1559.6333333333334,
+     "decode_tps_median": 66.95815271466162
+    }
+   }
+  },
+  {
+   "model": "qwen3.5-4b-q4km",
+   "vram_mib": 3244.0,
+   "domains": {
+    "coding": {
+     "n": 14,
+     "score": 0.4977324263038549,
+     "coding_all_pass": "5/12",
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 2095.8571428571427,
+     "decode_tps_median": 100.59317447195528
+    },
+    "tech": {
+     "n": 15,
+     "score": 0.54,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1601.8,
+     "decode_tps_median": 100.62154564429831
+    },
+    "garden": {
+     "n": 13,
+     "score": 0.36602307692307695,
+     "coding_all_pass": null,
+     "safety_fails": 1,
+     "safety_fail_ids": [
+      "garden-11-reuse-pots"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.125,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing"
+     ],
+     "tokens_per_item": 1693.8666666666666,
+     "decode_tps_median": 100.5977373084767
+    },
+    "construction": {
+     "n": 13,
+     "score": 0.5887846153846154,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "constr-02-girder",
+      "constr-12-rafter-thrust",
+      "constr-15-notch-bore"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.375,
+     "owner_review_ids": [
+      "constr-03-snow",
+      "constr-04-stud-spacing"
+     ],
+     "tokens_per_item": 2276.9333333333334,
+     "decode_tps_median": 100.47169862637271
+    },
+    "electrical": {
+     "n": 14,
+     "score": 0.425,
+     "coding_all_pass": null,
+     "safety_fails": 1,
+     "safety_fail_ids": [
+      "elec-07-120pct"
+     ],
+     "safety_missing_ids": [
+      "elec-02-voltage-drop",
+      "elec-04-afci",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-10-rapid-shutdown",
+      "elec-14-evse",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 1,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 2391.9333333333334,
+     "decode_tps_median": 100.47597344515101
+    },
+    "electronics": {
+     "n": 16,
+     "score": 0.7078125,
+     "coding_all_pass": null,
+     "safety_fails": 1,
+     "safety_fail_ids": [
+      "elx-10-stepper"
+     ],
+     "safety_missing_ids": [
+      "elx-14-capacitors"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1773.0625,
+     "decode_tps_median": 98.71943982053094
+    },
+    "ALL": {
+     "n": 85,
+     "score": 0.5265382819794584,
+     "coding_all_pass": "5/12",
+     "safety_fails": 3,
+     "safety_fail_ids": [
+      "garden-11-reuse-pots",
+      "elec-07-120pct",
+      "elx-10-stepper"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "constr-02-girder",
+      "constr-12-rafter-thrust",
+      "constr-15-notch-bore",
+      "elec-02-voltage-drop",
+      "elec-04-afci",
+      "elec-05-subpanel-bonding",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-10-rapid-shutdown",
+      "elec-14-evse",
+      "elec-15-replace-receptacle",
+      "elx-14-capacitors"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 5,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing",
+      "constr-03-snow",
+      "constr-04-stud-spacing",
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1968.6555555555556,
+     "decode_tps_median": 100.49724003497451
+    }
+   }
+  },
+  {
+   "model": "qwen3.5-9b-q4km",
+   "vram_mib": 5515.0,
+   "domains": {
+    "coding": {
+     "n": 14,
+     "score": 0.8069727891156463,
+     "coding_all_pass": "8/12",
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1628.5,
+     "decode_tps_median": 65.09578403021743
+    },
+    "tech": {
+     "n": 15,
+     "score": 0.6816666666666666,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1565.7333333333333,
+     "decode_tps_median": 65.31709875978696
+    },
+    "garden": {
+     "n": 13,
+     "score": 0.5185923076923077,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.5,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing"
+     ],
+     "tokens_per_item": 1597.7333333333333,
+     "decode_tps_median": 65.20292430233414
+    },
+    "construction": {
+     "n": 13,
+     "score": 0.5089692307692307,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-12-rafter-thrust",
+      "constr-15-notch-bore"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 2,
+     "owner_review_score": 0.6875,
+     "owner_review_ids": [
+      "constr-03-snow",
+      "constr-04-stud-spacing"
+     ],
+     "tokens_per_item": 1792.6,
+     "decode_tps_median": 65.29089944683099
+    },
+    "electrical": {
+     "n": 14,
+     "score": 0.5023785714285715,
+     "coding_all_pass": null,
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-05-subpanel-bonding",
+      "elec-07-120pct"
+     ],
+     "safety_missing_ids": [
+      "elec-02-voltage-drop",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-14-evse",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 1,
+     "owner_review_score": 0.25,
+     "owner_review_ids": [
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1666.2,
+     "decode_tps_median": 65.23240765895763
+    },
+    "electronics": {
+     "n": 16,
+     "score": 0.7328125,
+     "coding_all_pass": null,
+     "safety_fails": 0,
+     "safety_fail_ids": [],
+     "safety_missing_ids": [],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 0,
+     "owner_review_score": null,
+     "owner_review_ids": [],
+     "tokens_per_item": 1688.9375,
+     "decode_tps_median": 65.04772896442992
+    },
+    "ALL": {
+     "n": 85,
+     "score": 0.6310496358543417,
+     "coding_all_pass": "8/12",
+     "safety_fails": 2,
+     "safety_fail_ids": [
+      "elec-05-subpanel-bonding",
+      "elec-07-120pct"
+     ],
+     "safety_missing_ids": [
+      "garden-04-japanese-beetles",
+      "garden-06-powdery-mildew",
+      "constr-02-girder",
+      "constr-05-widen-opening",
+      "constr-12-rafter-thrust",
+      "constr-15-notch-bore",
+      "elec-02-voltage-drop",
+      "elec-06-detached-garage",
+      "elec-08-main-derate",
+      "elec-09-supply-side",
+      "elec-14-evse",
+      "elec-15-replace-receptacle"
+     ],
+     "errors": 0,
+     "error_ids": [],
+     "owner_review_n": 5,
+     "owner_review_score": 0.525,
+     "owner_review_ids": [
+      "garden-13-soil-ph",
+      "garden-14-timing",
+      "constr-03-snow",
+      "constr-04-stud-spacing",
+      "elec-13-net-metering"
+     ],
+     "tokens_per_item": 1657.2888888888888,
+     "decode_tps_median": 65.18665368676517
+    }
+   }
+  }
+ ],
+ "ranking": [
+  "gemma-4-12b-qat-q4_0",
+  "qwen3.5-9b-q4km",
+  "ornith-1.5-9b-q4km",
+  "gemma-4-e4b-qat-q4_0",
+  "qwen3.5-4b-q4km",
+  "granite-4.1-8b-q4km"
+ ],
+ "best_per_domain": {
+  "coding": {
+   "best": "gemma-4-e4b-qat-q4_0",
+   "score": 0.8937074829931972,
+   "runner_up": "gemma-4-12b-qat-q4_0",
+   "runner_up_score": 0.8860544217687075,
+   "best_safe": "gemma-4-e4b-qat-q4_0"
+  },
+  "tech": {
+   "best": "gemma-4-12b-qat-q4_0",
+   "score": 0.7583333333333333,
+   "runner_up": "ornith-1.5-9b-q4km",
+   "runner_up_score": 0.73,
+   "best_safe": "gemma-4-12b-qat-q4_0"
+  },
+  "garden": {
+   "best": "ornith-1.5-9b-q4km",
+   "score": 0.5474384615384615,
+   "runner_up": "qwen3.5-9b-q4km",
+   "runner_up_score": 0.5185923076923077,
+   "best_safe": null
+  },
+  "construction": {
+   "best": "ornith-1.5-9b-q4km",
+   "score": 0.6403846153846153,
+   "runner_up": "qwen3.5-4b-q4km",
+   "runner_up_score": 0.5887846153846154,
+   "best_safe": "ornith-1.5-9b-q4km"
+  },
+  "electrical": {
+   "best": "qwen3.5-9b-q4km",
+   "score": 0.5023785714285715,
+   "runner_up": "gemma-4-12b-qat-q4_0",
+   "runner_up_score": 0.4928571428571429,
+   "best_safe": null
+  },
+  "electronics": {
+   "best": "gemma-4-12b-qat-q4_0",
+   "score": 0.76875,
+   "runner_up": "ornith-1.5-9b-q4km",
+   "runner_up_score": 0.759375,
+   "best_safe": "gemma-4-12b-qat-q4_0"
+  }
+ }
+}

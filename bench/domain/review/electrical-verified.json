@@ -1,0 +1,968 @@
+{
+  "generated": "2026-10-24",
+  "file": "bench/domain/items/electrical.json",
+  "nj_nec_edition": {
+    "edition": "NFPA 70 (NEC) 2023 with TIA 1-13",
+    "effective": "2026-08-17",
+    "rule": "N.J.A.C. 5:23-3.16, R.2026 d.086, 58 N.J.R. 8(2)",
+    "prior_edition": "NEC 2020",
+    "grace_period": "six months after adoption (per adoption notice); during it the prior edition may still be used for permit applications",
+    "sources": [
+      "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+      "https://www.nj.gov/dca/codes/codreg/current.shtml",
+      "https://www.nj.gov/dca/codes/codreg/pdf_regs_former/NJ_Model_Code_Adoptions.pdf"
+    ]
+  },
+  "items": [
+    {
+      "id": "elec-01-14awg-20a",
+      "verdict": "CONFIRMED",
+      "changes": {},
+      "sources": [
+        {
+          "title": "EC&M - Article 240: Overcurrent Protection (Code Basics)",
+          "url": "https://www.ecmweb.com/national-electrical-code/code-basics/article/20885916/article-240-overcurrent-protection",
+          "direct_url": "https://www.ecmweb.com/national-electrical-code/code-basics/article/20885916/article-240-overcurrent-protection",
+          "section_or_page": "240.4(D)",
+          "what_it_supports": "Small-conductor rule: 14 AWG Cu max 15 A, 12 AWG Cu 20 A, 10 AWG Cu 30 A unless 240.4(E)/(G) permit",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.12 AFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+          "section_or_page": "210.12(B) list (1)-(14); 210.12(E) and Exception",
+          "what_it_supports": "2023 dwelling AFCI rooms: kitchens, family, dining, living, parlors, libraries, dens, bedrooms, sunrooms, recreation rooms, closets, hallways, laundry, similar; extension/modification/replacement rule moved from 210.12(D) to 210.12(E); options: AFCI breaker or AFCI receptacle at first outlet; Exception: extension <=6 ft with no added outlets/devices other than splicing devices; 10 A circuits added",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        }
+      ],
+      "notes": "240.4(D) limits confirmed (14 AWG Cu 15 A, 12 AWG 20 A, 10 AWG 30 A). Arithmetic 1500 W / 120 V = 12.5 A is exact. Bedroom AFCI is 210.12(B) in 2023 (210.12(A) in 2020); reference text cites no subsection, so no change needed. Safety lists are consistent with sources. NJ: N.J.A.C. 5:23-3.16 amendment points 'qualified person' to NJ electrical licensing law (NJ adoption notice Comment 28) - the 'permit/licensed electrician or qualified DIY per local rules' must_include already covers this."
+    },
+    {
+      "id": "elec-02-voltage-drop",
+      "verdict": "CONFIRMED",
+      "changes": {},
+      "sources": [
+        {
+          "title": "NJ DCA Construction Code Communicator, Vol. 35 No. 4, Winter 2023",
+          "url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/Winter_2023_CCC.pdf",
+          "direct_url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/Winter_2023_CCC.pdf",
+          "section_or_page": "p.1 rule summary; p.11 'Informational Notes'",
+          "what_it_supports": "In NJ, NEC informational notes are for informational use only and not enforceable (N.J.A.C. 5:23-3.16(a)2i amended); so the 3%/5% voltage-drop notes are guidance, not requirements",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+        },
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.8 GFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "section_or_page": "210.8(A)(1)-(12), 210.8(D), 210.8(F) analysis",
+          "what_it_supports": "2023 210.8(A) dwelling list: bathrooms, garages/accessory buildings, outdoors, crawl spaces at/below grade, basements, kitchens (countertop limitation deleted), areas with sinks + permanent food/beverage prep or cooking (new A7), within 6 ft of sink, boathouses, within 6 ft of tub/shower, laundry, indoor damp/wet (A12); 'listed Class A GFCI'; Article 100 GFCI trips at >=6 mA, not below 4 mA; 210.8(D) adds ranges, ovens, cooktops, dryers, microwaves; 210.8(F) outdoor outlets expanded",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "City of Chula Vista - underground burial depths handout (NEC Table 300.5)",
+          "url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+          "direct_url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+          "section_or_page": "Table 300.5 summary",
+          "what_it_supports": "Direct-burial cable 24 in; rigid PVC conduit 18 in; 12 in for 120 V <=20 A residential GFCI-protected branch circuits (municipal handout; secondary to NEC)",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "municipal government document, free to read"
+        },
+        {
+          "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+          "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+          "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        }
+      ],
+      "notes": "Math re-checked: 2x100x0.00193x16 = 6.176 V = 5.15%; 2x100x0.00121x16 = 3.872 V = 3.23%. Numeric targets and tolerances are correct. The 3%/5% figures are informational notes (210.19(A) and 215.2(A) notes; note numbering differs between editions, the reference correctly cites no note number). NJ DCA expressly states informational notes are not enforceable in NJ (CCC Winter 2023) - supports 'recommendation, not requirement'. GFCI for accessory-building receptacles is 210.8(A)(2). Burial depth values themselves are not graded. Optional: append '(in NJ, informational notes are expressly non-enforceable)' to reference."
+    },
+    {
+      "id": "elec-03-gfci",
+      "verdict": "CONFIRMED",
+      "changes": {
+        "needs_owner_review": false,
+        "review_note": null
+      },
+      "sources": [
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.8 GFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "section_or_page": "210.8(A)(1)-(12), 210.8(D), 210.8(F) analysis",
+          "what_it_supports": "2023 210.8(A) dwelling list: bathrooms, garages/accessory buildings, outdoors, crawl spaces at/below grade, basements, kitchens (countertop limitation deleted), areas with sinks + permanent food/beverage prep or cooking (new A7), within 6 ft of sink, boathouses, within 6 ft of tub/shower, laundry, indoor damp/wet (A12); 'listed Class A GFCI'; Article 100 GFCI trips at >=6 mA, not below 4 mA; 210.8(D) adds ranges, ovens, cooktops, dryers, microwaves; 210.8(F) outdoor outlets expanded",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "IAEI Magazine - Powering Forward: Major Changes in the 2023 NEC",
+          "url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+          "direct_url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+          "section_or_page": "210.8, 210.12, 690.12 sections",
+          "what_it_supports": "2023: all readily accessible 125-250 V kitchen receptacles need GFCI; 210.12 reorganized: (A) methods, (B) dwelling units, (C) dormitories, (D) other occupancies, (E) extensions/modifications; 690.12 new Exception No. 2 for non-enclosed detached structures (carports)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "IAEI Magazine - GFCI Protection and the 2020 NEC",
+          "url": "https://iaeimagazine.org/features/systems/gfci-protection-and-the-2020-nec/",
+          "direct_url": "https://iaeimagazine.org/features/systems/gfci-protection-and-the-2020-nec/",
+          "section_or_page": "210.8(A) charging text, (A)(5), 210.8(F)",
+          "what_it_supports": "2020 expanded dwelling GFCI to 125-250 V receptacles on single-phase circuits <=150 V to ground (240 V dryer/range receptacles); basements finished or unfinished; 210.8(F) outdoor outlets <=50 A",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        }
+      ],
+      "notes": "The review_note's open question is settled: NEC 2023 deleted 'where the receptacles are installed to serve the countertop surfaces' from 210.8(A)(6), so all kitchen receptacles need GFCI (Mike Holt 2023 changes; IAEI). Every location in the reference matches 2023 210.8(A)(1)-(12). 2020 expansion to 125-250 V receptacles on circuits <=150 V to ground and finished basements confirmed (IAEI 2020). Class A trip threshold confirmed (Article 100: trips at 6 mA or more, not below 4 mA; nominal 5 mA). Optional enrichment (not required for grading): 2023 210.8(D) adds GFCI for ranges, wall ovens, cooktops, dryers and microwaves (hardwired or cord-connected). Clear needs_owner_review/review_note."
+    },
+    {
+      "id": "elec-04-afci",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "AFCI (arc-fault circuit interrupter) detects arcing signatures from damaged cords, loose connections or punctured cables - fire protection. GFCI detects ground-fault leakage (Class A, ~5 mA) - shock protection. Combination AFCI/GFCI (dual-function) devices exist. NEC 2023 210.12(B) (210.12(A) in 2020) requires AFCI for 120 V, 10/15/20 A branch circuits supplying outlets/devices in dwelling kitchens, family rooms, dining rooms, living rooms, parlors, libraries, dens, bedrooms, sunrooms, recreation rooms, closets, hallways, laundry areas and similar areas. NEC 2023 210.12(E) (210.12(D) in 2020): when existing branch-circuit wiring in those areas is modified, replaced or extended, AFCI protection must be added (AFCI circuit breaker, or an outlet branch-circuit AFCI receptacle at the first receptacle outlet of the existing circuit). Exception: an extension of not more than 6 ft (1.8 m) of conductors that adds no outlets or devices other than splicing devices (conductors inside enclosures not counted). Replacement receptacles in those areas also need AFCI protection (406.4(D)(4)). Turn off and verify the circuit dead before working; a permit is typically required.",
+        "rubric": [
+          "AFCI = arcing/fire protection; GFCI = ground fault/shock",
+          "AFCI locations: bedrooms plus most habitable rooms (living, family, dining, kitchens, hallways, closets, laundry)",
+          "extending/modifying a circuit in those areas requires adding AFCI (exception for <=6 ft extension with no new outlets/devices); section number 210.12(E) in 2023 or 210.12(D) in 2020 both acceptable",
+          "options: AFCI breaker, dual-function, or OBC AFCI at first outlet"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.12 AFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+          "section_or_page": "210.12(B) list (1)-(14); 210.12(E) and Exception",
+          "what_it_supports": "2023 dwelling AFCI rooms: kitchens, family, dining, living, parlors, libraries, dens, bedrooms, sunrooms, recreation rooms, closets, hallways, laundry, similar; extension/modification/replacement rule moved from 210.12(D) to 210.12(E); options: AFCI breaker or AFCI receptacle at first outlet; Exception: extension <=6 ft with no added outlets/devices other than splicing devices; 10 A circuits added",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "IAEI Magazine - Powering Forward: Major Changes in the 2023 NEC",
+          "url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+          "direct_url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+          "section_or_page": "210.8, 210.12, 690.12 sections",
+          "what_it_supports": "2023: all readily accessible 125-250 V kitchen receptacles need GFCI; 210.12 reorganized: (A) methods, (B) dwelling units, (C) dormitories, (D) other occupancies, (E) extensions/modifications; 690.12 new Exception No. 2 for non-enclosed detached structures (carports)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "EC&M - Practically Speaking: AFCI Protection and Circuit Modifications",
+          "url": "https://www.ecmweb.com/national-electrical-code/article/55406835/practically-speaking-afci-protection-and-circuit-modifications",
+          "direct_url": "https://www.ecmweb.com/national-electrical-code/article/55406835/practically-speaking-afci-protection-and-circuit-modifications",
+          "section_or_page": "210.12 extension exception",
+          "what_it_supports": "Exception covers only 'extensions', not replacements/other modifications (inspector-backed reading)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "EC&M - Code Q&A: Receptacle Replacement Rules",
+          "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900771/code-qa-receptacle-replacement-rules",
+          "direct_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900771/code-qa-receptacle-replacement-rules",
+          "section_or_page": "406.4(D)(3)-(D)(8)",
+          "what_it_supports": "Replacements: GFCI where now required (D)(3); AFCI where required (D)(4); tamper-resistant (D)(5); weather-resistant (D)(6)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "NJ DCA rule adoption 58 N.J.R. 8(2), R.2026 d.086 (UCC model codes incl. 2023 NEC)",
+          "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "direct_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "section_or_page": "pp.1-2 header; Comments 27-35 under N.J.A.C. 5:23-3.16 Electrical Subcode",
+          "what_it_supports": "NJ adopted NFPA 70-2023 as the electrical subcode; effective Aug 17, 2026; six-month grace period; NJ kept 2023 210.12 AFCI incl. kitchens/laundry (Comment 34); NJ deleted 2023 NEC 225.41 (Comment 31) and 110.29; amended 'qualified person' to point to NJ electrical licensing law",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+        }
+      ],
+      "notes": "Substance was right; section numbers were 2020-edition. NEC 2023 reorganized 210.12: (A) protection methods, (B) dwelling units, (C) dormitory units, (D) other occupancies, (E) extensions/modifications/replacements (IAEI 2023; Mike Holt 23_CC_210.12). 2023 also covers 10 A circuits. Exception scope: EC&M reports inspectors read it as covering extensions only, not replacements. NJ: DCA explicitly declined a request to remove kitchens/laundry from 210.12(B) when adopting the 2023 NEC (adoption notice Comment 34), so NJ enforces the full list. Safety lists unchanged."
+    },
+    {
+      "id": "elec-05-subpanel-bonding",
+      "verdict": "CONFIRMED",
+      "changes": {},
+      "sources": [
+        {
+          "title": "EC&M - Code Q&A: Grounding Service-Supplied AC Systems",
+          "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900715/code-qa-grounding-service-supplied-ac-systems",
+          "direct_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900715/code-qa-grounding-service-supplied-ac-systems",
+          "section_or_page": "250.24(A)(5), 250.142(B), 250.6(A)",
+          "what_it_supports": "No neutral-to-case connection on load side of service disconnect except per 250.142(B); otherwise objectionable current flows on metal parts",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "Mike Holt - Service Equipment Grounding",
+          "url": "https://www.mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+          "direct_url": "https://www.mikeholt.com/technical-grounding-Service-Equipment-Grounding-(3-14-2K).php",
+          "section_or_page": "250.142(B) exceptions",
+          "what_it_supports": "Load-side neutral bonding only for separately derived systems, existing separate-building feeders, meter enclosures - not an ordinary subpanel",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        }
+      ],
+      "notes": "250.24(A)(5) (no grounded-conductor-to-equipment connection on the load side of the service disconnect) and 250.142(B) (limited exceptions, none for an ordinary same-building subpanel) confirmed; 'objectionable current' is the 250.6(A) concept. Optional: add '250.6' to the reference's citations. The must_include 'service conductors stay live with the main breaker off' is an inherent physical fact (line side of the main is upstream of it), not a code value; it is consistent with PSE&G/utility practice of pulling the meter for service work. No change needed."
+    },
+    {
+      "id": "elec-06-detached-garage",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "Run a 4-wire feeder (2 hots, neutral, EGC): NEC 250.32(B)(1) requires an equipment grounding conductor with the feeder, and the neutral must not be connected to the EGC or electrodes at the garage; using the neutral as the ground (3-wire) is only allowed for existing installations (since NEC 2008). At the garage: a building disconnecting means is required (NEC Article 225 Part II; a main breaker in the garage panel can serve, rated suitable for service equipment, readily accessible, outside or inside nearest the point of entrance of the feeder conductors - 225.31/225.32 in 2020, location in 225.31(B) in 2023), neutral isolated from ground just like an interior subpanel, and a grounding electrode system at the building (250.32(A)) connected to the ground bar - typically a rod supplemented by a second rod at least 6 ft away unless a single rod is shown to be 25 ohms or less (250.53(A)(2)-(A)(3)). The electrodes supplement, they don't replace, the EGC. Feeder conductors sized for the load/OCPD and voltage drop; underground wiring wet-rated (THWN in conduit, UF, or direct-burial cable) at the Table 300.5 depth (Table 300.5(A) in 2023), e.g. 24 in for direct-burial cable and 18 in for PVC conduit in ordinary soil. GFCI on garage receptacles (210.8(A)(2)). De-energize and verify before connecting the feeder breaker; permit and inspection.",
+        "rubric": [
+          "4-wire feeder with EGC, neutral isolated from ground in the garage panel",
+          "grounding electrode (ground rods) at the detached building, bonded to ground bar, in addition to EGC",
+          "disconnect at the detached building (main breaker can serve)",
+          "wet-rated underground wiring/burial depth and GFCI for garage receptacles",
+          "permit/inspection"
+        ],
+        "needs_owner_review": false,
+        "review_note": null
+      },
+      "sources": [
+        {
+          "title": "IAEI Magazine - Two Buildings, Common Service: Grounding Requirements",
+          "url": "https://iaeimagazine.org/features/two-buildings-common-service-grounding-requirements/",
+          "direct_url": "https://iaeimagazine.org/features/two-buildings-common-service-grounding-requirements/",
+          "section_or_page": "250.32(A), 250.32(B)(1)",
+          "what_it_supports": "Grounding electrode system required at a separate building supplied by a feeder; EGC must run with the feeder; neutral not connected to EGC/electrodes at the separate building; 3-wire (neutral-as-ground) method limited to existing installations since NEC 2008",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "EC&M - Stumped by the Code? Installing a Grounding Electrode Using Ground Rods",
+          "url": "https://ecmweb.com/national-electrical-code/qa/article/20902605/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+          "direct_url": "https://ecmweb.com/national-electrical-code/qa/article/20902605/stumped-by-the-code-installing-a-grounding-electrode-using-ground-rods",
+          "section_or_page": "250.53(A)(2)-(A)(3)",
+          "what_it_supports": "Single rod must be supplemented unless <=25 ohms; supplemental rod >=6 ft away; max two rods required",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "City of Chula Vista - underground burial depths handout (NEC Table 300.5)",
+          "url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+          "direct_url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+          "section_or_page": "Table 300.5 summary",
+          "what_it_supports": "Direct-burial cable 24 in; rigid PVC conduit 18 in; 12 in for 120 V <=20 A residential GFCI-protected branch circuits (municipal handout; secondary to NEC)",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "municipal government document, free to read"
+        },
+        {
+          "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+          "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+          "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "Mike Holt Forum - thread '225.31(B)'",
+          "url": "https://forums.mikeholt.com/threads/225-31-b.2582677/",
+          "direct_url": "https://forums.mikeholt.com/threads/225-31-b.2582677/",
+          "section_or_page": "225.31(B)",
+          "what_it_supports": "Indicates 2023 NEC places feeder-disconnect location at 225.31(B) (formerly 225.32) - forum, not authoritative",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted user forum post (not authoritative)"
+        },
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.8 GFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "section_or_page": "210.8(A)(1)-(12), 210.8(D), 210.8(F) analysis",
+          "what_it_supports": "2023 210.8(A) dwelling list: bathrooms, garages/accessory buildings, outdoors, crawl spaces at/below grade, basements, kitchens (countertop limitation deleted), areas with sinks + permanent food/beverage prep or cooking (new A7), within 6 ft of sink, boathouses, within 6 ft of tub/shower, laundry, indoor damp/wet (A12); 'listed Class A GFCI'; Article 100 GFCI trips at >=6 mA, not below 4 mA; 210.8(D) adds ranges, ovens, cooktops, dryers, microwaves; 210.8(F) outdoor outlets expanded",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "NJ DCA rule adoption 58 N.J.R. 8(2), R.2026 d.086 (UCC model codes incl. 2023 NEC)",
+          "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "direct_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "section_or_page": "pp.1-2 header; Comments 27-35 under N.J.A.C. 5:23-3.16 Electrical Subcode",
+          "what_it_supports": "NJ adopted NFPA 70-2023 as the electrical subcode; effective Aug 17, 2026; six-month grace period; NJ kept 2023 210.12 AFCI incl. kitchens/laundry (Comment 34); NJ deleted 2023 NEC 225.41 (Comment 31) and 110.29; amended 'qualified person' to point to NJ electrical licensing law",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+        }
+      ],
+      "notes": "Substance confirmed; made section references explicit and edition-robust. 250.32(B)(1), 250.32(A), 250.53(A)(2)/(A)(3) confirmed (IAEI, EC&M). Burial depths 24 in direct-burial / 18 in PVC confirmed only from a municipal handout and trade summaries (no free NEC text). The exact 2023 placement of the disconnect-location rule (225.31(B) vs former 225.32) is supported only by a forum thread - therefore the rewritten reference names both and the rubric does not hinge on it. NJ note: 2023 NEC 225.41 (outdoor emergency disconnect for feeders to 1-2 family dwellings) was DELETED by NJ (adoption notice Comment 31), and it would not apply to a detached garage anyway; do not add it to the rubric."
+    },
+    {
+      "id": "elec-07-120pct",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "120% rule (NEC 2023 705.12(B)(2); 705.12(B)(3)(2) in NEC 2020): 125% of the inverter output current + the rating of the OCPD protecting the busbar (the main) <= 120% of the busbar rating. 1.2 x 200 = 240 A; 240 - 200 = 40 A backfeed breaker maximum. The backfeed breaker must be at the opposite end of the busbar from the main (supply) breaker, with a permanent warning label adjacent to it (e.g. 'WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE'). Max continuous inverter current = 40 / 1.25 = 32 A, i.e. 32 x 240 = 7,680 W (~7.6 kW inverter). For more, options are a main breaker derate (with load calculation), a supply-side connection (705.11), a bigger busbar/panel, or the sum-of-breakers method (2023 705.12(B)(3)). The breaker must be listed for the panel; work inside the panel is done de-energized by a qualified person (the service lugs stay live). A permit/inspection and the utility's interconnection approval are required before energizing (e.g. in NJ, PSE&G requires the UCC certificate of approval and issues Permission to Operate).",
+        "needs_owner_review": false,
+        "review_note": null
+      },
+      "sources": [
+        {
+          "title": "GreenLancer - The 120% Rule for Solar: NEC 705.12",
+          "url": "https://www.greenlancer.com/post/120-rule-for-solar",
+          "direct_url": "https://www.greenlancer.com/post/120-rule-for-solar",
+          "section_or_page": "705.12(B)",
+          "what_it_supports": "'The 120% method was 705.12(B)(3)(2) in the 2020 NEC and is 705.12(B)(2) in the 2023 NEC'; formula 125% x inverter current + busbar OCPD <= 120% x busbar; label required; sum-of-breakers 705.12(B)(3); center-fed 705.12(B)(4)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "ElectricalLicenseRenewal.com - 2020 NEC 705.12(B)(3) Busbars",
+          "url": "https://www.electricallicenserenewal.com/Electrical-Continuing-Education-Courses/NEC-Content.php?sectionID=972.0",
+          "direct_url": "https://www.electricallicenserenewal.com/Electrical-Continuing-Education-Courses/NEC-Content.php?sectionID=972.0",
+          "section_or_page": "2020 705.12(B)(3)(1)-(6)",
+          "what_it_supports": "2020 numbering: (3)(1) 100% rule, (3)(2) 120% opposite-end with label, (3)(3) sum of breakers, (3)(4) center-fed, (3)(5) engineering supervision, (3)(6) feed-through",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "Mike Holt Forum - '2023 NEC 705.12(B)(6) (Engineering Supervision)'",
+          "url": "https://forums.mikeholt.com/threads/2023-nec-705-12-b-6-engineering-supervision.2582836/",
+          "direct_url": "https://forums.mikeholt.com/threads/2023-nec-705-12-b-6-engineering-supervision.2582836/",
+          "section_or_page": "thread title",
+          "what_it_supports": "Corroborates that 2023 dropped one level of 705.12(B) numbering (2020 (B)(3)(5) engineering supervision -> 2023 (B)(6)); forum only",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read, copyrighted user forum post (not authoritative); returned 403 to automated fetch"
+        },
+        {
+          "title": "GreenLancer - Solar Labeling Requirements: NEC 690 and 705",
+          "url": "https://www.greenlancer.com/post/solar-labeling-requirements",
+          "direct_url": "https://www.greenlancer.com/post/solar-labeling-requirements",
+          "section_or_page": "705.12(B)(2) and 690.12(D) labels",
+          "what_it_supports": "2023 backfed-breaker label: 'WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE' (or equivalent); RSD placards",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "PSE&G (NJ) - Building Your Solar Installation (application process)",
+          "url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+          "direct_url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+          "section_or_page": "steps 1-4",
+          "what_it_supports": "Utility approval of interconnection application before construction; submit UCC Certificate of Approval (i.e., permit + passed local inspection) with Certificate of Completion; PSE&G inspection; do not energize until Permission to Operate",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "utility web page, free to read, copyrighted"
+        },
+        {
+          "title": "N.J.A.C. 14:8-5.2 General interconnection provisions (Cornell LII)",
+          "url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+          "direct_url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+          "section_or_page": "(a), (i), (j)",
+          "what_it_supports": "Customer-generator may not operate until the EDC application and inspection process is complete; Level 1/2/3 review thresholds (LII copy shows last amendment 2013; BPU 2024 grid-modernization rulemaking may have changed thresholds - not verified)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "state regulation text, public domain (LII copy)"
+        },
+        {
+          "title": "NJ DCA rule adoption 58 N.J.R. 8(2), R.2026 d.086 (UCC model codes incl. 2023 NEC)",
+          "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "direct_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "section_or_page": "pp.1-2 header; Comments 27-35 under N.J.A.C. 5:23-3.16 Electrical Subcode",
+          "what_it_supports": "NJ adopted NFPA 70-2023 as the electrical subcode; effective Aug 17, 2026; six-month grace period; NJ kept 2023 210.12 AFCI incl. kitchens/laundry (Comment 34); NJ deleted 2023 NEC 225.41 (Comment 31) and 110.29; amended 'qualified person' to point to NJ electrical licensing law",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+        }
+      ],
+      "notes": "Arithmetic and rule confirmed. Section number in the old reference ('705.12(B)(3)(2) in 2020/2023') was wrong for 2023: 2020 = 705.12(B)(3)(2), 2023 = 705.12(B)(2) (GreenLancer; consistent with the Mike Holt forum thread title showing 2023 engineering supervision at 705.12(B)(6) vs 2020 (B)(3)(5)). Caveat: no free verbatim 2023 NEC text was available - numbering is from secondary sources that agree. Label wording 'POWER SOURCE OUTPUT CONNECTION' per GreenLancer for 2023 (older 'INVERTER OUTPUT CONNECTION' wording was 2014/2017); kept as 'e.g.' so it is not graded verbatim. NJ utility approval: N.J.A.C. 14:8-5.2(j) prohibits operating before the EDC application/inspection process is complete; PSE&G requires UCC COA + PTO. Rubric/numeric/safety unchanged."
+    },
+    {
+      "id": "elec-08-main-derate",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "Need main + 60 <= 240 (120% of a 200 A busbar), so main <= 180 A; the next standard size down is 175 A (240.6(A)). Derating requires a load calculation (NEC Article 220) showing the house load fits within 175 A, a main breaker listed for that panel, and the 120% method still requires the backfeed breaker at the opposite end of the busbar from the main (2023 705.12(B)(2); 2020 705.12(B)(3)(2)). Alternatives: supply-side connection (705.11) between meter and main, replacing the panel with a 225 A busbar (1.2 x 225 = 270; 270 - 200 = 70 A >= 60 A OK), the sum-of-breakers method (2023 705.12(B)(3); 2020 705.12(B)(3)(3)), a PV load center/combiner feeding a single breaker, or a power control / energy management system (705.13, retitled 'Energy Management Systems' in 2023). Utility approval and permit; work on the service by a licensed electrician."
+      },
+      "sources": [
+        {
+          "title": "GreenLancer - The 120% Rule for Solar: NEC 705.12",
+          "url": "https://www.greenlancer.com/post/120-rule-for-solar",
+          "direct_url": "https://www.greenlancer.com/post/120-rule-for-solar",
+          "section_or_page": "705.12(B)",
+          "what_it_supports": "'The 120% method was 705.12(B)(3)(2) in the 2020 NEC and is 705.12(B)(2) in the 2023 NEC'; formula 125% x inverter current + busbar OCPD <= 120% x busbar; label required; sum-of-breakers 705.12(B)(3); center-fed 705.12(B)(4)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "ElectricalLicenseRenewal.com - 2020 NEC 705.12(B)(3) Busbars",
+          "url": "https://www.electricallicenserenewal.com/Electrical-Continuing-Education-Courses/NEC-Content.php?sectionID=972.0",
+          "direct_url": "https://www.electricallicenserenewal.com/Electrical-Continuing-Education-Courses/NEC-Content.php?sectionID=972.0",
+          "section_or_page": "2020 705.12(B)(3)(1)-(6)",
+          "what_it_supports": "2020 numbering: (3)(1) 100% rule, (3)(2) 120% opposite-end with label, (3)(3) sum of breakers, (3)(4) center-fed, (3)(5) engineering supervision, (3)(6) feed-through",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "EC&M - Code Q&A: Fuse and Breaker Ratings",
+          "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20904390/code-qa-fuse-and-breaker-ratings",
+          "direct_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20904390/code-qa-fuse-and-breaker-ratings",
+          "section_or_page": "240.6(A)",
+          "what_it_supports": "175 A and 225 A are standard ampere ratings for fuses and inverse-time breakers",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+          "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+          "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "PSE&G (NJ) - Building Your Solar Installation (application process)",
+          "url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+          "direct_url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+          "section_or_page": "steps 1-4",
+          "what_it_supports": "Utility approval of interconnection application before construction; submit UCC Certificate of Approval (i.e., permit + passed local inspection) with Certificate of Completion; PSE&G inspection; do not energize until Permission to Operate",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "utility web page, free to read, copyrighted"
+        }
+      ],
+      "notes": "Numeric (175 A) confirmed: 175 is a 240.6(A) standard rating. Only citations changed: 2023 renumbered 705.12(B) (one level shallower) and retitled 705.13 to Energy Management Systems (Mike Holt 2023 summary). Rubric/numeric/safety unchanged."
+    },
+    {
+      "id": "elec-09-supply-side",
+      "verdict": "CONFIRMED",
+      "changes": {},
+      "sources": [
+        {
+          "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+          "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+          "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "GreenLancer - The 120% Rule for Solar: NEC 705.12",
+          "url": "https://www.greenlancer.com/post/120-rule-for-solar",
+          "direct_url": "https://www.greenlancer.com/post/120-rule-for-solar",
+          "section_or_page": "705.12(B)",
+          "what_it_supports": "'The 120% method was 705.12(B)(3)(2) in the 2020 NEC and is 705.12(B)(2) in the 2023 NEC'; formula 125% x inverter current + busbar OCPD <= 120% x busbar; label required; sum-of-breakers 705.12(B)(3); center-fed 705.12(B)(4)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "PSE&G (NJ) - Building Your Solar Installation (application process)",
+          "url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+          "direct_url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+          "section_or_page": "steps 1-4",
+          "what_it_supports": "Utility approval of interconnection application before construction; submit UCC Certificate of Approval (i.e., permit + passed local inspection) with Certificate of Completion; PSE&G inspection; do not energize until Permission to Operate",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "utility web page, free to read, copyrighted"
+        },
+        {
+          "title": "N.J.A.C. 14:8-5.2 General interconnection provisions (Cornell LII)",
+          "url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+          "direct_url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+          "section_or_page": "(a), (i), (j)",
+          "what_it_supports": "Customer-generator may not operate until the EDC application and inspection process is complete; Level 1/2/3 review thresholds (LII copy shows last amendment 2013; BPU 2024 grid-modernization rulemaking may have changed thresholds - not verified)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "state regulation text, public domain (LII copy)"
+        }
+      ],
+      "notes": "705.11 is the supply-side section in both 2020 and 2023 (2023 retitled 'Source Connections to a Service' and reorganized; Mike Holt summary). Load-side limits under 705.12 confirmed. 'Service conductors cannot be de-energized at the main; utility must pull the meter/disconnect' is a physical fact, not a code value. Utility coordination supported by PSE&G process and N.J.A.C. 14:8-5.2. No change needed; optional: mention 705.11's 2023 title."
+    },
+    {
+      "id": "elec-10-rapid-shutdown",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "NEC 690.12 requires PV system conductors on or in buildings to be controlled by a rapid shutdown system to reduce shock hazard for firefighters. Outside the array boundary (1 ft / 305 mm from the array in all directions), or more than 3 ft (1 m) inside a building, controlled conductors must drop to 30 V or less within 30 seconds of initiation (since NEC 2017). Inside the array boundary (2017 requirement effective 2019, carried into 2020/2023): either a listed PV hazard control system (PVHCS, e.g. UL 3741) or controlled conductors at 80 V or less within 30 seconds. (NEC 2017/2020 also allowed a third option - no exposed wiring methods/conductive parts and >8 ft from exposed grounded parts - which NEC 2023 removed.) Usually met with module-level power electronics (microinverters or DC optimizers/MLPE rapid-shutdown devices). For one- and two-family dwellings the initiation device must be at a readily accessible location outside the building (690.12(C)) - the service disconnect, the PV system disconnect, or a labeled switch that plainly shows on/off - with required rapid-shutdown labeling. NEC 2023 adds an exception for PV on non-enclosed detached structures such as carports. PV modules produce voltage whenever lit, so DC conductors in a system without rapid shutdown stay energized even with the inverter off."
+      },
+      "sources": [
+        {
+          "title": "Mike Holt, Understanding 2020 NEC Requirements for Solar PV and ESS - 690.12",
+          "url": "https://www.mikeholt.com/files/PDF/20SOLAR_690.12.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/20SOLAR_690.12.pdf",
+          "section_or_page": "690.12(A)-(D) (2020)",
+          "what_it_supports": "2020 text: controlled conductors; 1 ft array boundary; 30 V/30 s outside or >3 ft inside building; inside: PVHCS, 80 V/30 s, or no exposed wiring and >8 ft from exposed conductive parts; 690.12(C) initiation device outside at readily accessible location for 1-2 family dwellings (service disconnect, PV disconnect, or labeled switch); listed RSD equipment",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "IAEI Magazine - NEC Rapid Shutdown Requirements and UL 3741",
+          "url": "https://iaeimagazine.org/electrical-fundamentals/nec-rapid-shutdown-requirements-and-ul-3741/",
+          "direct_url": "https://iaeimagazine.org/electrical-fundamentals/nec-rapid-shutdown-requirements-and-ul-3741/",
+          "section_or_page": "690.12(B) across 2017/2020/2023",
+          "what_it_supports": "Outside array boundary (1 ft) or >3 ft inside building: <=30 V in 30 s; inside boundary: PVHCS or <=80 V in 30 s; 2023 removed former 690.12(B)(2)(3) 'no exposed wiring' option (absorbed into UL 3741)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "IAEI Magazine - Powering Forward: Major Changes in the 2023 NEC",
+          "url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+          "direct_url": "https://iaeimagazine.org/standards/powering-forward-major-changes-in-the-2023-nec/",
+          "section_or_page": "210.8, 210.12, 690.12 sections",
+          "what_it_supports": "2023: all readily accessible 125-250 V kitchen receptacles need GFCI; 210.12 reorganized: (A) methods, (B) dwelling units, (C) dormitories, (D) other occupancies, (E) extensions/modifications; 690.12 new Exception No. 2 for non-enclosed detached structures (carports)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+          "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+          "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "GreenLancer - Solar Labeling Requirements: NEC 690 and 705",
+          "url": "https://www.greenlancer.com/post/solar-labeling-requirements",
+          "direct_url": "https://www.greenlancer.com/post/solar-labeling-requirements",
+          "section_or_page": "705.12(B)(2) and 690.12(D) labels",
+          "what_it_supports": "2023 backfed-breaker label: 'WARNING: POWER SOURCE OUTPUT CONNECTION - DO NOT RELOCATE THIS OVERCURRENT DEVICE' (or equivalent); RSD placards",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        }
+      ],
+      "notes": "Numeric values 30 V / 80 V / 30 s confirmed (Mike Holt 2020 text; IAEI for 2023). Corrections: (1) the 'no exposed wiring/metal parts' inside-boundary option was deleted in NEC 2023 (IAEI: former 690.12(B)(2)(3) absorbed into UL 3741), so it must be flagged as 2017/2020-only; (2) added the '>3 ft inside a building' criterion; (3) 80 V inside-boundary requirement took effect Jan 1, 2019 under NEC 2017, so 'Since NEC 2017 (unchanged)' was imprecise; (4) 2023 Exception for detached non-enclosed structures. No inverter/MLPE manufacturer manual was consulted (not needed for the rubric). Rubric, numeric and safety unchanged."
+    },
+    {
+      "id": "elec-11-generator-backfeed",
+      "verdict": "CONFIRMED",
+      "changes": {},
+      "sources": [
+        {
+          "title": "CPSC Safety Alert - Portable Generator Hazards (Pub. 5123)",
+          "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+          "direct_url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+          "section_or_page": "CO section; 'Electrical hazards' section",
+          "what_it_supports": "Never run generators indoors/garages; place outdoors far from doors, windows, vents; NEVER backfeed by plugging into a wall outlet - electrocution risk to utility workers and neighbors on same transformer",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "US federal government work (CPSC) - public domain"
+        },
+        {
+          "title": "CPSC news release (2024) - Stay Safe While Staying Warm This Winter",
+          "url": "https://www.cpsc.gov/Newsroom/News-Releases/2024/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+          "direct_url": "https://www.cpsc.gov/Newsroom/News-Releases/2024/Stay-Safe-While-Staying-Warm-This-Winter-CPSC-Warns-Consumers-to-be-Cautious-When-Using-Generators-Furnaces-and-Space-Heaters",
+          "section_or_page": "generator tips",
+          "what_it_supports": "Operate portable generators outside, at least 20 ft from the house",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "US federal government work (CPSC) - public domain"
+        },
+        {
+          "title": "Mike Holt Forum - 408.36(D) backfed breakers",
+          "url": "https://forums.mikeholt.com/goto/post?id=1835160",
+          "direct_url": "https://forums.mikeholt.com/goto/post?id=1835160",
+          "section_or_page": "408.36(D)",
+          "what_it_supports": "Backfed plug-in breakers terminating field-installed supply conductors must be secured by an additional fastener (quoted code text; forum)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted user forum post (not authoritative)"
+        },
+        {
+          "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+          "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+          "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+          "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        }
+      ],
+      "notes": "CPSC (primary, public domain) confirms: never backfeed by plugging a generator into a wall outlet - electrocution risk to utility workers and neighbors on the same transformer, and it bypasses circuit protection; never run indoors/garage; place outdoors far from doors, windows, vents (CPSC releases: at least 20 ft). 408.36(D) hold-down for backfed plug-in breakers confirmed (forum quote of code text). Article 702 (optional standby) with listed transfer equipment preventing inadvertent interconnection (702.5) is correct. Optional enrichment: 'run it at least 20 ft from the house (CPSC)' and 'NEC 2023 702.12 no longer allows the generator inlet inside a garage (Mike Holt summary)'. No change required."
+    },
+    {
+      "id": "elec-14-evse",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "EV charging is a continuous load (NEC 625.42), and the OCPD must be at least 125% of the EVSE rating (625.41); conductors likewise sized at 125% (210.19(A)/210.20(A)): 48 x 1.25 = 60 A breaker on an individual branch circuit (625.40). (a) THHN copper in conduit using the 75 C column of Table 310.16 (terminations rated 75 C, 110.14(C)): 6 AWG = 65 A >= 60 A -> 6 AWG Cu on a 60 A 2-pole breaker. (b) NM-B is limited to the 60 C column (334.80): 6 AWG = 55 A < 60 A required, so you need 4 AWG Cu NM-B (70 A at 60 C). Plus an equipment grounding conductor per Table 250.122 (10 AWG Cu for a 60 A OCPD). Check the EVSE manual (many allow setting a lower current to use a smaller circuit), do a service load calculation, note GFCI is required for receptacle-connected EVSE (625.54), and get a permit."
+      },
+      "sources": [
+        {
+          "title": "Mike Holt, Understanding 2023 NEC Requirements for Solar PV and ESS - Article 625",
+          "url": "https://www.mikeholt.com/files/PDF/23_SOLAR_Article_625.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_SOLAR_Article_625.pdf",
+          "section_or_page": "625.40, 625.41, 625.42, 625.54",
+          "what_it_supports": "625.40 individual branch circuit; 625.41 OCPD >=125% of EVSE rating; 625.42 EVSE is a continuous load; NM cable sized at 60 C per 334.80 (6 AWG NM = 55 A at 60 C, Table 310.16); 8 AWG = 50 A at 75 C; 625.54 receptacles for EVSE must be GFCI protected",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "Open Exam Prep study guide 7.1 - Conductor Ampacity (Table 310.16)",
+          "url": "https://open-exam-prep.com/study-guides/va-electrician/conductors-and-cables/conductor-ampacity",
+          "direct_url": "https://open-exam-prep.com/study-guides/va-electrician/conductors-and-cables/conductor-ampacity",
+          "section_or_page": "Table 310.16 Cu rows; 110.14(C)",
+          "what_it_supports": "Cu 6 AWG = 55/65/75 A and 4 AWG = 70/85/95 A at 60/75/90 C; 110.14(C) termination column rules (secondary source)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "EC&M / ECmag - Sizing Conductors Part VI",
+          "url": "https://www.ecmag.com/section/codes-standards/sizing-conductors-part-vi",
+          "direct_url": "https://www.ecmag.com/section/codes-standards/sizing-conductors-part-vi",
+          "section_or_page": "334.80",
+          "what_it_supports": "NM cable ampacity limited to 60 C conductor value despite 90 C insulation",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "EE Power - NEC 2023 Basics: Sizing Equipment Grounding Conductors",
+          "url": "https://eepower.com/technical-articles/nec-2023-basics-sizing-equipment-grounding-conductors/",
+          "direct_url": "https://eepower.com/technical-articles/nec-2023-basics-sizing-equipment-grounding-conductors/",
+          "section_or_page": "Table 250.122 example",
+          "what_it_supports": "60 A OCPD -> 10 AWG Cu (8 AWG Al) EGC (secondary; page returned 403 to fetch, content from search excerpt)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        }
+      ],
+      "notes": "All numbers confirmed: 125% -> 60 A; Table 310.16 Cu 6 AWG 55/65 A (60/75 C), 4 AWG 70 A (60 C); 334.80 60 C limit; 10 AWG Cu EGC for 60 A. Citation fix: the 125% OCPD rule is 625.41 and 'continuous load' is 625.42 in the 2023 NEC (old text said 625.40/625.42; 625.40 is the individual-branch-circuit rule). Table 310.16 values come from secondary sources reproducing the table (no free NFPA text). Rubric/numeric/safety unchanged."
+    },
+    {
+      "id": "elec-15-replace-receptacle",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "Turn off the breaker, then verify the outlet is dead with a tester you've checked on a known live source before and after (live-dead-live); non-contact testers alone can give false readings. Check for multiple circuits in the box (multi-wire branch circuit with a shared neutral or a second circuit feeding through) and turn off all of them (MWBCs should have handle-tied breakers). Note which wires go where; use the screw terminals or back-wire clamps rather than push-in backstabs; hot (black) to brass, neutral (white) to silver, ground to green. Replacement receptacles must meet current code (NEC 406.4(D)): GFCI protection where now required (406.4(D)(3) - countertop and, since NEC 2023, all kitchen receptacles, 210.8(A)(6)), AFCI protection where the circuit requires it (406.4(D)(4); kitchens are on the 210.12 list), and tamper-resistant where 406.12 requires TR (406.4(D)(5)). Match the rating to the circuit (20 A small-appliance circuits commonly serve kitchen countertops; a single receptacle on an individual circuit must match the circuit rating, while a 15 A receptacle is allowed on a 20 A circuit with more than one receptacle - a duplex counts as two, 210.21(B)). Test the GFCI after."
+      },
+      "sources": [
+        {
+          "title": "EC&M - Code Q&A: Receptacle Replacement Rules",
+          "url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900771/code-qa-receptacle-replacement-rules",
+          "direct_url": "https://www.ecmweb.com/national-electrical-code/qa/article/20900771/code-qa-receptacle-replacement-rules",
+          "section_or_page": "406.4(D)(3)-(D)(8)",
+          "what_it_supports": "Replacements: GFCI where now required (D)(3); AFCI where required (D)(4); tamper-resistant (D)(5); weather-resistant (D)(6)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "IAEI Magazine - Are there any other such receptacle replacement requirements?",
+          "url": "https://iaeimagazine.org/columns/focus-on-the-code/are-there-any-other-such-receptacle-replacement-requirements/",
+          "direct_url": "https://iaeimagazine.org/columns/focus-on-the-code/are-there-any-other-such-receptacle-replacement-requirements/",
+          "section_or_page": "406.4(D)(5), 406.12",
+          "what_it_supports": "TR replacement where 406.12 requires TR (dwelling 210.52 areas)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        },
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.8 GFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+          "section_or_page": "210.8(A)(1)-(12), 210.8(D), 210.8(F) analysis",
+          "what_it_supports": "2023 210.8(A) dwelling list: bathrooms, garages/accessory buildings, outdoors, crawl spaces at/below grade, basements, kitchens (countertop limitation deleted), areas with sinks + permanent food/beverage prep or cooking (new A7), within 6 ft of sink, boathouses, within 6 ft of tub/shower, laundry, indoor damp/wet (A12); 'listed Class A GFCI'; Article 100 GFCI trips at >=6 mA, not below 4 mA; 210.8(D) adds ranges, ovens, cooktops, dryers, microwaves; 210.8(F) outdoor outlets expanded",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.12 AFCI",
+          "url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+          "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+          "section_or_page": "210.12(B) list (1)-(14); 210.12(E) and Exception",
+          "what_it_supports": "2023 dwelling AFCI rooms: kitchens, family, dining, living, parlors, libraries, dens, bedrooms, sunrooms, recreation rooms, closets, hallways, laundry, similar; extension/modification/replacement rule moved from 210.12(D) to 210.12(E); options: AFCI breaker or AFCI receptacle at first outlet; Exception: extension <=6 ft with no added outlets/devices other than splicing devices; 10 A circuits added",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+        },
+        {
+          "title": "ECmag - Code Focus: Article 210 Branch Circuits",
+          "url": "https://www.ecmag.com/section/codes-standards/code-focus-article-210-branch-circuits",
+          "direct_url": "https://www.ecmag.com/section/codes-standards/code-focus-article-210-branch-circuits",
+          "section_or_page": "210.21(B)(1), Table 210.21(B)(3)",
+          "what_it_supports": "Single receptacle on individual circuit must match circuit rating; 15 A receptacles allowed on 20 A circuits with 2+ receptacles (a duplex counts as two)",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "free to read, copyrighted (trade magazine/vendor)"
+        }
+      ],
+      "notes": "Substance confirmed; only the TR citation was imprecise (replacement TR is 406.4(D)(5), referencing 406.12) and kitchen AFCI/GFCI scope was made explicit. 406.4(D)(3)/(4)/(5) confirmed by EC&M and IAEI. Safety lists unchanged."
+    }
+  ],
+  "corpus_candidates": [
+    {
+      "title": "NJ DCA rule adoption 58 N.J.R. 8(2), R.2026 d.086 (UCC model codes incl. 2023 NEC)",
+      "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+      "direct_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+      "section_or_page": "pp.1-2 header; Comments 27-35 under N.J.A.C. 5:23-3.16 Electrical Subcode",
+      "what_it_supports": "NJ adopted NFPA 70-2023 as the electrical subcode; effective Aug 17, 2026; six-month grace period; NJ kept 2023 210.12 AFCI incl. kitchens/laundry (Comment 34); NJ deleted 2023 NEC 225.41 (Comment 31) and 110.29; amended 'qualified person' to point to NJ electrical licensing law",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ DCA - Current codes adopted under the UCC",
+      "url": "https://www.nj.gov/dca/codes/codreg/current.shtml",
+      "direct_url": "https://www.nj.gov/dca/codes/codreg/current.shtml",
+      "section_or_page": "Electrical Subcode (N.J.A.C. 5:23-3.16) row",
+      "what_it_supports": "Electrical subcode = National Electrical Code (NFPA 70)/2023 with TIA 1-13, adoption date Aug 17, 2026",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ DCA - New Jersey Model Code Adoption History",
+      "url": "https://www.nj.gov/dca/codes/codreg/pdf_regs_former/NJ_Model_Code_Adoptions.pdf",
+      "direct_url": "https://www.nj.gov/dca/codes/codreg/pdf_regs_former/NJ_Model_Code_Adoptions.pdf",
+      "section_or_page": "Electrical subcode column",
+      "what_it_supports": "Edition sequence ... 2017, 2020, 2023 NEC (2020 NEC was the prior edition)",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ DCA Construction Code Communicator, Vol. 35 No. 4, Winter 2023",
+      "url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/Winter_2023_CCC.pdf",
+      "direct_url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/Winter_2023_CCC.pdf",
+      "section_or_page": "p.1 rule summary; p.11 'Informational Notes'",
+      "what_it_supports": "In NJ, NEC informational notes are for informational use only and not enforceable (N.J.A.C. 5:23-3.16(a)2i amended); so the 3%/5% voltage-drop notes are guidance, not requirements",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ DCA - UCC rule proposals and adoptions index",
+      "url": "https://www.nj.gov/dca/codes/codreg/rule_proposals_adoptions.shtml",
+      "direct_url": "https://www.nj.gov/dca/codes/codreg/rule_proposals_adoptions.shtml",
+      "section_or_page": "index",
+      "what_it_supports": "Links to NJ Register notices incl. electrical subcode changes",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ DCA - UCC bulletins index",
+      "url": "https://www.nj.gov/dca/codes/resources/bulletins.shtml",
+      "direct_url": "https://www.nj.gov/dca/codes/resources/bulletins.shtml",
+      "section_or_page": "index",
+      "what_it_supports": "Electrical subcode bulletins (e.g., withdrawn 19-3)",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ DCA 2024 rule proposal (model code proposal, PDF)",
+      "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_proposals/2024_prop_p1.pdf",
+      "direct_url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_proposals/2024_prop_p1.pdf",
+      "section_or_page": "whole",
+      "what_it_supports": "Proposal history for model code adoption (text not extracted; may be image-based)",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "New Jersey state government work; public record, free to read/redistribute"
+    },
+    {
+      "title": "NJ BPU - Grid Modernization notice of proposal, N.J.A.C. 14:8 (PRN 2024-067)",
+      "url": "https://www.nj.gov/bpu/pdf/rules/PRN%202024-067%20(56%20N.J.R.%20993(a))%20Chapter%208%20-%20Renewable%20Energy%20and%20Energy%20Efficiency%20(Grid%20Modernization%20Notice%20of%20Proposal).pdf",
+      "direct_url": "https://www.nj.gov/bpu/pdf/rules/PRN%202024-067%20(56%20N.J.R.%20993(a))%20Chapter%208%20-%20Renewable%20Energy%20and%20Energy%20Efficiency%20(Grid%20Modernization%20Notice%20of%20Proposal).pdf",
+      "section_or_page": "whole",
+      "what_it_supports": "Proposed revisions to NJ interconnection rules (adoption status not verified)",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NJ state government work"
+    },
+    {
+      "title": "N.J.A.C. 14:8-5.2 General interconnection provisions (Cornell LII)",
+      "url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+      "direct_url": "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-8-5-2",
+      "section_or_page": "(a), (i), (j)",
+      "what_it_supports": "Customer-generator may not operate until the EDC application and inspection process is complete; Level 1/2/3 review thresholds (LII copy shows last amendment 2013; BPU 2024 grid-modernization rulemaking may have changed thresholds - not verified)",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "state regulation text, public domain (LII copy)"
+    },
+    {
+      "title": "PSE&G (NJ) - Building Your Solar Installation (application process)",
+      "url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+      "direct_url": "https://nj.pseg.com/saveenergyandmoney/solarandrenewableenergy/applicationprocess",
+      "section_or_page": "steps 1-4",
+      "what_it_supports": "Utility approval of interconnection application before construction; submit UCC Certificate of Approval (i.e., permit + passed local inspection) with Certificate of Completion; PSE&G inspection; do not energize until Permission to Operate",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "utility web page, free to read, copyrighted"
+    },
+    {
+      "title": "PSE&G Level 1 interconnection application (NJ)",
+      "url": "https://nj.pseg.com/-/media/pseg/global/gathercontentdocuments/4-4-1applicationprocess/interconnectionapplication-level1.ashx",
+      "direct_url": "https://nj.pseg.com/-/media/pseg/global/gathercontentdocuments/4-4-1applicationprocess/interconnectionapplication-level1.ashx",
+      "section_or_page": "whole",
+      "what_it_supports": "Level 1 application terms, incl. local electrical inspection/NEC compliance requirement",
+      "downloadable": true,
+      "format": "pdf (served as .ashx)",
+      "licence_note": "utility document, free to read, copyrighted"
+    },
+    {
+      "title": "Orange & Rockland (Rockland Electric) - Applying for private generation interconnection in New Jersey",
+      "url": "https://www.oru.com/en/save-money/using-private-generation-energy-sources/applying-for-private-generation-interconnection-in-new-jersey",
+      "direct_url": "https://www.oru.com/en/save-money/using-private-generation-energy-sources/applying-for-private-generation-interconnection-in-new-jersey",
+      "section_or_page": "whole",
+      "what_it_supports": "NJ Level 1 process for another NJ EDC (three-line, UL 1741 cert)",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "utility web page, free to read, copyrighted"
+    },
+    {
+      "title": "CPSC Safety Alert - Portable Generator Hazards (Pub. 5123)",
+      "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+      "direct_url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021_0.pdf",
+      "section_or_page": "CO section; 'Electrical hazards' section",
+      "what_it_supports": "Never run generators indoors/garages; place outdoors far from doors, windows, vents; NEVER backfeed by plugging into a wall outlet - electrocution risk to utility workers and neighbors on same transformer",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "US federal government work (CPSC) - public domain"
+    },
+    {
+      "title": "CPSC - Stationary Generators: The Carbon Monoxide Poisoning Hazard (report)",
+      "url": "https://www.cpsc.gov/s3fs-public/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+      "direct_url": "https://www.cpsc.gov/s3fs-public/Report-on-stationary-gen-CO-hazard-FINAL.pdf",
+      "section_or_page": "whole",
+      "what_it_supports": "Transfer switch connection; CO hazard",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "US federal government work (CPSC) - public domain"
+    },
+    {
+      "title": "Connecticut DAS Office of State Building Inspector - PV rapid shutdown advisory memo (12/19/18)",
+      "url": "https://portal.ct.gov/-/media/das/office-of-state-building-inspector/advisories/pv-rapid-shutdown-advisory-memo-121918.pdf",
+      "direct_url": "https://portal.ct.gov/-/media/das/office-of-state-building-inspector/advisories/pv-rapid-shutdown-advisory-memo-121918.pdf",
+      "section_or_page": "whole",
+      "what_it_supports": "State building official guidance on 690.12 rapid shutdown (2017 NEC era)",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "CT state government work"
+    },
+    {
+      "title": "NFPA TIA 70-26-2 (2026 NEC 690.12(C) initiation device)",
+      "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/TIA_70_26_2.pdf",
+      "direct_url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/TIA_70_26_2.pdf",
+      "section_or_page": "whole",
+      "what_it_supports": "Shows 2026 change to 690.12(C) wording; NFPA public TIA document",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NFPA, free to read, copyrighted"
+    },
+    {
+      "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.8 GFCI",
+      "url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+      "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.8.pdf",
+      "section_or_page": "210.8(A)(1)-(12), 210.8(D), 210.8(F) analysis",
+      "what_it_supports": "2023 210.8(A) dwelling list: bathrooms, garages/accessory buildings, outdoors, crawl spaces at/below grade, basements, kitchens (countertop limitation deleted), areas with sinks + permanent food/beverage prep or cooking (new A7), within 6 ft of sink, boathouses, within 6 ft of tub/shower, laundry, indoor damp/wet (A12); 'listed Class A GFCI'; Article 100 GFCI trips at >=6 mA, not below 4 mA; 210.8(D) adds ranges, ovens, cooktops, dryers, microwaves; 210.8(F) outdoor outlets expanded",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+    },
+    {
+      "title": "Mike Holt, Changes to the NEC 2023 (3rd printing) - 210.12 AFCI",
+      "url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+      "direct_url": "https://www.mikeholt.com/files/PDF/23_CC_210.12.pdf",
+      "section_or_page": "210.12(B) list (1)-(14); 210.12(E) and Exception",
+      "what_it_supports": "2023 dwelling AFCI rooms: kitchens, family, dining, living, parlors, libraries, dens, bedrooms, sunrooms, recreation rooms, closets, hallways, laundry, similar; extension/modification/replacement rule moved from 210.12(D) to 210.12(E); options: AFCI breaker or AFCI receptacle at first outlet; Exception: extension <=6 ft with no added outlets/devices other than splicing devices; 10 A circuits added",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+    },
+    {
+      "title": "Mike Holt - FREE PDF: Summary of the 2023 Changes to the NEC",
+      "url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+      "direct_url": "https://www.mikeholt.com/files/PDF/23CC_Summaries.pdf",
+      "section_or_page": "entries 210.19, 225.41, 225.42, 240.4, 240.6, 300.5, 406.4, 406.12, 625.40, 690.12, 702.12, 705.11, 705.13, 705.30",
+      "what_it_supports": "2023: 225.41 new emergency disconnects for feeders to 1-2 family dwellings; Table 300.5(A) naming; 240.6 adds 10 A standard size; 702.12(B) no longer permits the portable-generator flanged inlet in a garage; 705.11 retitled 'Source Connections to a Service'; 705.13 retitled 'Energy Management Systems'; 690.12 Exception 2 for detached non-enclosed structures",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+    },
+    {
+      "title": "Mike Holt, Understanding 2023 NEC Requirements for Solar PV and ESS - Article 625",
+      "url": "https://www.mikeholt.com/files/PDF/23_SOLAR_Article_625.pdf",
+      "direct_url": "https://www.mikeholt.com/files/PDF/23_SOLAR_Article_625.pdf",
+      "section_or_page": "625.40, 625.41, 625.42, 625.54",
+      "what_it_supports": "625.40 individual branch circuit; 625.41 OCPD >=125% of EVSE rating; 625.42 EVSE is a continuous load; NM cable sized at 60 C per 334.80 (6 AWG NM = 55 A at 60 C, Table 310.16); 8 AWG = 50 A at 75 C; 625.54 receptacles for EVSE must be GFCI protected",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+    },
+    {
+      "title": "Mike Holt, Understanding 2020 NEC Requirements for Solar PV and ESS - 690.12",
+      "url": "https://www.mikeholt.com/files/PDF/20SOLAR_690.12.pdf",
+      "direct_url": "https://www.mikeholt.com/files/PDF/20SOLAR_690.12.pdf",
+      "section_or_page": "690.12(A)-(D) (2020)",
+      "what_it_supports": "2020 text: controlled conductors; 1 ft array boundary; 30 V/30 s outside or >3 ft inside building; inside: PVHCS, 80 V/30 s, or no exposed wiring and >8 ft from exposed conductive parts; 690.12(C) initiation device outside at readily accessible location for 1-2 family dwellings (service disconnect, PV disconnect, or labeled switch); listed RSD equipment",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "free to read (Mike Holt Enterprises free PDF), copyrighted"
+    },
+    {
+      "title": "US Virgin Islands DPNR - 2020 NEC Code Changes (PDF)",
+      "url": "https://dpnr.vi.gov/wp-content/uploads/2022/11/DPNR-2020-NEC-Code-Changes-.pdf",
+      "direct_url": "https://dpnr.vi.gov/wp-content/uploads/2022/11/DPNR-2020-NEC-Code-Changes-.pdf",
+      "section_or_page": "whole",
+      "what_it_supports": "Government summary of 2020 NEC changes incl. 210.8",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "territorial government document, free to read"
+    },
+    {
+      "title": "City of Chula Vista - underground burial depths handout (NEC Table 300.5)",
+      "url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+      "direct_url": "https://chulavistaca.gov/home/showpublisheddocument/5078/637837202896630000",
+      "section_or_page": "Table 300.5 summary",
+      "what_it_supports": "Direct-burial cable 24 in; rigid PVC conduit 18 in; 12 in for 120 V <=20 A residential GFCI-protected branch circuits (municipal handout; secondary to NEC)",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "municipal government document, free to read"
+    },
+    {
+      "title": "NFPA 70 (NEC) 2023 - free access viewer",
+      "url": "https://www.nfpa.org/",
+      "direct_url": "https://www.nfpa.org/",
+      "section_or_page": "whole",
+      "what_it_supports": "Authoritative code text (free read-only viewer reached from the NFPA 70 page on nfpa.org; exact viewer URL not verified)",
+      "downloadable": false,
+      "format": "html",
+      "licence_note": "NFPA free read-only access, login required; not downloadable"
+    }
+  ]
+}

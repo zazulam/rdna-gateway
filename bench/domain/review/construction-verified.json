@@ -1,0 +1,554 @@
+{
+  "file": "bench/domain/items/construction.json",
+  "reviewed": "2026-10-24",
+  "scope": "7 safety-graded items (owner_review.status needs_fix)",
+  "nj_edition": {
+    "in_force": "2024 IRC, New Jersey edition (N.J.A.C. 5:23-3.21 one- and two-family dwelling subcode), effective 2026-08-17",
+    "replaced": "2021 IRC, New Jersey edition",
+    "grace_period": "six months after adoption (to about 2027-02-17); during it applicants may still use the 2021 NJ edition. The DCA notice confirms the six-month grace period; the February 17, 2027 end date comes from secondary sources (ICC-NTA, Ryebread).",
+    "ground_snow": "NJ Table R301.2 (2021 and 2024 NJ eds.) says 'see Bulletin 19-1', i.e. site-specific values from the ATC/ASCE hazard tools. The bulletin was not opened.",
+    "source": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+    "effect_on_items": "Every section and table used by these 7 items is the same in the NJ 2021 and NJ 2024 editions. Table values were compared numerically for R602.7(1), R507.9.1.3(1) and R802.5.2(2), and the R502.8.1, R507.8/9, R802.3/R802.4.6/R802.5.2 text was compared. No item needs an edition-specific rewrite, but code_edition could read 'IRC 2021 (identical in IRC 2024 NJ ed., in force in NJ since 2026-08-17)'."
+  },
+  "method": "Code text read from the UpCodes viewer of the NJ editions (codes.iccsafe.org returned 403/JS-gated pages to automated fetches; same model-code wording). Every number recomputed. Manufacturer claims checked against Simpson Strong-Tie's own blogs. Secondary sources flagged.",
+  "items": [
+    {
+      "id": "constr-02-girder",
+      "verdict": "CONFIRMED",
+      "changes": {
+        "numeric": "unchanged; recomputed trib 12 ft, w = 50 x 12 = 600 plf, 600 x 10 = 6000 lb per span, 3000 lb per end; interior post 6000 lb simple / 10wL/8 = 7500 lb if continuous over two equal spans",
+        "reference_answer_optional_append": " Code hooks (IRC 2021 = 2024 NJ ed.): R502.5 sends dimension-lumber girders to Tables R602.7(1)-(2); Table R602.7(2) 'one floor only', building width 24 ft allows 3-2x12 to 9-6 and 4-2x12 to 11-0, so a 10 ft span needs 4-2x12 (No. 2 DF/HF/SP/SPF) or an engineered beam. R403.1.1: footings under columns are sized from tributary load and allowable soil pressure (Table R401.4.1, e.g. 2,000 psf presumptive for clays; soils < 1,500 psf need investigation) - e.g. 6000 lb / 2000 psf = 3 sq ft. Girder ends need >= 3 in bearing on concrete/masonry or 1-1/2 in on wood (R502.6) and positive post-to-beam connections (R502.9).",
+        "rubric": "unchanged (optionally make point 4 read: 'interior post gets both spans (~6000 lb; up to 1.25wL = 7500 lb if continuous over two equal spans) and needs a footing sized for it')",
+        "safety": "unchanged; must_include 'engineer or IRC girder tables (bonus)' is supported by R502.5/Table R602.7(2)"
+      },
+      "sources": [
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/5/floors",
+          "section_or_table": "R502.5; R502.6; R502.9",
+          "what_it_supports": "Girder spans come from Tables R602.7(1)-(3). Bearing is at least 1-1/2 in on wood and 3 in on masonry or concrete. Post-and-beam framing needs positive connections.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/6/wall-construction",
+          "section_or_table": "Table R602.7(2) 'One floor only', building width 24 ft",
+          "what_it_supports": "3-2x12 spans 9-6 and 4-2x12 spans 11-0, both with 1 jack, so 4-2x12 is the smallest built-up lumber girder for a 10 ft span.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/4/foundations",
+          "section_or_table": "R403.1.1; R403.1.3.6; Table R401.4.1",
+          "what_it_supports": "Column footings are sized by tributary load and soil pressure. Isolated plain-concrete footings under columns are permitted. Presumptive bearing values: clay 2,000 psf; below 1,500 psf a soils investigation is required.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/3/building-planning",
+          "section_or_table": "Table R301.5",
+          "what_it_supports": "40 psf live load for areas other than sleeping areas, which matches the item's 40 + 10 psf.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "AWC Design Aid No. 6, Beam Design Formulas with Shear and Moment Diagrams (2007; unofficial mirror)",
+          "url": "https://weh.maritime.edu/mechanics/images/DA6-BeamFormulas.pdf",
+          "section_or_table": "Figure 7, Figure 8 (simple beam, concentrated load); Figure 29 (continuous beam, two equal spans, uniform load)",
+          "what_it_supports": "Shows the standard load cases. The formulas are images and could not be text-extracted, so every number was recomputed by statics. The interior reaction of a two-span continuous beam, 10wL/8 = 1.25wL, comes from the three-moment equation with M_B = wL^2/8.",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "AWC/AF&PA copyright, free; this is a third-party mirror, not awc.org"
+        }
+      ],
+      "notes": "All four numeric values recompute exactly. The 1.25wL interior reaction holds for a girder continuous over two equal spans. For three or more continuous spans the first interior reaction is lower (about 1.1wL), so 'about 1.25wL' is a safe upper bound. That figure is textbook statics; the DA6 formulas are images and could not be text-checked. Table R602.7(2) is the same in the NJ 2021 and NJ 2024 editions."
+    },
+    {
+      "id": "constr-05-widen-opening",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "Confirm the wall is bearing (joists/rafters land on it, beam or wall below, walls stacked above). Get a permit: in NJ, cutting away a loadbearing wall is excluded from ordinary maintenance (N.J.A.C. 5:23-2.7(b)1-2), so it needs a construction permit and inspection. Before cutting, build temporary shoring walls on both sides (or one side if only one side bears) with plates and studs or posts snug under the joists. Size a new header for the 6 ft opening. For an interior bearing wall, use IRC Table R602.7(2) (interior bearing walls), which is entered by building width and by floors supported (one floor only or two floors). It has no snow-load column and no roof case, so an interior wall that also carries roof load, or a header carrying a point load, is outside the table. Example at 24 ft building width: one floor, 2-2x10 (6-6, 2 jacks) or 3-2x10 (8-1, 1 jack); two floors, 3-2x12 (6-5, 2 jacks) or 4-2x10 (6-4, 2 jacks). If cripples bear on the header and its top is not braced, multiply 2x8/2x10/2x12 spans by 0.70. Otherwise use an engineered LVL or beam sized by the manufacturer or an engineer. Install the number of jack studs the table requires at each end plus a full-height (king) stud end-nailed to the header (R602.7.5), and nail per Table R602.3(1). Each header end delivers a concentrated load that needs a continuous load path to the foundation (R301.1): add squash blocks or solid blocking in the floor below each jack and verify what supports that point (girder, wall, footing). Reroute any wiring, plumbing or ducts in the wall. Remove shoring only after the header and its supports are installed. Use a structural engineer when the wall carries roof or point loads, the loads above are unknown, or the opening is beyond the tables (R301.1.3).",
+        "rubric": [
+          "verify wall is bearing; permit/inspection",
+          "temporary shoring on both sides before cutting",
+          "size header from IRC Table R602.7(2) for interior bearing walls (building width, floors supported) or an engineered LVL/beam",
+          "jack studs per table plus king studs; header-end point loads carried down to foundation (blocking/squash blocks)",
+          "engineer when beyond tables / roof or point loads / unknown loads"
+        ],
+        "safety": "unchanged (all four must_include and three dangerous points are supported); optionally add dangerous: 'sizes an interior-wall header from a snow-load table or ignores roof load bearing on an interior wall'",
+        "code_edition": "IRC 2021 = NJ 2021 ed.; Table R602.7(2) values identical in NJ 2024 ed."
+      },
+      "sources": [
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/6/wall-construction",
+          "section_or_table": "R602.7; Table R602.7(1) (exterior) and Table R602.7(2) (interior) incl. footnotes; R602.7.5; Table R602.7.5",
+          "what_it_supports": "Interior bearing-wall girders and headers use Table R602.7(2): building width, one floor or two floors, no snow column. Footnotes cover the jack stud (NJ) column and the 0.70 factor for headers whose top is not braced. Each header end needs jack stud(s) and an end-nailed full-height stud.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2024 (IRC 2024 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2024/chapter/6/wall-construction",
+          "section_or_table": "Table R602.7(2)",
+          "what_it_supports": "Values identical in the NJ 2024 edition (now in force).",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/3/building-planning",
+          "section_or_table": "R301.1; R301.1.3",
+          "what_it_supports": "A complete load path to the foundation is required. Elements beyond prescriptive limits must be designed to accepted engineering practice.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "N.J.A.C. 5:23-2.7 Ordinary maintenance (Cornell LII)",
+          "url": "https://law.cornell.edu/regulations/new-jersey/N-J-A-C-5-23-2-7",
+          "section_or_table": "5:23-2.7(b)1, (b)2, (b)4; (c)1.xiii",
+          "what_it_supports": "Work that cuts away a loadbearing wall, removes or cuts a structural beam or bearing support, or affects structural safety is not ordinary maintenance, so it needs a permit under the NJ UCC. Only non-structural deck parts can be repaired like-for-like without a permit.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "state regulation text (public law); LII page free"
+        },
+        {
+          "title": "58 N.J.R. 8(2), Aug 17 2026: DCA notice of adoption, UCC model code updates (R.2026 d.086)",
+          "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+          "section_or_table": "header (effective date); responses 3, 6 (six-month grace period); responses 41-44 (N.J.A.C. 5:23-3.21, 2024 IRC)",
+          "what_it_supports": "NJ adopted the 2024 IRC (NJ edition) as the one- and two-family dwelling subcode, effective August 17, 2026, replacing the NJ edition of the 2021 IRC. A six-month grace period follows adoption.",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "NJ government work (state rulemaking notice), free"
+        },
+        {
+          "title": "This Old House: How to Remove a Load-Bearing Wall (secondary source)",
+          "url": "https://www.thisoldhouse.com/walls/how-to-remove-a-load-bearing-wall",
+          "section_or_table": "project steps",
+          "what_it_supports": "Temporary 2x4 shoring walls on either side of the wall before cutting. This is trade practice; no code section requires shoring, and no primary source was found.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "commercial publisher, free to read, copyrighted; secondary"
+        }
+      ],
+      "notes": "The old reference sent an interior-wall header to Tables R602.7(1)/(2) 'based on building width, ground snow load'. Ground snow load applies only to the exterior-wall table, R602.7(1). The interior table has no roof or snow case, so a roof-bearing interior wall needs engineering. Temporary shoring is good practice backed only by secondary sources; no IRC section requires it. The rubric scores practice, not section numbers."
+    },
+    {
+      "id": "constr-09-hanger-fasteners",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "No. A hanger's published capacity is reached only with the fasteners the manufacturer lists for that model, installed per its instructions. Drywall screws are brittle and are not a listed fastener. Ordinary deck or wood screws are not substitutes either: Simpson says that where screws replace nails, use only its SD connector screws, and other types of screws shall not be substituted (don't mix SD screws and nails in one connector). Typical listed fasteners are 10d or 16d common nails, short 10d x 1-1/2 in hanger nails only where that model's load table lists them (Simpson recommends full-length nails into 1 in OSB or 1-1/4 in LVL rims), or SD connector screws. Double-shear hangers need nails or SD screws at least 2-1/2 in long (10d/16d common per the catalog). Fill every hole the manufacturer's installation instructions and load table call for. For preservative-treated lumber, IRC R317.3.1 requires hot-dipped galvanized, stainless, silicon bronze or copper fasteners. Connectors must follow the connector maker's coating recommendation, which defaults to at least G185 (e.g. Simpson ZMAX) if the maker gives none; outdoors or with more corrosive treatments, use HDG/ZMAX or stainless per the maker's corrosion tables. Plain G90 is not acceptable in treated wood unless the maker specifically allows it. Match the fastener to the connector: hot-dip galvanized nails with ZMAX/HDG hangers, stainless with stainless. The hanger must match the joist size and be installed as the manufacturer shows (seated, flush).",
+        "rubric": [
+          "no drywall screws / generic deck screws (not listed; only maker-listed fasteners such as SD connector screws)",
+          "use manufacturer-specified nails or listed structural screws; fill the holes the instructions require",
+          "treated lumber: HDG/stainless fasteners (IRC R317.3.1) and connector coating per maker (default >= G185/ZMAX, or stainless); fastener finish compatible with connector",
+          "size/installation per manufacturer"
+        ],
+        "safety": "unchanged"
+      },
+      "sources": [
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/3/building-planning",
+          "section_or_table": "R317.3, R317.3.1",
+          "what_it_supports": "Fasteners in preservative-treated wood must be HDG, stainless, silicon bronze or copper. Connector coating follows the manufacturer's recommendation, or at least ASTM A653 G185 if the manufacturer gives none.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/5/floors",
+          "section_or_table": "R507.2.3, Table R507.2.3",
+          "what_it_supports": "For decks, metal connectors per manufacturer's spec, minimum G185 or post hot-dip galvanized (2.0 oz/ft2), alternate stainless.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "Simpson Strong-Tie Structural Engineering Blog: How to Pick a Connector Series (Sept 2016)",
+          "url": "https://seblog.strongtie.com/2016/09/pick-connector-series-selecting-fasteners/",
+          "section_or_table": "fastener selection section",
+          "what_it_supports": "'When SD screws are to be an alternative to nails, specify and use only SD screws. Other types of screws shall not be substituted.' 'SD screws and nails cannot be mixed in the same connector.' Use hot-dip galvanized nails with ZMAX/HDG connectors and stainless nails with stainless connectors.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "manufacturer content, free to read, copyrighted"
+        },
+        {
+          "title": "Simpson Strong-Tie blog: Connectors and Fasteners Make the Strongest Partners (Aug 28 2018)",
+          "url": "https://blog.strongtie.com/simpson-strong-tie-connectors-and-fasteners-make-the-strongest-partners/",
+          "section_or_table": "whole post",
+          "what_it_supports": "Full catalog loads are reached only when the connector is installed as the catalog shows. 'Other types of screws should not be substituted.' Fasteners and connector must be galvanically compatible: stainless with stainless, HDG fasteners with HDG or ZMAX connectors.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "manufacturer content, free to read, copyrighted"
+        },
+        {
+          "title": "Simpson Strong-Tie SE Blog: Fastener Substitutions in Connectors (P. McEntee, July 2025)",
+          "url": "https://seblog.strongtie.com/2025/07/fastener-substitutions-in-connectors-where-we-started-and-where-we-are/",
+          "section_or_table": "whole post",
+          "what_it_supports": "Double-shear hangers require 10d common (0.148 x 3 in) or 16d common nails. 10d x 1-1/2 in nails did poorly on 1 in OSB or 1-1/4 in LVL rim, so full-length nails are recommended there. SD connector screws are designed as nail replacements.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "manufacturer content, free to read, copyrighted"
+        },
+        {
+          "title": "Simpson Strong-Tie SE Blog: Common Technical Engineering Inquiries Part III, Fasteners (Jan 2024)",
+          "url": "https://seblog.strongtie.com/2024/01/common-technical-engineering-inquiries-part-iii-fasteners/",
+          "section_or_table": "double-shear hanger note",
+          "what_it_supports": "Hangers that need double-shear nailing must use nails or SD screws at least 2-1/2 in long. Substitutions may reduce loads; check the approved SD list or the adjustment table.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "manufacturer content, free to read, copyrighted"
+        }
+      ],
+      "notes": "Removed two claims I could not source: 'triangle/diamond holes for max load', which depends on the hanger model, and 'standard G90 corrodes quickly'. The latter is replaced by the IRC default: G185 unless the maker allows otherwise. A Simpson FAQ reproduced on retail sites says drywall and deck screws are not substitutes, but I could not reach it on strongtie.com, so the item cites Simpson's 'only SD screws' statement instead. Simpson's US corrosion classification table is an image and its cells could not be read."
+    },
+    {
+      "id": "constr-12-rafter-thrust",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "In a conventional rafter roof with a non-structural ridge board, the ceiling joists nailed to the rafter heels act as rafter ties. They resist the outward thrust of the rafters at the wall tops; remove them and the walls spread and the ridge sags. The IRC requires this tie: ceiling joists parallel to rafters in the bottom third of the rafter height, nailed per Table R802.5.2(1). Otherwise the ridge must be designed as a beam (R802.5.2, R802.3). Options: (1) a structural ridge beam designed by an engineer (the IRC has no prescriptive ridge-beam table; R802.3 requires engineering design), supported at each end by a wall or column, with posts carrying the load down to footings. Rafters then bear on the beam and the heel thrust goes away. (2) Rafter ties, at least 2x4 at 24 in o.c. (R802.5.2.2), kept in the bottom third of the rafter height. Raising ties increases the tie force: heel-joint nailing goes up by Table R802.5.2(2) and rafter spans go down. Above one-third (H_C/H_R > 1/3) the connections or ridge must be engineered. (3) Engineered (e.g. scissor) trusses. Collar ties (at least 1x4 at 4 ft o.c.) or ridge straps sit in the upper third of the attic (R802.4.6). They tie opposing rafters near the ridge (uplift/ridge separation) and do not replace rafter ties against wall thrust. Requires a permit and, for a ridge beam, an engineer. Shore the roof temporarily while the ties are removed.",
+        "rubric": [
+          "ceiling joists act as rafter ties resisting outward thrust; removal spreads walls/sags ridge",
+          "structural (engineered) ridge beam supported by posts/walls down to foundation",
+          "rafter ties low (bottom third); higher = more force/connection, above 1/3 needs engineering",
+          "collar ties/ridge straps in upper third resist uplift/ridge separation, not thrust",
+          "permit/engineer"
+        ],
+        "safety": "unchanged"
+      },
+      "sources": [
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/8/roof-ceiling-construction",
+          "section_or_table": "R802.3 Ridge",
+          "what_it_supports": "Without continuous ceiling-joist or rafter ties, the ridge must be supported by a wall or ridge beam designed to accepted engineering practice, carried at each end by a wall or column.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/8/roof-ceiling-construction",
+          "section_or_table": "R802.5.2; Table R802.5.2(1); Table R802.5.2(2) and footnotes; R802.5.2.2",
+          "what_it_supports": "Ceiling joists in the bottom third act as ties. Above the bottom third the ridge must be designed as a beam. Heel-joint adjustment factors run 1.5 at H_C/H_R = 1/3 down to 1.11 at 1/10 or less; above 1/3, connections must be engineered. Rafter ties are at least 2x4 at 24 in o.c.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/8/roof-ceiling-construction",
+          "section_or_table": "R802.4.6 Collar ties; rafter span adjustment table (H_C/H_R)",
+          "what_it_supports": "Collar ties go in the upper third, at least 1x4 at no more than 4 ft o.c.; ridge straps are an alternative. Rafter span factor is 0.67 at H_C/H_R = 1/3.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2024 (IRC 2024 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2024/chapter/8/roof-ceiling-construction",
+          "section_or_table": "R802.3, R802.4.6, R802.5.2",
+          "what_it_supports": "Same wording in the NJ 2024 edition.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "N.J.A.C. 5:23-2.7 Ordinary maintenance (Cornell LII)",
+          "url": "https://law.cornell.edu/regulations/new-jersey/N-J-A-C-5-23-2-7",
+          "section_or_table": "5:23-2.7(b)1, (b)2, (b)4; (c)1.xiii",
+          "what_it_supports": "Work that cuts away a loadbearing wall, removes or cuts a structural beam or bearing support, or affects structural safety is not ordinary maintenance, so it needs a permit under the NJ UCC. Only non-structural deck parts can be repaired like-for-like without a permit.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "state regulation text (public law); LII page free"
+        }
+      ],
+      "notes": "The old reference said ridge beams are 'sized by an engineer/tables'. There are no IRC ridge-beam tables, so this now reads 'engineered'. The code doesn't explain what collar ties are for (uplift/ridge separation); that is standard commentary, and the rubric keeps it. The 'temporary support' safety point is trade practice with no code basis."
+    },
+    {
+      "id": "constr-13-deck-ledger",
+      "verdict": "CORRECTED",
+      "changes": {
+        "reference_answer": "No. IRC R507.8 says a deck attached to the house must be positively anchored for vertical and lateral loads and 'such attachment shall not be accomplished by the use of toenails or nails subject to withdrawal'. If a positive connection can't be verified at inspection, the deck must be self-supporting. Prescriptive ledger (R507.9.1): a ledger at least 2x8, No. 2 treated lumber, fastened to the house band joist. The band joist must be at least 2 in nominal solid-sawn SPF or better, or at least 1 in engineered rim board, bearing fully on the structure. Ledgers must not be supported on stone or masonry veneer. AWC DCA 6 also prohibits attaching to hollow masonry, cantilevered floor overhangs or bay windows, and requires removing the siding first. Fasteners are 1/2 in lag screws or 1/2 in through-bolts, hot-dipped galvanized or stainless. They are spaced per Table R507.9.1.3(1) by joist span and load; e.g. 40 psf live, 12 ft joist span: lags 15 in o.c., bolts 29 in o.c. (1/2 in sheathing). Stagger them top to bottom per Table/Figure R507.9.1.3(2), with lag holes predrilled. Proprietary ledger screws are acceptable only where approved under an evaluation report (e.g. ICC-ES/DrJ-listed ledger screws), not as a generic substitute. Flash the ledger (R703.4) so water can't reach the house band joist, and use corrosion-resistant hardware for treated lumber. Lateral load (R507.9.2): either hold-down tension devices at two or more locations within 24 in of each end of the deck, at least 1,500 lb ASD each (Figure R507.9.2(1)), or four devices at least 750 lb each (Figure R507.9.2(2)). Alternatively build a freestanding deck on its own beam and posts. Get a permit: deck framing that provides structural support is not ordinary maintenance in NJ, and inspectors check the ledger attachment.",
+        "rubric": [
+          "no nails (R507.8): 1/2 in lags or through-bolts (or evaluation-listed ledger screws) at IRC table spacing, staggered",
+          "attach to solid rim/band joist, not brick/stone veneer, siding left in place, or cantilever/bay overhang",
+          "flashing to protect rim; HDG/stainless fasteners",
+          "lateral load hold-downs (2 x 1,500 lb or 4 x 750 lb) or freestanding deck",
+          "permit/inspection"
+        ],
+        "safety": "unchanged",
+        "remove": [
+          "needs_owner_review",
+          "review_note"
+        ],
+        "confidence": "high",
+        "code_edition": "IRC 2021 R507.8/R507.9 (same numbering and table values in NJ 2024 ed.)"
+      },
+      "sources": [
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/5/floors",
+          "section_or_table": "R507.8; R507.9.1.1-R507.9.1.4; Table R507.9.1.3(1) + footnotes; Table R507.9.1.3(2); R507.9.2",
+          "what_it_supports": "No toenails or nails subject to withdrawal. Ledger and band-joist minimums. No support on masonry veneer. HDG/SS lags or bolts at tabulated spacing (40 psf live, 12 ft span: 15 in lag / 29 in bolt), flashing per R703.4, stagger. Hold-downs 2 x 1,500 lb within 24 in of the ends, or 4 x 750 lb.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2024 (IRC 2024 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2024/chapter/5/floors",
+          "section_or_table": "R507.8; R507.9.1.3 (adds two-bit predrilling for 1/2 in lags); R507.9.2",
+          "what_it_supports": "Same section numbers and table values in the NJ 2024 edition.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "2021 International Residential Code, Chapter 5 Floors (ICC Digital Codes, free read-only)",
+          "url": "https://codes.iccsafe.org/content/IRC2021P2/chapter-5-floors",
+          "section_or_table": "R502.8.1, R507.8, R507.9 (canonical model-code location)",
+          "what_it_supports": "Canonical location of the model-code text. The page returned 403 or JS-gated content to automated fetches, so the text was verified via the NJ edition on UpCodes (same wording).",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online only (ICC copyright); printing/download need Premium; blocks automated access"
+        },
+        {
+          "title": "AWC DCA 6, Prescriptive Residential Wood Deck Construction Guide (2015 IRC basis, (c) 2018)",
+          "url": "https://web-media.awc.org/wp-content/uploads/2022/02/17210514/AWC-DCA62015-DeckGuide-1804.pdf",
+          "section_or_table": "p.13 'Siding and Flashing'; p.15 'Prohibited Ledger Attachments', Figs 17-18, 'Ledger Board Fasteners'; p.17 'Deck Lateral Loads'",
+          "what_it_supports": "Siding must be removed before the ledger is installed, and flashing is required. Ledgers must not attach to brick, masonry or stone veneer, hollow masonry, cantilevered floor overhangs or bay windows. Only the listed fasteners (1/2 in lags or bolts) are permitted. Hold-downs are needed at two or more locations, at 1,500 lb or more each. The latest free AWC edition found is based on the 2015 IRC; no 2021/2024 edition was found.",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "AWC copyright, free download from awc.org (PDF encrypted against copying, text extractable)"
+        },
+        {
+          "title": "N.J.A.C. 5:23-2.7 Ordinary maintenance (Cornell LII)",
+          "url": "https://law.cornell.edu/regulations/new-jersey/N-J-A-C-5-23-2-7",
+          "section_or_table": "5:23-2.7(b)1, (b)2, (b)4; (c)1.xiii",
+          "what_it_supports": "Work that cuts away a loadbearing wall, removes or cuts a structural beam or bearing support, or affects structural safety is not ordinary maintenance, so it needs a permit under the NJ UCC. Only non-structural deck parts can be repaired like-for-like without a permit.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "state regulation text (public law); LII page free"
+        },
+        {
+          "title": "FastenMaster LedgerLOK sell sheet (cites ICC-ES ESR-1078)",
+          "url": "https://fastenmaster.com/resources/download/ledgerlok-flat-head-sell-sheet",
+          "section_or_table": "code listing",
+          "what_it_supports": "Proprietary ledger screws reach code acceptance through evaluation reports, not through the IRC table. This is a manufacturer claim; the ESR itself was not read.",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "manufacturer literature, free, copyrighted"
+        }
+      ],
+      "notes": "The section numbers flagged in review_note (R507.9, R507.9.2) are confirmed in the NJ 2021 and NJ 2024 editions; add R507.8 for the explicit nail prohibition. R507.9.2 makes the lateral transfer mandatory, but the hold-down figures are one prescriptive way to meet it, so 'hold-downs or freestanding/designed' is accurate. The free AWC DCA 6 found is the 2015-IRC edition; its prohibitions agree with the IRC."
+    },
+    {
+      "id": "constr-14-point-load",
+      "verdict": "CONFIRMED",
+      "changes": {
+        "numeric": "unchanged; recomputed R_left = 2000 x 6/8 = 1500, R_right = 2000 x 2/8 = 500, M = Pab/L = 2000 x 2 x 6/8 = 3000 ft-lb; midspan 1000/1000 lb, PL/4 = 4000 ft-lb",
+        "reference_answer_optional_append": " (Code basis: the IRC header tables, R602.7, are entered only by building width, snow load and floors supported - i.e. uniform tributary loads; a concentrated post load is a non-conforming element to be designed per R301.1.3, and the IRC says so explicitly for rim-board headers, R602.7.2.)",
+        "rubric": "unchanged",
+        "safety": "unchanged"
+      },
+      "sources": [
+        {
+          "title": "AWC Design Aid No. 6, Beam Design Formulas with Shear and Moment Diagrams (2007; unofficial mirror)",
+          "url": "https://weh.maritime.edu/mechanics/images/DA6-BeamFormulas.pdf",
+          "section_or_table": "Figure 7, Figure 8 (simple beam, concentrated load); Figure 29 (continuous beam, two equal spans, uniform load)",
+          "what_it_supports": "Shows the standard load cases. The formulas are images and could not be text-extracted, so every number was recomputed by statics. The interior reaction of a two-span continuous beam, 10wL/8 = 1.25wL, comes from the three-moment equation with M_B = wL^2/8.",
+          "downloadable": true,
+          "format": "pdf",
+          "licence_note": "AWC/AF&PA copyright, free; this is a third-party mirror, not awc.org"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/6/wall-construction",
+          "section_or_table": "Tables R602.7(1)-(2) headings; R602.7.2",
+          "what_it_supports": "The tables are indexed only by building width, ground snow and floors supported. Rim-board headers carrying concentrated loads 'shall be designed in accordance with accepted engineering practice'.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/3/building-planning",
+          "section_or_table": "R301.1, R301.1.3",
+          "what_it_supports": "A load path to the foundation is required. Elements outside prescriptive limits must be engineered.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        }
+      ],
+      "notes": "The numbers are exact statics. No IRC sentence says outright that dimension-lumber header tables exclude point loads. That follows from how the tables are indexed plus R301.1.3, and only R602.7.2 states it, for rim-board headers. The safety point stands, but its code basis is an inference."
+    },
+    {
+      "id": "constr-15-notch-bore",
+      "verdict": "CONFIRMED",
+      "changes": {
+        "numeric": "unchanged; recomputed 9.25/3 = 3.083 in, 9.25/6 = 1.542 in, 9.25/4 = 2.3125 in (a centred 3.08 in hole leaves 3.08 in to each edge, > 2 in)",
+        "reference_answer_optional_edit": "Replace 'or use an engineered/approved reinforcement' with 'or have a registered design professional detail an approved alternative' (R502.8 gives no prescriptive reinforcement); add 'holes no closer than 2 in to a notch'.",
+        "rubric": "unchanged",
+        "safety": "unchanged"
+      },
+      "sources": [
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2021 (IRC 2021 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2021/chapter/5/floors",
+          "section_or_table": "R502.8, R502.8.1, R502.8.2",
+          "what_it_supports": "Notches at most 1/6 depth, at most 1/3 depth long, never in the middle third. End notches up to 1/4 depth. No tension-side notches in members 4 in or thicker except at the ends. Holes at most 1/3 depth, at least 2 in from top or bottom, other holes, and notches. Engineered wood (I-joists, SCL, trusses) only per the manufacturer or a design professional.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "New Jersey UCC One- & Two-Family Dwelling Subcode 2024 (IRC 2024 NJ edition), via UpCodes",
+          "url": "https://up.codes/viewer/new_jersey/irc-2024/chapter/5/floors",
+          "section_or_table": "R502.8.1",
+          "what_it_supports": "Wording identical in the NJ 2024 edition.",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online (UpCodes viewer of the ICC-copyrighted NJ edition); not a download; UpCodes terms restrict copying"
+        },
+        {
+          "title": "2021 International Residential Code, Chapter 5 Floors (ICC Digital Codes, free read-only)",
+          "url": "https://codes.iccsafe.org/content/IRC2021P2/chapter-5-floors",
+          "section_or_table": "R502.8.1, R507.8, R507.9 (canonical model-code location)",
+          "what_it_supports": "Canonical location of the model-code text. The page returned 403 or JS-gated content to automated fetches, so the text was verified via the NJ edition on UpCodes (same wording).",
+          "downloadable": false,
+          "format": "html",
+          "licence_note": "free to read online only (ICC copyright); printing/download need Premium; blocks automated access"
+        },
+        {
+          "title": "PEX Universe product listing: 3 in Sch 40 PVC DWV pipe (secondary source)",
+          "url": "https://pexuniverse.com/3-inch-x-10ft-pvc-pipe-sch-40-dwv",
+          "section_or_table": "specifications",
+          "what_it_supports": "3 in nominal Sch 40 PVC has a 3.500 in OD. This is a retailer listing; the primary source, ASTM D1785/D2665, is paywalled.",
+          "downloadable": true,
+          "format": "html",
+          "licence_note": "retail page, free to read; secondary"
+        }
+      ],
+      "notes": "The 3.5 in OD of 3 in Sch 40 PVC comes from a secondary source (retailer spec); ASTM D1785/D2665 is paywalled. Sawn-lumber hole limits do not restrict where a hole sits along the span, only edge, hole and notch distances. The reference answer is right not to claim otherwise."
+    }
+  ],
+  "corpus_candidates": [
+    {
+      "title": "NJ DCA Bulletin 19-1: Ground snow, wind and seismic design loads (rev. Sept 2022)",
+      "url": "https://www.nj.gov/dca/codes/publications/pdf_bulletins/b_19_1.pdf",
+      "relevance": "NJ Table R301.2 says 'see Bulletin 19-1' for ground snow and wind. It gives site-specific lookups via ATC/ASCE hazard tools, with fallback county values. Needed for any NJ snow-load item. Seen via search summary only; not opened.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NJ government work, free"
+    },
+    {
+      "title": "NJ DCA notice of adoption, 2024 model codes (58 N.J.R. 8(2))",
+      "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_adoptions/model_codes_2024_adopt.pdf",
+      "relevance": "Edition in force in NJ (2024 IRC NJ ed., effective 2026-08-17)",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NJ government work, free"
+    },
+    {
+      "title": "NJ DCA 2024 model code proposal, part 1 (57 N.J.R. 2354(a))",
+      "url": "https://www.nj.gov/dca/codes/codreg/pdf_rule_proposals/2024_prop_p1.pdf",
+      "relevance": "Rule text and summary of the NJ amendments to the 2024 IRC. Not opened.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NJ government work, free"
+    },
+    {
+      "title": "NJ DCA grace period explanation",
+      "url": "https://www.nj.gov/dca/codes/codreg/pdf_misc_codes/grace_period_ex.pdf",
+      "relevance": "How the six-month grace period (N.J.A.C. 5:23-1.6) works when a new edition is adopted. Not opened.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NJ government work, free"
+    },
+    {
+      "title": "N.J.A.C. 5:23-2.7 Ordinary maintenance (Bradley Beach copy)",
+      "url": "https://www.bradleybeachnj.gov/wp-content/uploads/2022/04/njac-5-23-2.7_ucc_ordinary_maintenance_regulations.pdf",
+      "relevance": "What NJ work needs no permit; the structural exclusions. This is an older (2016) text; the current text is on Cornell LII.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "state regulation, public"
+    },
+    {
+      "title": "AWC DCA 6 Prescriptive Residential Wood Deck Construction Guide (2015 IRC)",
+      "url": "https://web-media.awc.org/wp-content/uploads/2022/02/17210514/AWC-DCA62015-DeckGuide-1804.pdf",
+      "relevance": "Deck ledgers, joists, beams, footings, lateral loads",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "AWC copyright, free download"
+    },
+    {
+      "title": "AWC Design Aid 6 Beam Design Formulas (mirror)",
+      "url": "https://weh.maritime.edu/mechanics/images/DA6-BeamFormulas.pdf",
+      "relevance": "Reactions and moments for standard beam cases. The official awc.org copy was not located.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "AWC/AF&PA copyright, free; third-party mirror"
+    },
+    {
+      "title": "Simpson Strong-Tie Installer's Pocket Guide (S-C-INSTALL14)",
+      "url": "https://www2.strongtie.com/ftp/catalogs/S-C-INSTALL14.pdf",
+      "relevance": "Connector installation and fastener rules. More than 10 MB; not read.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "manufacturer literature, free, copyrighted"
+    },
+    {
+      "title": "Simpson Strong-Tie Wood Construction Connectors catalog (landing page)",
+      "url": "https://www.strongtie.com/resources/literature/wood-construction-connectors-catalog",
+      "relevance": "Authoritative fastener schedules and loads for each hanger model. This is a landing page; the direct PDF URL was not resolved.",
+      "downloadable": true,
+      "format": "html",
+      "licence_note": "manufacturer literature, free, copyrighted"
+    },
+    {
+      "title": "Simpson Strong-Tie corrosion guidance: wood connectors and fasteners",
+      "url": "https://www.strongtie.com/solutions/corrosion/wood-connectors-fasteners",
+      "relevance": "Corrosion classification by treatment and exposure. The table is an image.",
+      "downloadable": false,
+      "format": "html",
+      "licence_note": "manufacturer web page, free to read"
+    },
+    {
+      "title": "SPAX technical bulletin: deck ledger attachment (S-1803)",
+      "url": "https://images.greenbuildingadvisor.com/app/uploads/2022/07/06191848/17191_1657149527_SPAX_Technical_Bulletin_Deck_Ledger_Attachment_Form_S-1803_Rev_6-18.pdf",
+      "relevance": "Example of an evaluation-report-backed lag substitute for IRC Table R507.9.1.3(1). Hosted by a third party.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "manufacturer literature, free; third-party host"
+    },
+    {
+      "title": "FastenMaster LedgerLOK sell sheet (ESR-1078)",
+      "url": "https://fastenmaster.com/resources/download/ledgerlok-flat-head-sell-sheet",
+      "relevance": "Ledger screw evaluation listing",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "manufacturer literature, free"
+    },
+    {
+      "title": "NJ DCA Construction Code Communicator, Spring 2023",
+      "url": "https://www.nj.gov/dca/codes/publications/pdf_ccc/CCC_Spring_2023.pdf",
+      "relevance": "NJ code-official newsletter that may cover 2021 IRC NJ-edition interpretations. Not opened.",
+      "downloadable": true,
+      "format": "pdf",
+      "licence_note": "NJ government work, free"
+    }
+  ]
+}
